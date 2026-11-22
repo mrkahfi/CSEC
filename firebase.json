@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "siteops-exec",
     "public": "app/dist",
     "ignore": [
       "firebase.json",
