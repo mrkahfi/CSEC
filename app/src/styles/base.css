@@ -75,6 +75,14 @@ body {
   overflow: hidden;
 }
 
+@utility no-scrollbar {
+  /* Sembunyikan scrollbar tanpa mematikan scroll (daftar chip, panel pop) */
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ---------- Animasi mikro ---------- */
 @utility pop-in {
   animation: pop-in 130ms var(--ease-out-quart);

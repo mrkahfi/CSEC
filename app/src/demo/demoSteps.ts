@@ -1,5 +1,24 @@
 import { type RoleId } from '@/components/status'
 
+/** Babak naratif tour: 9 langkah tidak datar, mengalir sebagai satu cerita. */
+export interface DemoActDef {
+  id: string
+  label: string
+  from: number
+  to: number
+}
+
+export const DEMO_ACTS: DemoActDef[] = [
+  { id: 'gambaran', label: 'Gambaran Operasional', from: 1, to: 2 },
+  { id: 'siklus', label: 'Siklus Pemeriksaan', from: 3, to: 6 },
+  { id: 'persetujuan', label: 'Persetujuan & Penyelesaian', from: 7, to: 9 },
+]
+
+/** Babak tempat sebuah langkah berada. */
+export function actOfStep(stepNum: number): DemoActDef {
+  return DEMO_ACTS.find((a) => stepNum >= a.from && stepNum <= a.to) ?? DEMO_ACTS[0]
+}
+
 export interface DemoStepDef {
   step: number
   id: string
@@ -19,7 +38,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 1,
     id: 'ringkasan-awal',
     title: 'Tinjauan Operasional Multi-Proyek',
-    shortLabel: '1. Portofolio Proyek',
+    shortLabel: 'Portofolio Proyek',
     role: 'project_manager',
     path: '/dashboard',
     personaName: 'Rizky Hidayat',
@@ -32,7 +51,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 2,
     id: 'proyek-nawasena',
     title: 'Operasional Cluster Nawasena — 24 Unit',
-    shortLabel: '2. Cluster Nawasena',
+    shortLabel: 'Cluster Nawasena',
     role: 'project_manager',
     path: '/dashboard/proyek/naw',
     personaName: 'Rizky Hidayat',
@@ -45,7 +64,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 3,
     id: 'inspeksi-pengajuan',
     title: 'Pengajuan Pemeriksaan: Unit A-05',
-    shortLabel: '3. Ajukan Pemeriksaan',
+    shortLabel: 'Ajukan Pemeriksaan',
     role: 'site_engineer',
     path: '/dashboard/inspeksi/insp-nw-0142',
     personaName: 'Andi Pratama',
@@ -58,7 +77,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 4,
     id: 'qc-koreksi',
     title: 'Pemeriksaan Lapangan: Perlu Perbaikan',
-    shortLabel: '4. Hasil Checklist',
+    shortLabel: 'Hasil Checklist',
     role: 'qc_inspector',
     path: '/dashboard/inspeksi/insp-nw-0142',
     personaName: 'Rina Maharani',
@@ -71,7 +90,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 5,
     id: 'se-bukti',
     title: 'Dokumentasi & Bukti Tindak Lanjut Perbaikan',
-    shortLabel: '5. Bukti Perbaikan',
+    shortLabel: 'Bukti Perbaikan',
     role: 'site_engineer',
     path: '/dashboard/temuan/f-nw-021',
     personaName: 'Andi Pratama',
@@ -84,7 +103,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 6,
     id: 'qc-terima',
     title: 'Verifikasi Hasil Perbaikan di Lapangan',
-    shortLabel: '6. Verifikasi Perbaikan',
+    shortLabel: 'Verifikasi Perbaikan',
     role: 'qc_inspector',
     path: '/dashboard/inspeksi/insp-nw-0142',
     personaName: 'Rina Maharani',
@@ -97,7 +116,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 7,
     id: 'sm-persetujuan',
     title: 'Pengecekan Sebelum Menyetujui Pengecoran',
-    shortLabel: '7. Cek Syarat Cor',
+    shortLabel: 'Cek Syarat Cor',
     role: 'quality_manager',
     path: '/dashboard/proyek/naw?titik=tahap-ar-02',
     personaName: 'Rizky Hidayat',
@@ -110,7 +129,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 8,
     id: 'sm-rilis',
     title: 'Catat Persetujuan Lanjut Cor',
-    shortLabel: '8. Persetujuan Cor',
+    shortLabel: 'Persetujuan Cor',
     role: 'quality_manager',
     path: '/dashboard/inspeksi/insp-nw-0142',
     personaName: 'Rizky Hidayat',
@@ -123,7 +142,7 @@ export const DEMO_STEPS: DemoStepDef[] = [
     step: 9,
     id: 'pm-selesai',
     title: 'Pekerjaan Selesai & Lanjut Tahap Berikutnya',
-    shortLabel: '9. Siap Cor & Progres',
+    shortLabel: 'Siap Cor & Progres',
     role: 'project_manager',
     path: '/dashboard',
     personaName: 'Rizky Hidayat',
