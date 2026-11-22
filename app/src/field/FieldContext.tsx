@@ -3,8 +3,8 @@ import {
 } from 'react'
 import { normalizeProjectId } from '@/demo/data'
 import {
-  F_ACTIVITIES, F_EVENTS, F_FINDINGS, F_INBOX, F_REPORTS, F_WIRS,
-  type FActivity, type FEvent, type FFinding, type FInboxItem, type FReport, type FWir,
+  F_ACTIVITIES, F_EVENTS, F_FINDINGS, F_INBOX, F_REPORTS, F_INSPECTIONS,
+  type FActivity, type FEvent, type FFinding, type FInboxItem, type FReport, type FInspection,
   type PersonaId,
 } from '@/field/data'
 
@@ -18,7 +18,7 @@ import {
  * ============================================================ */
 
 interface DemoState {
-  wirs: FWir[]
+  inspections: FInspection[]
   findings: FFinding[]
   reports: FReport[]
   activities: FActivity[]
@@ -31,8 +31,8 @@ interface FieldState extends DemoState {
   setPersona: (p: PersonaId) => void
   projectId: string
   setProjectId: (id: string) => void
-  /** Ubah siap-pakai: setWirs((list) => ...) untuk alur layar tertentu. */
-  setWirs: React.Dispatch<React.SetStateAction<FWir[]>>
+  /** Ubah siap-pakai: setInspections((list) => ...) untuk alur layar tertentu. */
+  setInspections: React.Dispatch<React.SetStateAction<FInspection[]>>
   setFindings: React.Dispatch<React.SetStateAction<FFinding[]>>
   setReports: React.Dispatch<React.SetStateAction<FReport[]>>
   setActivities: React.Dispatch<React.SetStateAction<FActivity[]>>
@@ -48,7 +48,7 @@ const PERSONA_KEY = 'csec-field-persona'
 const PROJECT_KEY = 'csec-field-project'
 
 const seed = (): DemoState => ({
-  wirs: structuredClone(F_WIRS),
+  inspections: structuredClone(F_INSPECTIONS),
   findings: structuredClone(F_FINDINGS),
   reports: structuredClone(F_REPORTS),
   activities: structuredClone(F_ACTIVITIES),
@@ -105,7 +105,7 @@ export function FieldProvider({ children }: { children: ReactNode }) {
       ...state,
       persona, setPersona,
       projectId, setProjectId,
-      setWirs: (updater) => setState((s) => ({ ...s, wirs: typeof updater === 'function' ? (updater as (w: FWir[]) => FWir[])(s.wirs) : updater })),
+      setInspections: (updater) => setState((s) => ({ ...s, inspections: typeof updater === 'function' ? (updater as (w: FInspection[]) => FInspection[])(s.inspections) : updater })),
       setFindings: (updater) => setState((s) => ({ ...s, findings: typeof updater === 'function' ? (updater as (f: FFinding[]) => FFinding[])(s.findings) : updater })),
       setReports: (updater) => setState((s) => ({ ...s, reports: typeof updater === 'function' ? (updater as (r: FReport[]) => FReport[])(s.reports) : updater })),
       setActivities: (updater) => setState((s) => ({ ...s, activities: typeof updater === 'function' ? (updater as (a: FActivity[]) => FActivity[])(s.activities) : updater })),

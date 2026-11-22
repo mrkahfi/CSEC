@@ -9,7 +9,6 @@ import {
   Eye,
   FileSearch,
   FileText,
-  Flag,
   OctagonAlert,
   Scale,
   TriangleAlert,
@@ -93,7 +92,7 @@ function ActionCard({ a }: { a: CorrectiveAction }) {
         </div>
         <div>
           <dt className="text-ink-muted">Verifikator</dt>
-          <dd className="font-medium text-ink">{a.verifiedBy ?? <span className="text-ink-muted">QA/QC <span className="ml-1 rounded bg-amber-100 px-1 py-0.5 text-[10px] font-bold text-amber-700">Menunggu</span></span>}</dd>
+          <dd className="font-medium text-ink">{a.verifiedBy ?? <span className="text-ink-muted">Pengawas <span className="ml-1 rounded bg-amber-100 px-1 py-0.5 text-[10px] font-bold text-amber-700">Menunggu</span></span>}</dd>
         </div>
       </dl>
       {a.evidenceNote && (
@@ -202,7 +201,7 @@ export function TemuanDetail() {
               to={`/dashboard/inspeksi/${sourceIns.id}`}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-sm font-medium text-ink shadow-xs transition-colors hover:bg-hover"
             >
-              <ClipboardCheck {...iconProps(15)} /> Inspeksi sumber {sourceIns.ref}
+              <ClipboardCheck {...iconProps(15)} /> Pemeriksaan sumber {sourceIns.ref}
             </Link>
           )
         }
@@ -213,12 +212,6 @@ export function TemuanDetail() {
           {status.description}
           {overdue && f.dueAt && <> <strong>Jatuh tempo {formatRelative(f.dueAt)}, terlambat.</strong></>}
         </Callout>
-
-        {f.ncrRequired && (
-          <Callout tone="danger" icon={Flag} title="Catatan Ketidaksesuaian (Advanced QC)">
-            Temuan terkonfirmasi memerlukan tindak lanjut formal sesuai prosedur proyek.
-          </Callout>
-        )}
 
         <div className="grid items-start gap-4 lg:grid-cols-3">
           {/* KOLOM UTAMA */}
@@ -380,7 +373,7 @@ export function TemuanDetail() {
                     <div className="h-2 w-full bg-stone-500 rounded-xs opacity-80 translate-y-2" />
                   </div>
                   <div className="absolute top-1.5 left-1.5 rounded bg-red-600 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
-                    F-AR-021 (CACAT)
+                    F-NW-021 (CACAT)
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50">
                     <Eye size={20} className="text-white" />
@@ -435,13 +428,12 @@ export function TemuanDetail() {
                 <dl className="space-y-2 text-xs">
                   <div><dt className="text-ink-muted">Penanggung jawab</dt><dd className="font-medium text-ink">{f.assignee}</dd></div>
                   <div><dt className="text-ink-muted">Jatuh tempo</dt><dd className="tnum font-medium text-ink">{f.dueAt ? formatDateTime(f.dueAt) : '-'}</dd></div>
-                  {f.ncrRef && <div><dt className="text-ink-muted">Referensi Formal (NCR/Advanced QC)</dt><dd className="font-mono font-medium text-ink">{f.ncrRef}</dd></div>}
                 </dl>
               </CardBody>
             </Card>
 
             {blockingHolds.length > 0 && (
-              <Callout tone="danger" icon={Scale} title="Temuan memblokir rilis hold point">
+              <Callout tone="danger" icon={Scale} title="Pekerjaan lanjutan tertahan temuan ini">
                 <div className="space-y-1.5 mt-1">
                   {blockingHolds.map((c) => (
                     <div key={c.id} className="flex items-center gap-2">

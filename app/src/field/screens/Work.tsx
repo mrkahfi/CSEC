@@ -64,7 +64,7 @@ export function WorkList() {
 
 export function WorkDetail() {
   const { id } = useParams()
-  const { activities, wirs, findings } = useField()
+  const { activities, inspections, findings } = useField()
   const activity = activities.find((a) => a.id === id)
   const navigate = useNavigate()
 
@@ -77,7 +77,7 @@ export function WorkDetail() {
   }
 
   const st = ACTIVITY_STATUS[activity.status]
-  const relatedWirs = wirs.filter((w) => w.activityId === activity.id)
+  const relatedWirs = inspections.filter((w) => w.activityId === activity.id)
   const relatedFindings = findings.filter((f) => f.activityId === activity.id)
 
   return (
@@ -112,10 +112,10 @@ export function WorkDetail() {
           </Callout>
         )}
 
-        {/* Titik inspeksi berikutnya */}
+        {/* Pemeriksaan berikutnya */}
         {activity.nextCheck && (
           <section className="space-y-2">
-            <SectionTitle>Titik inspeksi berikutnya</SectionTitle>
+            <SectionTitle>Pemeriksaan berikutnya</SectionTitle>
             <Link
               to="/field/inspeksi/baru"
               className="flex items-center gap-3 rounded-xl border border-tone-brand-border bg-tone-brand-bg p-3.5 transition-colors active:bg-hover"
@@ -143,7 +143,7 @@ export function WorkDetail() {
             className="flex h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface text-ink transition-colors active:bg-hover"
           >
             <ClipboardCheck {...iconProps(17)} className="text-brand-600" />
-            <span className="text-xs font-semibold">Inspeksi</span>
+            <span className="text-xs font-semibold">Pemeriksaan</span>
           </button>
           <button
             type="button"
@@ -187,7 +187,7 @@ export function WorkDetail() {
         {/* Inspeksi terkait */}
         {relatedWirs.length > 0 && (
           <section className="space-y-2">
-            <SectionTitle>Inspeksi terkait</SectionTitle>
+            <SectionTitle>Pemeriksaan terkait</SectionTitle>
             <MCard className="divide-y divide-line-subtle">
               {relatedWirs.map((w) => (
                 <Link key={w.id} to={`/field/inspeksi/${w.id}`} className="flex items-center gap-3 p-3 transition-colors active:bg-hover">

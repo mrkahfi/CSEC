@@ -44,15 +44,15 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     role: 'Site Engineer / Pelaksana',
     org: 'PT Tri Daya Bangun',
     responsibility: 'Mencatat laporan harian, update progres fisik, mengajukan pemeriksaan, dan menindaklanjuti perbaikan.',
-    projectIds: ['naw', 'gml', 'aru', 'jk'],
+    projectIds: ['naw', 'rko', 'gml'],
   },
   qc: {
     id: 'qc',
     name: 'Rina Maharani',
-    role: 'Pengawas Kualitas / QC',
+    role: 'Pengawas Kualitas',
     org: 'PT Tri Daya Bangun',
     responsibility: 'Memeriksa pekerjaan lapangan, checklist kualitas, mencatat temuan/punch list, dan memverifikasi perbaikan.',
-    projectIds: ['naw', 'rko', 'aru', 'ks'],
+    projectIds: ['naw', 'rko', 'gml'],
   },
 }
 
@@ -87,11 +87,11 @@ export const F_PROJECTS: FProject[] = [
     id: 'naw',
     code: 'NAW',
     name: 'Cluster Nawasena Tahap 2',
-    client: 'PT Nawasena Propertindo',
-    location: 'Sawangan, Depok',
-    type: 'Perumahan 24 Unit (Blok A, B, C)',
+    client: 'PT Graha Nawasena Makmur',
+    location: 'Bekasi Barat',
+    type: 'Cluster Perumahan — 24 Unit (Blok A, B, C)',
     status: 'active',
-    pm: 'Rizky Hidayat',
+    pm: 'Andi Prasetyo',
     latestUpdate: 'INSP-NW-2026-0142 verifikasi selimut beton balok Unit A-05',
     latestUpdateAt: agoH(2),
   },
@@ -99,11 +99,11 @@ export const F_PROJECTS: FProject[] = [
     id: 'rko',
     code: 'RKO',
     name: 'Pembangunan Ruko Grand Harmoni',
-    client: 'PT Harmoni Graha Lestari',
-    location: 'Serpong, Tangerang Selatan',
-    type: 'Ruko komersial 6 unit, 3 lantai',
+    client: 'PT Harmoni Niaga Sentosa',
+    location: 'Tangerang Kota',
+    type: 'Ruko Komersial (6 Unit, 3 Lantai + MEP)',
     status: 'active',
-    pm: 'Dedi Kurniawan',
+    pm: 'Andi Prasetyo',
     latestUpdate: 'INSP-RKO-2026-0088 jalur pipa shaft Ruko 03 diajukan klarifikasi',
     latestUpdateAt: agoH(2),
   },
@@ -111,51 +111,15 @@ export const F_PROJECTS: FProject[] = [
     id: 'gml',
     code: 'GML',
     name: 'Renovasi Gedung Graha Mulia',
-    client: 'PT Graha Mulia Sentosa',
-    location: 'Jakarta Selatan',
-    type: 'Renovasi interior lantai 2 & lobby',
+    client: 'Yayasan Graha Mulia',
+    location: 'Jakarta Timur',
+    type: 'Renovasi Gedung Kantor (3 Lantai)',
     status: 'active',
-    pm: 'Yusuf Maulana',
+    pm: 'Andi Prasetyo',
     latestUpdate: 'Pemeriksaan partisi gypsum Lantai 2 disepakati H+1 14:00',
     latestUpdateAt: agoH(6),
   },
   // Backwards compatibility aliases
-  {
-    id: 'aru',
-    code: 'NAW',
-    name: 'Cluster Nawasena Tahap 2',
-    client: 'PT Nawasena Propertindo',
-    location: 'Sawangan, Depok',
-    type: 'Perumahan 24 Unit (Blok A, B, C)',
-    status: 'active',
-    pm: 'Rizky Hidayat',
-    latestUpdate: 'INSP-NW-2026-0142 verifikasi selimut beton balok Unit A-05',
-    latestUpdateAt: agoH(2),
-  },
-  {
-    id: 'ks',
-    code: 'RKO',
-    name: 'Pembangunan Ruko Grand Harmoni',
-    client: 'PT Harmoni Graha Lestari',
-    location: 'Serpong, Tangerang Selatan',
-    type: 'Ruko komersial 6 unit, 3 lantai',
-    status: 'active',
-    pm: 'Dedi Kurniawan',
-    latestUpdate: 'INSP-RKO-2026-0088 jalur pipa shaft Ruko 03 diajukan klarifikasi',
-    latestUpdateAt: agoH(2),
-  },
-  {
-    id: 'jk',
-    code: 'GML',
-    name: 'Renovasi Gedung Graha Mulia',
-    client: 'PT Graha Mulia Sentosa',
-    location: 'Jakarta Selatan',
-    type: 'Renovasi interior lantai 2 & lobby',
-    status: 'active',
-    pm: 'Yusuf Maulana',
-    latestUpdate: 'Pemeriksaan partisi gypsum Lantai 2 disepakati H+1 14:00',
-    latestUpdateAt: agoH(6),
-  },
 ]
 
 export const fProject = (id: string) => {
@@ -222,7 +186,7 @@ export const F_ACTIVITIES: FActivity[] = [
     qtyPlan: '24',
     lastUpdate: 'Spacer 25 mm diganti, menunggu verifikasi pengawas kualitas',
     lastUpdateAt: agoH(2),
-    nextCheck: 'Pengecoran balok & pelat · Izin Cor',
+    nextCheck: 'Pengecoran balok & pelat · menunggu persetujuan cor',
     holdNote: 'Pengecoran menunggu verifikasi hasil perbaikan selimut beton balok B2.',
     progress: [
       { id: 'p1', at: agoH(2), by: 'Andi Pratama', status: 'berlangsung', qty: '4 balok', area: 'Unit A-05 L2', note: 'Spacer beton 25 mm telah dipasang tiap 60 cm; foto diunggah.' },
@@ -245,7 +209,7 @@ export const F_ACTIVITIES: FActivity[] = [
     lastUpdateAt: agoH(4),
     nextCheck: 'Pemeriksaan rangka atap · INSP-NW-2026-0151',
     progress: [
-      { id: 'p3', at: agoH(4), by: 'Budi Santoso', status: 'berlangsung', qty: 'Kuda-kuda C75', area: 'Unit B-02', note: 'Dynabolt ke ringbalk telah dikencangkan.' },
+      { id: 'p3', at: agoH(4), by: 'Andi Pratama', status: 'berlangsung', qty: 'Kuda-kuda C75', area: 'Unit B-02', note: 'Dynabolt ke ringbalk telah dikencangkan.' },
     ],
   },
   {
@@ -260,7 +224,7 @@ export const F_ACTIVITIES: FActivity[] = [
     unit: 'm³',
     lastUpdate: 'Menunggu verifikasi selimut beton balok B2',
     lastUpdateAt: agoH(5),
-    holdNote: 'Tertahan: izin cor menunggu konfirmasi hasil perbaikan spacer.',
+    holdNote: 'Tertahan: menunggu verifikasi hasil perbaikan spacer dan persetujuan cor.',
     progress: [
       { id: 'p4', at: agoH(5), by: 'Sistem (simulasi)', status: 'tertahan', note: 'INSP-NW-2026-0142 perbaikan diajukan; pengecoran menunggu verifikasi.' },
     ],
@@ -300,7 +264,7 @@ export const F_ACTIVITIES: FActivity[] = [
     lastUpdateAt: agoH(3),
     nextCheck: 'Pemeriksaan shaft pipa · INSP-RKO-2026-0088',
     progress: [
-      { id: 'p6', at: agoH(3), by: 'Budi Santoso', status: 'berlangsung', qty: 'Pipa PPR 1 inch', area: 'Shaft L2', note: 'Jarak pemisah dengan tray kabel disesuaikan minimal 30 cm.' },
+      { id: 'p6', at: agoH(3), by: 'Andi Pratama', status: 'berlangsung', qty: 'Pipa PPR 1 inch', area: 'Shaft L2', note: 'Jarak pemisah dengan tray kabel disesuaikan minimal 30 cm.' },
     ],
   },
   {
@@ -318,7 +282,7 @@ export const F_ACTIVITIES: FActivity[] = [
     lastUpdate: 'Pengerokan cat menggelembung berjalan; mandor terlambat 1 hari',
     lastUpdateAt: agoD(1),
     progress: [
-      { id: 'p7', at: agoD(1), by: 'Budi Santoso', status: 'berlangsung', qty: 'Area 1.5 m²', area: 'Fasad Depan', note: 'Cat dasar dikerok, dinding dianginkan sebelum lapis sealer.' },
+      { id: 'p7', at: agoD(1), by: 'Andi Pratama', status: 'berlangsung', qty: 'Area 1.5 m²', area: 'Fasad Depan', note: 'Cat dasar dikerok, dinding dianginkan sebelum lapis sealer.' },
     ],
   },
   {
@@ -332,7 +296,7 @@ export const F_ACTIVITIES: FActivity[] = [
     progressPct: 0,
     lastUpdate: 'Menunggu penataan pipa selesai',
     lastUpdateAt: agoD(2),
-    nextCheck: 'Uji tekan pipa · Witness Point WP-RKO-01',
+    nextCheck: 'Uji tekan pipa · Pemeriksaan bersama TAHAP-RKO-01',
     progress: [],
   },
   {
@@ -377,14 +341,14 @@ export const F_ACTIVITIES: FActivity[] = [
 export const fActivity = (id: string) => F_ACTIVITIES.find((a) => a.id === id)!
 
 /* ------------------------------------------------------------
- * Titik inspeksi ITP per disiplin (PRD §8.3)
- * Bukan checklist universal: tiap disiplin punya daftar sendiri.
+ * Checklist pemeriksaan per jenis pekerjaan.
+ * Bukan checklist universal: tiap jenis pekerjaan punya daftar sendiri.
  * ------------------------------------------------------------ */
 
-export interface ItpPoint {
+export interface ChecklistPoint {
   id: string
   projectId: string
-  itpRef: string
+  checklistRef: string
   item: string
   name: string
   type: PointTypeId
@@ -393,11 +357,11 @@ export interface ItpPoint {
   refs: string[]
 }
 
-export const ITP_POINTS: ItpPoint[] = [
+export const CHECKLIST_POINTS: ChecklistPoint[] = [
   {
-    id: 'itp-ar-41',
+    id: 'cl-str-01',
     projectId: 'naw',
-    itpRef: 'Checklist Struktur Beton',
+    checklistRef: 'Checklist Struktur Beton',
     item: 'Item 4.2',
     name: 'Pemeriksaan pembesian balok & pelat',
     type: 'hold',
@@ -411,9 +375,9 @@ export const ITP_POINTS: ItpPoint[] = [
     refs: ['STR-A05 Rev C', 'SPEC-NW-01 Rev 1'],
   },
   {
-    id: 'itp-ar-42',
+    id: 'cl-atp-01',
     projectId: 'naw',
-    itpRef: 'Checklist Rangka Atap',
+    checklistRef: 'Checklist Rangka Atap',
     item: 'Item 3.1',
     name: 'Pemeriksaan rangka kuda-kuda baja ringan',
     type: 'witness',
@@ -426,9 +390,9 @@ export const ITP_POINTS: ItpPoint[] = [
     refs: ['STR-A05 Rev C', 'CHK-ATP-01 Rev 2'],
   },
   {
-    id: 'itp-ar-43',
+    id: 'cl-plb-01',
     projectId: 'naw',
-    itpRef: 'Checklist Sanitair & Pipa',
+    checklistRef: 'Checklist Sanitair & Pipa',
     item: 'Item 2.1',
     name: 'Pemeriksaan instalasi pipa air & buangan',
     type: 'review',
@@ -440,9 +404,9 @@ export const ITP_POINTS: ItpPoint[] = [
     refs: ['SPEC-NW-01 Rev 1'],
   },
   {
-    id: 'itp-ks-plb1',
+    id: 'cl-mep-01',
     projectId: 'rko',
-    itpRef: 'Checklist MEP Komersial',
+    checklistRef: 'Checklist MEP Komersial',
     item: 'Item 2.5',
     name: 'Pemeriksaan jalur pipa & kabel shaft Ruko',
     type: 'hold',
@@ -454,9 +418,9 @@ export const ITP_POINTS: ItpPoint[] = [
     refs: ['MEP-RK-03 Rev 2'],
   },
   {
-    id: 'itp-ks-plb2',
+    id: 'cl-plb-02',
     projectId: 'rko',
-    itpRef: 'Checklist Plumbing Ruko',
+    checklistRef: 'Checklist Plumbing Ruko',
     item: 'Item 3.2',
     name: 'Uji tekan pipa air bersih PPR',
     type: 'witness',
@@ -468,9 +432,9 @@ export const ITP_POINTS: ItpPoint[] = [
     refs: ['SPEC-PLB-01 Rev 1'],
   },
   {
-    id: 'itp-jk-51',
+    id: 'cl-int-01',
     projectId: 'gml',
-    itpRef: 'Checklist Interior Graha Mulia',
+    checklistRef: 'Checklist Interior Graha Mulia',
     item: 'Item 3.4',
     name: 'Pemeriksaan rangka partisi gypsum Lantai 2',
     type: 'witness',
@@ -534,19 +498,19 @@ export interface TimelineEvent {
   | 'finding' | 'action' | 'verified' | 'evidence' | 'schedule_change'
 }
 
-export interface WirRound {
+export interface InspectionRound {
   n: number
   at: string
   outcome: string
   note?: string
 }
 
-export interface FWir {
+export interface FInspection {
   id: string
   ref: string
   projectId: string
   activityId: string
-  itpPointId: string
+  checklistId: string
   title: string
   discipline?: string
   activityType?: string
@@ -565,7 +529,7 @@ export interface FWir {
   evidence: FEvidence[]
   checklist: ChecklistSection[]
   timeline: TimelineEvent[]
-  rounds?: WirRound[]
+  rounds?: InspectionRound[]
   decision?: {
     outcome: string
     statusId: InspectionStatusId
@@ -683,32 +647,40 @@ const pipaSections = (): ChecklistSection[] => [
   },
 ]
 
-const subgradeSections = (): ChecklistSection[] => [
+const partisiSections = (): ChecklistSection[] => [
   {
-    id: 'sec-uji',
-    title: 'Pengujian',
+    id: 'sec-rangka',
+    title: 'Rangka & pemasangan',
     items: [
-      { id: 'sg1', label: 'CBR lapangan memenuhi target', source: 'Typ. XSEC-01 Rev 3' },
-      { id: 'sg2', label: 'Kepadatan in-situ (sand cone)', source: 'ITP-JK-RW Rev 2' },
+      { id: 'pt1', label: 'Rangka hollow galvalum 40x40 terpasang rata & siku', source: 'SPEC-GML-ARC §3.4' },
+      { id: 'pt2', label: 'Jarak rangka maksimal 60x60 cm' },
     ],
   },
   {
-    id: 'sec-geom',
-    title: 'Geometri',
+    id: 'sec-instalasi',
+    title: 'Instalasi di dalam partisi',
     items: [
-      { id: 'sg3', label: 'Perataan memanjang & melintang' },
-      { id: 'sg4', label: 'Batas STA sesuai pengajuan' },
+      { id: 'pt3', label: 'Jalur kabel & stop kontak sesuai posisi denah' },
+      { id: 'pt4', label: 'Jarak sekrup gypsum maksimal 20 cm (untuk tahap penutupan)' },
+    ],
+  },
+  {
+    id: 'sec-kebersihan',
+    title: 'Kebersihan & kesiapan',
+    items: [
+      { id: 'pt5', label: 'Area kerja bersih dari sisa potongan rangka' },
+      { id: 'pt6', label: 'Persiapan penutupan gypsum siap' },
     ],
   },
 ]
 
-export const F_WIRS: FWir[] = [
+export const F_INSPECTIONS: FInspection[] = [
   {
-    id: 'wir-024',
+    id: 'insp-024',
     ref: 'INSP-NW-2026-0142',
     projectId: 'naw',
     activityId: 'act-ar-1',
-    itpPointId: 'itp-ar-41',
+    checklistId: 'cl-str-01',
     discipline: 'Struktur Beton',
     activityType: 'Pembesian Balok & Pelat',
     targetScope: 'Unit A-05 · Lantai 2',
@@ -722,7 +694,7 @@ export const F_WIRS: FWir[] = [
     inspector: 'Rina Maharani',
     externalParty: { name: 'Hendra Kusuma', role: 'Konsultan Pengawas', attendance: 'hadir' },
     evidence: [
-      { id: 'e1', kind: 'photo', title: 'Foto perbaikan spacer beton 25 mm', meta: '8 foto pasca perbaikan · Budi Santoso', cat: 'inspeksi', phase: 'after' },
+      { id: 'e1', kind: 'photo', title: 'Foto perbaikan spacer beton 25 mm', meta: '8 foto pasca perbaikan · Andi Pratama', cat: 'inspeksi', phase: 'after' },
       { id: 'e2', kind: 'photo', title: 'Cover tulangan awal balok B2 (20 mm)', meta: 'Sebelum perbaikan', cat: 'temuan', phase: 'before' },
       { id: 'e3', kind: 'doc', title: 'STR-A05 Rev C', meta: 'Gambar detail tulangan balok & pelat' },
     ],
@@ -745,11 +717,11 @@ export const F_WIRS: FWir[] = [
     linkedFindingIds: ['fnd-008'],
   },
   {
-    id: 'wir-025',
+    id: 'insp-025',
     ref: 'INSP-NW-2026-0151',
     projectId: 'naw',
     activityId: 'act-ar-2',
-    itpPointId: 'itp-ar-42',
+    checklistId: 'cl-atp-01',
     discipline: 'Struktur Atap',
     activityType: 'Rangka Kuda-kuda Baja Ringan',
     targetScope: 'Unit B-02 · Atap',
@@ -774,11 +746,11 @@ export const F_WIRS: FWir[] = [
     ],
   },
   {
-    id: 'wir-026',
+    id: 'insp-026',
     ref: 'INSP-NW-2026-0147',
     projectId: 'naw',
     activityId: 'act-ar-4',
-    itpPointId: 'itp-ar-43',
+    checklistId: 'cl-plb-01',
     discipline: 'Finishing Lantai',
     activityType: 'Pemasangan Granit Tile 40x40',
     targetScope: 'Unit A-01 · Ruang Tamu',
@@ -803,11 +775,11 @@ export const F_WIRS: FWir[] = [
     ],
   },
   {
-    id: 'wir-012',
+    id: 'insp-012',
     ref: 'INSP-RKO-2026-0088',
     projectId: 'rko',
     activityId: 'act-ks-1',
-    itpPointId: 'itp-ks-plb1',
+    checklistId: 'cl-mep-01',
     discipline: 'Pekerjaan MEP',
     activityType: 'Pipa Sanitair & Kabel Daya',
     targetScope: 'Ruko 03 · Shaft Lantai 2',
@@ -816,7 +788,7 @@ export const F_WIRS: FWir[] = [
     portion: 'Toilet & shaft pipa Lantai 2',
     status: 'clarification_required',
     submittedAt: agoH(2),
-    submitter: 'Budi Santoso',
+    submitter: 'Andi Pratama',
     inspector: 'Rina Maharani',
     missingItems: ['Foto jarak pemisah tray kabel vs pipa air bersih belum jelas'],
     evidence: [
@@ -826,15 +798,15 @@ export const F_WIRS: FWir[] = [
     ],
     checklist: pipaSections(),
     timeline: [
-      { id: 't7', at: agoH(2), actor: 'Budi Santoso', role: 'Site Supervisor', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted', detail: 'Perlu konfirmasi pemisahan tray kabel vs pipa air di shaft.' },
+      { id: 't7', at: agoH(2), actor: 'Andi Pratama', role: 'Site Supervisor', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted', detail: 'Perlu konfirmasi pemisahan tray kabel vs pipa air di shaft.' },
     ],
   },
   {
-    id: 'wir-018',
+    id: 'insp-018',
     ref: 'INSP-GML-2026-0041',
     projectId: 'gml',
     activityId: 'act-jk-1',
-    itpPointId: 'itp-jk-51',
+    checklistId: 'cl-int-01',
     discipline: 'Interior & Plafon',
     activityType: 'Rangka Hollow & Gypsum 9 mm',
     targetScope: 'Lantai 2 · Ruang Rapat',
@@ -850,7 +822,7 @@ export const F_WIRS: FWir[] = [
       { id: 'e10', kind: 'photo', title: 'Rangka hollow partisi ruang rapat', meta: 'Kondisi terpasang', cat: 'inspeksi' },
       { id: 'e11', kind: 'doc', title: 'SPEC-GML-ARC §3.4', meta: 'Spesifikasi teknis interior' },
     ],
-    checklist: subgradeSections(),
+    checklist: partisiSections(),
     rounds: [
       { n: 1, at: agoD(2), outcome: 'Terjadwal', note: 'Jadwal pemeriksaan disepakati H+1 14:00.' },
     ],
@@ -860,11 +832,11 @@ export const F_WIRS: FWir[] = [
     ],
   },
   {
-    id: 'wir-021',
+    id: 'insp-021',
     ref: 'INSP-NW-2026-0131',
     projectId: 'naw',
     activityId: 'act-ar-1',
-    itpPointId: 'itp-ar-41',
+    checklistId: 'cl-str-01',
     discipline: 'Struktur Pondasi',
     activityType: 'Pondasi Batu Kali & Sloof',
     targetScope: 'Unit C-03 · Sloof Dasar',
@@ -886,18 +858,18 @@ export const F_WIRS: FWir[] = [
       by: 'Rina Maharani',
       comment: 'Sesuai gambar kerja & acuan checklist sloof pondasi.',
     },
-    holdNote: 'Izin cor diberikan.',
+    holdNote: 'Pemeriksaan sesuai; cor dapat dilanjutkan.',
     timeline: [
       { id: 't11', at: agoD(11), actor: 'Andi Pratama', role: 'Site Engineer', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted' },
       { id: 't12', at: agoD(9), actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Hasil: Sesuai', kind: 'accepted', note: 'Dimensi & tulangan sesuai gambar.' },
     ],
   },
   {
-    id: 'wir-023',
+    id: 'insp-023',
     ref: 'INSP-NW-2026-0119',
     projectId: 'naw',
     activityId: 'act-ar-4',
-    itpPointId: 'itp-ar-43',
+    checklistId: 'cl-plb-01',
     title: 'Instalasi pipa distribusi Blok B',
     location: 'Blok B — Saluran Distribusi',
     portion: 'Pipa air bersih PVC AW DN25',
@@ -946,7 +918,7 @@ export interface FFinding {
   ref: string
   projectId: string
   activityId: string
-  sourceWirId?: string
+  sourceInspectionId?: string
   trade?: string
   element?: string
   defectType?: string
@@ -956,8 +928,6 @@ export interface FFinding {
   rootCause?: RootCauseIndication
   actionPlan?: StructuredActionPlan
   classification: FindingClassificationId
-  /** Referensi NCR formal, bila prosedur proyek menerbitkannya. */
-  ncrRef?: string
   location: string
   responsible: string
   dueAt: string
@@ -986,7 +956,7 @@ export const F_FINDINGS: FFinding[] = [
     ref: 'F-NW-021',
     projectId: 'naw',
     activityId: 'act-ar-1',
-    sourceWirId: 'wir-024',
+    sourceInspectionId: 'insp-024',
     trade: 'Struktur Beton',
     element: 'Balok B2 (Unit A-05)',
     defectType: 'Tebal Selimut Kurang (20 mm)',
@@ -1017,7 +987,6 @@ export const F_FINDINGS: FFinding[] = [
     responsible: 'CV Mitra Bangun (Mandor Struktur)',
     dueAt: aheadH(46),
     status: 'verification_pending',
-    ncrRef: undefined,
     evidence: [
       { id: 'fe1', kind: 'photo', title: 'Cover tulangan awal balok B2 (20 mm)', meta: 'Foto temuan pengawas', cat: 'temuan', phase: 'before' },
       { id: 'fe2', kind: 'photo', title: 'Penanda balok B2', meta: 'Tanda kapur lokasi di balok', cat: 'temuan', phase: 'before' },
@@ -1048,7 +1017,7 @@ export const F_FINDINGS: FFinding[] = [
     ref: 'F-RKO-012',
     projectId: 'rko',
     activityId: 'act-ks-1',
-    sourceWirId: 'wir-012',
+    sourceInspectionId: 'insp-012',
     trade: 'Instalasi MEP',
     element: 'Shaft Pipa L2 (Ruko 03)',
     defectType: 'Jarak Pipa vs Kabel < 30 cm',
@@ -1115,8 +1084,7 @@ export const F_FINDINGS: FFinding[] = [
       requirePhotoEvidence: true,
       standardSpec: 'SPEC-FIN-08 §4.2',
     },
-    classification: 'confirmed_nc',
-    ncrRef: 'NCR-RKO-014',
+    classification: 'major',
     location: 'Ruko 02 — Lantai 1 · Dinding Depan',
     responsible: 'CV Berkah Finishing (Mandor Cat)',
     dueAt: agoD(1),
@@ -1179,7 +1147,7 @@ export interface DeliveryRow {
 
 export interface DelayRow {
   id: string
-  category: 'cuaca' | 'material' | 'alat' | 'tenaga kerja' | 'akses' | 'desain/RFI' | 'inspeksi' | 'koordinasi'
+  category: 'cuaca' | 'material' | 'alat' | 'tenaga kerja' | 'akses' | 'desain' | 'pemeriksaan' | 'koordinasi'
   affected: string
   time: string
   desc: string
@@ -1328,7 +1296,7 @@ export const F_REPORTS: FReport[] = [
  * Dokumen & gambar proyek (PRD §11.2)
  * ------------------------------------------------------------ */
 
-export type DocCategory = 'Gambar' | 'ITP & Checklist' | 'Spesifikasi' | 'Method Statement' | 'Persetujuan Material' | 'Laporan Uji'
+export type DocCategory = 'Gambar' | 'Checklist Pemeriksaan' | 'Spesifikasi' | 'Method Statement' | 'Persetujuan Material' | 'Laporan Uji'
 
 export interface FDoc {
   id: string
@@ -1342,19 +1310,19 @@ export interface FDoc {
   discipline?: string
   /** Referensi revisi terbaru bila dokumen ini sudah kadaluarsa. */
   latestRev?: string
-  relatedWirRef?: string
+  relatedInspectionRef?: string
 }
 
 export const F_DOCS: FDoc[] = [
-  { id: 'doc-1', projectId: 'naw', number: 'STR-A05', title: 'Detail Pembesian Balok & Pelat Unit A-05', category: 'Gambar', rev: 'C', status: 'current', issued: agoD(24), discipline: 'Struktur', relatedWirRef: 'INSP-NW-2026-0142' },
+  { id: 'doc-1', projectId: 'naw', number: 'STR-A05', title: 'Detail Pembesian Balok & Pelat Unit A-05', category: 'Gambar', rev: 'C', status: 'current', issued: agoD(24), discipline: 'Struktur', relatedInspectionRef: 'INSP-NW-2026-0142' },
   { id: 'doc-2', projectId: 'naw', number: 'STR-A05', title: 'Detail Pembesian Balok & Pelat Unit A-05', category: 'Gambar', rev: 'B', status: 'superseded', issued: agoD(120), latestRev: 'C', discipline: 'Struktur' },
-  { id: 'doc-3', projectId: 'naw', number: 'CHK-STR-01', title: 'Checklist Acuan Pemeriksaan Struktur Beton', category: 'ITP & Checklist', rev: '2', status: 'current', issued: agoD(90), discipline: 'Struktur' },
+  { id: 'doc-3', projectId: 'naw', number: 'CHK-STR-01', title: 'Checklist Acuan Pemeriksaan Struktur Beton', category: 'Checklist Pemeriksaan', rev: '2', status: 'current', issued: agoD(90), discipline: 'Struktur' },
   { id: 'doc-4', projectId: 'naw', number: 'SPEC-NW-01', title: 'Spesifikasi Teknis Pekerjaan Bangunan Nawasena', category: 'Spesifikasi', rev: '1', status: 'current', issued: agoD(300), discipline: 'Struktur' },
-  { id: 'doc-5', projectId: 'naw', number: 'CHK-ATP-01', title: 'Checklist Acuan Rangka Atap Baja Ringan', category: 'ITP & Checklist', rev: '2', status: 'current', issued: agoD(60), discipline: 'Struktur' },
-  { id: 'doc-6', projectId: 'rko', number: 'MEP-RK-03', title: 'Shop Drawing Jalur Pipa Sanitair & Listrik Ruko', category: 'Gambar', rev: '2', status: 'current', issued: agoD(9), discipline: 'MEP', relatedWirRef: 'INSP-RKO-2026-0088' },
-  { id: 'doc-7', projectId: 'rko', number: 'CHK-MEP-01', title: 'Checklist Acuan Pemeriksaan Plumbing & Sanitair', category: 'ITP & Checklist', rev: '1', status: 'current', issued: agoD(60), discipline: 'MEP' },
+  { id: 'doc-5', projectId: 'naw', number: 'CHK-ATP-01', title: 'Checklist Acuan Rangka Atap Baja Ringan', category: 'Checklist Pemeriksaan', rev: '2', status: 'current', issued: agoD(60), discipline: 'Struktur' },
+  { id: 'doc-6', projectId: 'rko', number: 'MEP-RK-03', title: 'Shop Drawing Jalur Pipa Sanitair & Listrik Ruko', category: 'Gambar', rev: '2', status: 'current', issued: agoD(9), discipline: 'MEP', relatedInspectionRef: 'INSP-RKO-2026-0088' },
+  { id: 'doc-7', projectId: 'rko', number: 'CHK-MEP-01', title: 'Checklist Acuan Pemeriksaan Plumbing & Sanitair', category: 'Checklist Pemeriksaan', rev: '1', status: 'current', issued: agoD(60), discipline: 'MEP' },
   { id: 'doc-8', projectId: 'rko', number: 'SPEC-RKO-FIN', title: 'Spesifikasi Material Pengecatan & Finishing Ruko', category: 'Spesifikasi', rev: '1', status: 'current', issued: agoD(45), discipline: 'Finishing' },
-  { id: 'doc-9', projectId: 'gml', number: 'SPEC-GML-ARC', title: 'Spesifikasi Teknis Partisi Gypsum & Plafon Akustik', category: 'Spesifikasi', rev: '1', status: 'current', issued: agoD(80), discipline: 'Arsitektur', relatedWirRef: 'INSP-GML-2026-0041' },
+  { id: 'doc-9', projectId: 'gml', number: 'SPEC-GML-ARC', title: 'Spesifikasi Teknis Partisi Gypsum & Plafon Akustik', category: 'Spesifikasi', rev: '1', status: 'current', issued: agoD(80), discipline: 'Arsitektur', relatedInspectionRef: 'INSP-GML-2026-0041' },
 ]
 
 /* ------------------------------------------------------------
@@ -1375,13 +1343,13 @@ export interface FPhoto {
 }
 
 export const F_PHOTOS: FPhoto[] = [
-  { id: 'ph-1', projectId: 'naw', title: 'Pemasangan spacer beton 25 mm balok B2', cat: 'progres', location: 'Blok A — Unit A-05 L2', at: agoH(3), state: 'ok', link: { label: 'INSP-NW-2026-0142', to: '/field/inspeksi/wir-024' }, gradient: 'from-sky-100 to-brand-50' },
-  { id: 'ph-2', projectId: 'naw', title: 'Kuda-kuda baja ringan Unit B-02', cat: 'inspeksi', location: 'Blok B — Unit B-02 Atap', at: agoH(8), state: 'ok', link: { label: 'INSP-NW-2026-0151', to: '/field/inspeksi/wir-025' }, gradient: 'from-amber-50 to-sky-100' },
+  { id: 'ph-1', projectId: 'naw', title: 'Pemasangan spacer beton 25 mm balok B2', cat: 'progres', location: 'Blok A — Unit A-05 L2', at: agoH(3), state: 'ok', link: { label: 'INSP-NW-2026-0142', to: '/field/inspeksi/insp-024' }, gradient: 'from-sky-100 to-brand-50' },
+  { id: 'ph-2', projectId: 'naw', title: 'Kuda-kuda baja ringan Unit B-02', cat: 'inspeksi', location: 'Blok B — Unit B-02 Atap', at: agoH(8), state: 'ok', link: { label: 'INSP-NW-2026-0151', to: '/field/inspeksi/insp-025' }, gradient: 'from-amber-50 to-sky-100' },
   { id: 'ph-3', projectId: 'naw', title: 'Cover tulangan awal balok B2 (20 mm)', cat: 'temuan', location: 'Blok A — Unit A-05 L2', at: agoH(5), state: 'ok', phase: 'before', link: { label: 'F-NW-021', to: '/field/temuan/fnd-008' }, gradient: 'from-red-50 to-amber-50' },
   { id: 'ph-4', projectId: 'naw', title: 'Penerimaan semen Portland 80 sak', cat: 'material', location: 'Gudang Blok A', at: agoH(24), state: 'pending', gradient: 'from-green-50 to-sky-50' },
-  { id: 'ph-5', projectId: 'rko', title: 'Rute pipa PPR di shaft Ruko 03', cat: 'inspeksi', location: 'Ruko 03 — Lantai 2', at: agoH(2), state: 'ok', link: { label: 'INSP-RKO-2026-0088', to: '/field/inspeksi/wir-012' }, gradient: 'from-sky-50 to-green-50' },
+  { id: 'ph-5', projectId: 'rko', title: 'Rute pipa PPR di shaft Ruko 03', cat: 'inspeksi', location: 'Ruko 03 — Lantai 2', at: agoH(2), state: 'ok', link: { label: 'INSP-RKO-2026-0088', to: '/field/inspeksi/insp-012' }, gradient: 'from-sky-50 to-green-50' },
   { id: 'ph-6', projectId: 'rko', title: 'Cat dinding fasad menggelembung', cat: 'temuan', location: 'Ruko 02 — Lantai 1', at: agoD(1), state: 'ok', phase: 'before', link: { label: 'F-RKO-014', to: '/field/temuan/fnd-002' }, gradient: 'from-red-50 to-amber-50' },
-  { id: 'ph-7', projectId: 'gml', title: 'Rangka hollow partisi ruang rapat', cat: 'inspeksi', location: 'Lantai 2 · Graha Mulia', at: agoD(2), state: 'ok', link: { label: 'INSP-GML-2026-0041', to: '/field/inspeksi/wir-018' }, gradient: 'from-gray-100 to-sky-50' },
+  { id: 'ph-7', projectId: 'gml', title: 'Rangka hollow partisi ruang rapat', cat: 'inspeksi', location: 'Lantai 2 · Graha Mulia', at: agoD(2), state: 'ok', link: { label: 'INSP-GML-2026-0041', to: '/field/inspeksi/insp-018' }, gradient: 'from-gray-100 to-sky-50' },
 ]
 
 /* ------------------------------------------------------------
@@ -1407,7 +1375,7 @@ export const F_INBOX: FInboxItem[] = [
     body: 'Spacer 25 mm balok B2 Unit A-05 telah diperiksa pengawas; menunggu konfirmasi hasil.',
     at: agoH(2),
     tone: 'info',
-    link: '/field/inspeksi/wir-024',
+    link: '/field/inspeksi/insp-024',
     thread: [
       { from: 'Rina Maharani', role: 'Pengawas Kualitas', at: agoH(2), message: 'Spacer beton 25 mm sudah terpasang rapi di balok B2. Hasil verifikasi segera dicatat.' },
     ],
@@ -1428,7 +1396,7 @@ export const F_INBOX: FInboxItem[] = [
     body: 'Pemeriksaan rangka atap Unit B-02 hari ini 13:00 WIB bersama pengawas.',
     at: agoH(3),
     tone: 'info',
-    link: '/field/inspeksi/wir-025',
+    link: '/field/inspeksi/insp-025',
   },
   {
     id: 'ib-4',
@@ -1446,7 +1414,7 @@ export const F_INBOX: FInboxItem[] = [
     body: 'Pemeriksaan jalur pipa sanitair shaft Ruko 03. Kelengkapan foto perlu ditinjau.',
     at: agoH(2),
     tone: 'info',
-    link: '/field/inspeksi/wir-012',
+    link: '/field/inspeksi/insp-012',
   },
   {
     id: 'ib-6',
@@ -1495,9 +1463,9 @@ export const F_EVENTS: FEvent[] = [
  * Helper turunan untuk kartu home & badge angka
  * ------------------------------------------------------------ */
 
-export const wirsForProject = (wirs: FWir[], projectId: string) => {
+export const inspectionsForProject = (inspections: FInspection[], projectId: string) => {
   const norm = normalizeFieldProjectId(projectId)
-  return wirs.filter((w) => w.projectId === norm || w.projectId === projectId)
+  return inspections.filter((w) => w.projectId === norm || w.projectId === projectId)
 }
 
-export const OPEN_WIR_STATUS: InspectionStatusId[] = ['submitted', 'scheduled', 'in_progress', 'correction_required', 'clarification_required', 'reinspection_requested', 'unable_to_inspect']
+export const OPEN_INSPECTION_STATUS: InspectionStatusId[] = ['submitted', 'scheduled', 'in_progress', 'correction_required', 'clarification_required', 'reinspection_requested', 'unable_to_inspect']

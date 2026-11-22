@@ -30,8 +30,8 @@ import { INSPECTIONS, PROJECTS, controlPointById, projectCode, type Inspection }
 type SetId = 'semua' | 'review' | 'eksternal' | 'jadwal' | 'perbaikan' | 'selesai' | 'arsip'
 const SETS: Record<SetId, { label: string; ids: readonly string[] | null }> = {
   semua: { label: 'Semua', ids: null },
-  review: { label: 'Review', ids: ['submitted', 'internal_review', 'reinspection_requested'] },
-  eksternal: { label: 'Eksternal', ids: ['external_review'] },
+  review: { label: 'Menunggu keputusan', ids: ['submitted', 'internal_review', 'reinspection_requested'] },
+  eksternal: { label: 'Konsultan / Owner', ids: ['external_review'] },
   jadwal: { label: 'Terjadwal', ids: ['scheduled', 'in_progress'] },
   perbaikan: { label: 'Perlu perbaikan', ids: ['clarification_required', 'correction_required', 'deferred', 'unable_to_inspect'] },
   selesai: { label: 'Selesai', ids: ['accepted'] },
@@ -48,7 +48,7 @@ type SortId = keyof typeof SORTS
 
 /** Tampilan tersimpan (simulasi FR-IN-06): preset filter, bukan fitur persistensi. */
 const SAVED_VIEWS: { id: string; label: string; set: SetId }[] = [
-  { id: 'sv1', label: 'Perlu keputusan QC', set: 'review' },
+  { id: 'sv1', label: 'Perlu keputusan pemeriksa', set: 'review' },
   { id: 'sv2', label: 'Menunggu eksternal', set: 'eksternal' },
   { id: 'sv3', label: 'Perlu perbaikan', set: 'perbaikan' },
 ]
@@ -201,7 +201,7 @@ export function InspeksiRegister() {
                   <TableHeaderCell width="165px">Referensi</TableHeaderCell>
                   <TableHeaderCell width="80px" className="hidden 2xl:table-cell">Proyek</TableHeaderCell>
                   <TableHeaderCell width="260px">Lingkup & lokasi</TableHeaderCell>
-                  <TableHeaderCell width="165px" className="hidden lg:table-cell">Acuan / Titik</TableHeaderCell>
+                  <TableHeaderCell width="165px" className="hidden lg:table-cell">Jenis pemeriksaan</TableHeaderCell>
                   <TableHeaderCell width="235px">Status</TableHeaderCell>
                   <TableHeaderCell width="160px" className="hidden 2xl:table-cell">Pengirim & peninjau</TableHeaderCell>
                   <TableHeaderCell width="190px">Tindakan berikutnya</TableHeaderCell>
@@ -210,7 +210,7 @@ export function InspeksiRegister() {
               <TableBody>
                 {rows.map((i) => {
                   const overdue = isOverdue(i)
-                  const cp = i.holdPointId ? controlPointById(i.holdPointId) : undefined
+                  const cp = i.tahapId ? controlPointById(i.tahapId) : undefined
                   const hpBlocked = cp && !['released', 'not_due'].includes(cp.status)
                   return (
                     <TableRow key={i.id} clickable onClick={() => navigate(`/dashboard/inspeksi/${i.id}`)}>
@@ -246,10 +246,10 @@ export function InspeksiRegister() {
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge status={POINT_TYPE[i.pointType]} size="sm" />
                           {hpBlocked && (
-                            <Tooltip content={`Hold point ${cp!.ref}, belum dirilis`}>
+                            <Tooltip content={`${cp!.ref}: pekerjaan lanjutan menunggu persetujuan`}>
                               <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-2xs font-medium text-amber-900">
                                 <OctagonAlert {...iconProps(11)} strokeWidth={2.2} />
-                                Hold belum rilis
+                                Lanjutan tertahan
                               </span>
                             </Tooltip>
                           )}

@@ -124,7 +124,7 @@ function FindingActions({ f }: { f: FFinding }) {
 
 export function FindingDetail() {
   const { id } = useParams()
-  const { findings, wirs } = useField()
+  const { findings, inspections } = useField()
   const f = findings.find((x) => x.id === id)
 
   if (!f) {
@@ -138,7 +138,7 @@ export function FindingDetail() {
   const status = FINDING_STATUS[f.status]
   const cls = FINDING_CLASSIFICATION[f.classification]
   const overdue = new Date(f.dueAt).getTime() < Date.now() && !['verified', 'closed'].includes(f.status)
-  const sourceWir = wirs.find((w) => w.id === f.sourceWirId)
+  const sourceWir = inspections.find((w) => w.id === f.sourceInspectionId)
 
   return (
     <Screen
@@ -156,7 +156,6 @@ export function FindingDetail() {
       <div className="space-y-5">
         <MCard className="space-y-2.5 p-3.5">
           <KV label="Klasifikasi"><Badge size="sm" tone={cls.tone}>{cls.label}</Badge></KV>
-          {f.ncrRef && <KV label="Ref. Formal">{f.ncrRef}</KV>}
           <KV label="Lokasi">{f.location}</KV>
           <KV label="Penanggung jawab">{f.responsible}</KV>
           <KV label="Jatuh tempo">
@@ -275,7 +274,7 @@ export function FindingDetail() {
 
         {f.verification && f.verification.length > 0 && (
           <section className="space-y-2">
-            <SectionTitle>Verifikasi QC</SectionTitle>
+            <SectionTitle>Verifikasi Pengawas</SectionTitle>
             <div className="space-y-2">
               {f.verification.map((v, i) => (
                 <Callout
@@ -374,7 +373,7 @@ export function FindingRespond() {
       },
       ...list,
     ])
-    toast({ tone: 'success', title: 'Bukti perbaikan terkirim', description: 'QC akan memverifikasi (simulasi).' })
+    toast({ tone: 'success', title: 'Bukti perbaikan terkirim', description: 'Pengawas akan memverifikasi (simulasi).' })
     navigate(`/field/temuan/${f.id}`)
   }
 
@@ -442,7 +441,7 @@ export function FindingRespond() {
                 </button>
               ))}
           </div>
-          <p className="text-2xs leading-4 text-ink-disabled">Foto sesudah dibandingkan dengan bukti awal saat verifikasi QC.</p>
+          <p className="text-2xs leading-4 text-ink-disabled">Foto sesudah dibandingkan dengan bukti awal saat verifikasi pengawas.</p>
         </section>
       </div>
     </Screen>
@@ -481,7 +480,7 @@ export function FindingVerify() {
           status: verdict === 'verified' ? 'verified' : 'verification_rejected',
           verification: [...(x.verification ?? []), { at: now, by: 'Rina Maharani', outcome: verdict, note: note.trim() || undefined }],
           timeline: [...x.timeline, {
-            id: `fv-${Date.now()}`, at: now, actor: 'Rina Maharani', role: 'QA/QC',
+            id: `fv-${Date.now()}`, at: now, actor: 'Rina Maharani', role: 'Pengawas Kualitas',
             title: verdict === 'verified' ? 'Perbaikan terverifikasi' : 'Perbaikan perlu diulang',
             kind: 'verified', note: note.trim() || undefined,
           }],
@@ -495,7 +494,7 @@ export function FindingVerify() {
       {
         id: `ib-${Date.now()}`, to: 'engineer',
         title: verdict === 'verified' ? `${f.ref} terverifikasi` : `${f.ref} perlu perbaikan ulang`,
-        body: note.trim() || (verdict === 'verified' ? 'Perbaikan diterima QC.' : 'Perbaikan belum memenuhi; cek catatan QC.'),
+        body: note.trim() || (verdict === 'verified' ? 'Perbaikan diterima pengawas.' : 'Perbaikan belum memenuhi; cek catatan pengawas.'),
         at: now, tone: verdict === 'verified' ? 'success' : 'danger', link: `/field/temuan/${f.id}`,
       },
       ...list,

@@ -1,7 +1,7 @@
 import type {
   FindingClassificationId,
   FindingStatusId,
-  HoldPointStatusId,
+  TahapStatusId,
   InspectionStatusId,
   PointTypeId,
   RoleId,
@@ -44,7 +44,7 @@ import {
  * Seluruh data ilustratif & konsisten (PRD §15.1): referensi
  * proyek/inspeksi/temuan/aktor saling tertaut agar alur
  * "submit → review → koreksi → re-inspeksi → terima → rilis
- * hold point" (PRD §15.3) dapat dibawakan sebagai cerita.
+ * persetujuan tahap lanjutan" dapat dibawakan sebagai cerita.
  *
  * Tanggal di-anchor relatif terhadap waktu buka aplikasi
  * sehingga umur catatan, overdue, dan jadwal selalu relevan.
@@ -109,7 +109,7 @@ export const PROJECTS: Project[] = [
     period: 'Feb 2026 s.d. Nov 2026',
     pm: 'Andi Prasetyo',
     siteManager: 'Rizky Hidayat',
-    qualityLead: 'Sari Wulandari',
+    qualityLead: 'Rina Maharani',
     consultant: 'PT Cipta Graha Konsultan (Hendra Kusuma)',
   },
   {
@@ -124,7 +124,7 @@ export const PROJECTS: Project[] = [
     period: 'Jan 2026 s.d. Sep 2026',
     pm: 'Andi Prasetyo',
     siteManager: 'Dedi Kurniawan',
-    qualityLead: 'Sari Wulandari',
+    qualityLead: 'Rina Maharani',
     consultant: 'CV Mitra Desain & Arsitektur',
   },
   {
@@ -139,7 +139,7 @@ export const PROJECTS: Project[] = [
     period: 'Mei 2026 s.d. Okt 2026',
     pm: 'Andi Prasetyo',
     siteManager: 'Yusuf Maulana',
-    qualityLead: 'Sari Wulandari',
+    qualityLead: 'Rina Maharani',
     consultant: 'PT Cipta Karya Desain',
   },
   {
@@ -154,7 +154,7 @@ export const PROJECTS: Project[] = [
     period: 'Feb 2025 s.d. Des 2025 · diarsipkan',
     pm: 'Andi Prasetyo',
     siteManager: 'Dedi Kurniawan',
-    qualityLead: 'Sari Wulandari',
+    qualityLead: 'Rina Maharani',
     consultant: 'CV Mitra Teknik',
   },
 ]
@@ -222,7 +222,7 @@ export const unitsOfProject = (projectId: string) => {
 }
 
 /* ------------------------------------------------------------
- * Paket pekerjaan / aktivitas + titik ITP
+ * Paket pekerjaan / aktivitas + acuan checklist pemeriksaan
  * ------------------------------------------------------------ */
 
 export interface WorkPackage {
@@ -232,7 +232,7 @@ export interface WorkPackage {
   name: string
   discipline: string
   location: string
-  itpRef: string
+  checklistRef: string
   /** Aktivitas berikutnya bersifat informasional (PRD §7.1). */
   nextActivity?: string
 }
@@ -245,15 +245,15 @@ export const normalizeProjectId = (id: string): string => {
 }
 
 export const WORK_PACKAGES: WorkPackage[] = [
-  { id: 'wp-ar-l8', projectId: 'naw', code: 'NAW-STR-A05', name: 'Pembesian balok & pelat lantai 2 Unit A-05', discipline: 'Struktur beton', location: 'Blok A — Unit A-05 · Lantai 2', itpRef: 'Checklist Struktur Beton · Item 4.2', nextActivity: 'Pengecoran balok & pelat Unit A-05' },
-  { id: 'wp-ar-l9', projectId: 'naw', code: 'NAW-ATP-B02', name: 'Rangka atap baja ringan & insulasi Unit B-02', discipline: 'Struktur atap', location: 'Blok B — Unit B-02 · Atap', itpRef: 'Checklist Rangka Atap · Item 3.1', nextActivity: 'Pemasangan genteng beton' },
-  { id: 'wp-ar-l7', projectId: 'naw', code: 'NAW-ARC-A03', name: 'Pasangan bata ringan & plesteran Unit A-03', discipline: 'Arsitektur', location: 'Blok A — Unit A-03', itpRef: 'Checklist Dinding & Plesteran' },
-  { id: 'wp-ar-mep8', projectId: 'naw', code: 'NAW-MEP-B12', name: 'Instalasi pipa air bersih & pembuangan Unit B-12', discipline: 'MEP / Plumbing', location: 'Blok B — Unit B-12', itpRef: 'Checklist Plumbing Air Bersih' },
-  { id: 'wp-ks-mep', projectId: 'rko', code: 'RKO-MEP-03', name: 'Instalasi MEP & sanitair Ruko 03 Lantai 2', discipline: 'MEP', location: 'Ruko 03 — Lantai 2', itpRef: 'Checklist MEP Komersial' },
-  { id: 'wp-ks-san', projectId: 'rko', code: 'RKO-PLB-01', name: 'Instalasi sanitair & pipa pembuangan Ruko 01', discipline: 'Plumbing', location: 'Ruko 01 — Lantai 1', itpRef: 'Checklist Plumbing Ruko' },
-  { id: 'wp-ks-ff', projectId: 'rko', code: 'RKO-STR-02', name: 'Plesteran dinding & pemasangan keramik Ruko 02', discipline: 'Finishing', location: 'Ruko 02 — Lantai 1-3', itpRef: 'Checklist Finishing Ruko' },
-  { id: 'wp-jk-sub', projectId: 'gml', code: 'GML-ARC-01', name: 'Partisi gypsum & plafon akustik Lantai 2', discipline: 'Arsitektur', location: 'Lantai 2 · Area Kantor', itpRef: 'Checklist Interior Graha Mulia' },
-  { id: 'wp-bl-st', projectId: 'bl', code: 'BL-ST-01', name: 'Struktur baja kanopi & mezzanine', discipline: 'Struktur baja', location: 'Blok Gudang B', itpRef: 'Checklist Struktur Baja' },
+  { id: 'wp-ar-l8', projectId: 'naw', code: 'NAW-STR-A05', name: 'Pembesian balok & pelat lantai 2 Unit A-05', discipline: 'Struktur beton', location: 'Blok A — Unit A-05 · Lantai 2', checklistRef: 'Checklist Struktur Beton · Item 4.2', nextActivity: 'Pengecoran balok & pelat Unit A-05' },
+  { id: 'wp-ar-l9', projectId: 'naw', code: 'NAW-ATP-B02', name: 'Rangka atap baja ringan & insulasi Unit B-02', discipline: 'Struktur atap', location: 'Blok B — Unit B-02 · Atap', checklistRef: 'Checklist Rangka Atap · Item 3.1', nextActivity: 'Pemasangan genteng beton' },
+  { id: 'wp-ar-l7', projectId: 'naw', code: 'NAW-ARC-A03', name: 'Pasangan bata ringan & plesteran Unit A-03', discipline: 'Arsitektur', location: 'Blok A — Unit A-03', checklistRef: 'Checklist Dinding & Plesteran' },
+  { id: 'wp-ar-mep8', projectId: 'naw', code: 'NAW-MEP-B12', name: 'Instalasi pipa air bersih & pembuangan Unit B-12', discipline: 'MEP / Plumbing', location: 'Blok B — Unit B-12', checklistRef: 'Checklist Plumbing Air Bersih' },
+  { id: 'wp-ks-mep', projectId: 'rko', code: 'RKO-MEP-03', name: 'Instalasi MEP & sanitair Ruko 03 Lantai 2', discipline: 'MEP', location: 'Ruko 03 — Lantai 2', checklistRef: 'Checklist MEP Komersial' },
+  { id: 'wp-ks-san', projectId: 'rko', code: 'RKO-PLB-01', name: 'Instalasi sanitair & pipa pembuangan Ruko 01', discipline: 'Plumbing', location: 'Ruko 01 — Lantai 1', checklistRef: 'Checklist Plumbing Ruko' },
+  { id: 'wp-ks-ff', projectId: 'rko', code: 'RKO-STR-02', name: 'Plesteran dinding & pemasangan keramik Ruko 02', discipline: 'Finishing', location: 'Ruko 02 — Lantai 1-3', checklistRef: 'Checklist Finishing Ruko' },
+  { id: 'wp-jk-sub', projectId: 'gml', code: 'GML-ARC-01', name: 'Partisi gypsum & plafon akustik Lantai 2', discipline: 'Arsitektur', location: 'Lantai 2 · Area Kantor', checklistRef: 'Checklist Interior Graha Mulia' },
+  { id: 'wp-bl-st', projectId: 'bl', code: 'BL-ST-01', name: 'Struktur baja kanopi & mezzanine', discipline: 'Struktur baja', location: 'Blok Gudang B', checklistRef: 'Checklist Struktur Baja' },
 ]
 
 /* ------------------------------------------------------------
@@ -274,17 +274,17 @@ export interface ControlPoint {
   activityId: string
   pointType: PointTypeId
   title: string
-  itpRef: string
-  /** Otoritas rilis yang disyaratkan prosedur (FR-HP-02). */
-  releaseAuthority: string
-  status: HoldPointStatusId
-  /** Kondisi rilis — rilis hanya boleh bila semua terpenuhi (SC-23). */
+  checklistRef: string
+  /** Penyetuju pekerjaan lanjutan (nama & jabatan). */
+  approver: string
+  status: TahapStatusId
+  /** Syarat lanjut — lanjutan hanya dicatat bila semua terpenuhi. */
   conditions?: ReleaseCondition[]
   nextActivity?: string
   relatedInspectionRef?: string
   note?: string
-  /** Untuk witness point: jadwal & kehadiran (SC-06/07/26). */
-  witness?: {
+  /** Untuk pemeriksaan bersama: jadwal & kehadiran pihak eksternal. */
+  joint?: {
     party: string
     scheduledAt: string
     attendance: 'confirmed' | 'rescheduled' | 'recorded' | 'no_show'
@@ -294,66 +294,66 @@ export interface ControlPoint {
 
 export const CONTROL_POINTS: ControlPoint[] = [
   {
-    id: 'hp-ar-02',
-    ref: 'CP-NW-02',
+    id: 'tahap-ar-02',
+    ref: 'TAHAP-NW-02',
     projectId: 'naw',
     activityId: 'wp-ar-l8',
     pointType: 'hold',
     title: 'Pengecoran balok & pelat lantai 2 Unit A-05',
-    itpRef: 'Checklist Struktur Beton · Item 4.2',
-    releaseAuthority: 'Quality Lead · Ratna Dewi / Site Manager',
+    checklistRef: 'Checklist Struktur Beton · Item 4.2',
+    approver: 'Rizky Hidayat · Site Manager',
     status: 'awaiting_release',
     conditions: [
-      { id: 'c1', label: 'Pemeriksaan tulangan Unit A-05 tercatat (WIR-AR-2026-0142)', met: true, note: 'Pemeriksaan fisik lapangan telah dilaksanakan; keputusan pengawas menunggu rekam.' },
-      { id: 'c2', label: 'Tidak ada temuan terbuka pada pembesian balok B2', met: false, note: 'F-AR-021 · cover tulangan balok B2 kurang dari spesifikasi, masih terbuka.' },
-      { id: 'c3', label: 'Verifikasi tindakan perbaikan oleh pengawas lapangan', met: false, note: 'Tindakan CA-021-1 menunggu verifikasi fisik di lapangan.' },
+      { id: 'c1', label: 'Pemeriksaan tulangan Unit A-05 tercatat (INSP-NW-2026-0142)', met: true, note: 'Pemeriksaan fisik lapangan telah dilaksanakan; hasil menunggu direkam.' },
+      { id: 'c2', label: 'Tidak ada temuan terbuka pada pembesian balok B2', met: false, note: 'F-NW-021 · cover tulangan balok B2 kurang dari spesifikasi, masih terbuka.' },
+      { id: 'c3', label: 'Verifikasi perbaikan oleh pengawas lapangan', met: false, note: 'Tindakan TL-021-1 menunggu verifikasi fisik di lapangan.' },
       { id: 'c4', label: 'Pembersihan bekisting & sparing pipa terpasang', met: true, note: 'Pipa sparing listrik dan plumbing telah tertanam rapi.' },
     ],
     nextActivity: 'Pengecoran balok & pelat lantai 2 Unit A-05',
-    relatedInspectionRef: 'WIR-AR-2026-0142',
+    relatedInspectionRef: 'INSP-NW-2026-0142',
   },
   {
-    id: 'wp-jk-01',
-    ref: 'WP-RKO-01',
+    id: 'tahap-rko-01',
+    ref: 'TAHAP-RKO-01',
     projectId: 'rko',
     activityId: 'wp-ks-mep',
     pointType: 'witness',
     title: 'Uji tekan pipa air bersih Ruko 03 Lantai 2',
-    itpRef: 'Checklist MEP Komersial · Item 2.4',
-    releaseAuthority: 'Konsultan Pengawas · CV Mitra Desain',
+    checklistRef: 'Checklist MEP Komersial · Item 2.4',
+    approver: 'Konsultan Pengawas · CV Mitra Desain',
     status: 'awaiting_inspection',
-    witness: {
+    joint: {
       party: 'Konsultan Pengawas (CV Mitra Desain)',
       scheduledAt: aheadH(30),
       attendance: 'rescheduled',
       note: 'Kehadiran dijadwalkan ulang (konsultan berhalangan); waktu baru tercatat & pemberitahuan ulang terkirim.',
     },
-    relatedInspectionRef: 'WIR-KS-2026-0088',
+    relatedInspectionRef: 'INSP-RKO-2026-0088',
   },
   {
-    id: 'hp-jk-01',
-    ref: 'CP-NW-05',
+    id: 'tahap-ar-05',
+    ref: 'TAHAP-NW-05',
     projectId: 'naw',
     activityId: 'wp-ar-l9',
     pointType: 'hold',
     title: 'Persetujuan pemasangan penutup genteng Unit B-02',
-    itpRef: 'Checklist Rangka Atap · Item 3.1',
-    releaseAuthority: 'Site Manager · Rizky Hidayat',
+    checklistRef: 'Checklist Rangka Atap · Item 3.1',
+    approver: 'Site Manager · Rizky Hidayat',
     status: 'not_due',
     nextActivity: 'Pemasangan genteng beton & nok',
   },
   {
-    id: 'rp-ks-01',
-    ref: 'RP-GML-01',
+    id: 'tahap-gml-01',
+    ref: 'TAHAP-GML-01',
     projectId: 'gml',
     activityId: 'wp-jk-sub',
     pointType: 'review',
     title: 'Review shop drawing tata letak partisi ruangan',
-    itpRef: 'Checklist Arsitektur · Item 1.2',
-    releaseAuthority: 'Konsultan · PT Cipta Karya Desain',
+    checklistRef: 'Checklist Arsitektur · Item 1.2',
+    approver: 'Konsultan · PT Cipta Karya Desain',
     status: 'awaiting_release',
     note: 'Review denah partisi dan jalur kabel daya.',
-    relatedInspectionRef: 'WIR-JK-2026-0041',
+    relatedInspectionRef: 'INSP-GML-2026-0041',
   },
 ]
 
@@ -387,7 +387,7 @@ export const DOCS: Record<string, DocRef> = {
 export interface ChecklistItem {
   id: string
   label: string
-  /** Sumber persyaratan: gambar/spec/ITP + revisi (FR-ID-03). */
+  /** Sumber acuan: gambar kerja/spesifikasi/checklist + revisi. */
   source?: string
   result?: 'ok' | 'na' | 'issue'
   note?: string
@@ -434,7 +434,7 @@ export interface Inspection {
   location: string
   locationDetail?: string
   pointType: PointTypeId
-  itpRef: string
+  checklistRef: string
   status: InspectionStatusId
   submittedAt?: string
   requestedAt?: string
@@ -460,7 +460,7 @@ export interface Inspection {
   evidence: EvidenceItem[]
   linkedFindingIds: string[]
   priorInspectionIds: string[]
-  holdPointId?: string
+  tahapId?: string
   timeline: TimelineEvent[]
   decision?: {
     outcome: string
@@ -472,13 +472,13 @@ export interface Inspection {
   }
 }
 
-const SARI: Person = { name: 'Sari Wulandari', org: 'QA/QC · PT KBN', role: 'qc_inspector' }
-const BUDI: Person = { name: 'Budi Santoso', org: 'PT Karya Bangun Nusantara', role: 'site_engineer' }
+const RINA: Person = { name: 'Rina Maharani', org: 'PT Tri Daya Bangun', role: 'qc_inspector' }
+const ANDI: Person = { name: 'Andi Pratama', org: 'PT Tri Daya Bangun', role: 'site_engineer' }
 
 export const INSPECTIONS: Inspection[] = [
   /* ---------- Cluster Nawasena — inti skenario demo operasional ---------- */
   {
-    id: 'wir-ar-0142',
+    id: 'insp-nw-0142',
     ref: 'INSP-NW-2026-0142',
     projectId: 'naw',
     activityId: 'wp-ar-l8',
@@ -490,19 +490,19 @@ export const INSPECTIONS: Inspection[] = [
     location: 'Blok A — Unit A-05 · Lantai 2',
     locationDetail: 'Balok B2 sisi timur & pelat lantai 2 Unit A-05',
     pointType: 'hold',
-    itpRef: 'Checklist Struktur Beton · Item 4.2',
+    checklistRef: 'Checklist Struktur Beton · Item 4.2',
     status: 'reinspection_requested',
     submittedAt: agoD(6),
     requestedAt: aheadH(20),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     externalAuthority: undefined,
     noticeHours: 24,
     nextAction: {
       actionType: 'Verifikasi Lapangan',
       component: 'Spacer Selimut Beton 25 mm',
       label: 'Verifikasi hasil perbaikan selimut beton',
-      owner: 'Sari Wulandari (Pengawas Kualitas)',
+      owner: 'Rina Maharani (Pengawas Kualitas)',
       dueAt: aheadH(26),
     },
     documents: [DOCS.s301c, DOCS.s301b, DOCS.speccon],
@@ -514,25 +514,25 @@ export const INSPECTIONS: Inspection[] = [
       { id: 'ck5', label: 'Pipa sparing instalasi listrik dan sanitair terpasang rapi', source: 'SPEC-NW-01 Rev 1 §7.1', result: 'ok', note: 'Pipa sparing conduit & buangan aman' },
     ],
     evidence: [
-      { id: 'ev1', kind: 'photo', title: 'Foto cover tulangan setelah perbaikan spacer 25 mm', meta: '8 foto · Budi Santoso · terlampir pada pengajuan ulang' },
+      { id: 'ev1', kind: 'photo', title: 'Foto cover tulangan setelah perbaikan spacer 25 mm', meta: '8 foto · Andi Pratama · terlampir pada pengajuan ulang' },
       { id: 'ev2', kind: 'doc', title: 'Laporan pengawasan harian lapangan LHR-NAW-1030', meta: 'PDF · 2 hal · PT Cipta Graha Konsultan' },
       { id: 'ev3', kind: 'test', title: 'Surat jalan & sertifikat uji tarik besi D13/D10 SNI', meta: 'PDF · pabrikan' },
       { id: 'ev4', kind: 'photo', title: 'Foto kondisi sebelum koreksi (riwayat)', meta: '6 foto · arsip pengajuan pertama', unavailable: true },
     ],
-    linkedFindingIds: ['f-ar-021'],
-    priorInspectionIds: ['wir-ar-0131'],
-    holdPointId: 'hp-ar-02',
+    linkedFindingIds: ['f-nw-021'],
+    priorInspectionIds: ['insp-nw-0131'],
+    tahapId: 'tahap-ar-02',
     timeline: [
-      { id: 't1', at: agoD(6), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan pemeriksaan dibuat', kind: 'created', detail: 'INSP-NW-2026-0142 · lingkup Unit A-05 Lantai 2 · STR-A05 Rev C' },
-      { id: 't2', at: agoH(140), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan untuk pemeriksaan kualitas', kind: 'submitted', note: 'Pemberitahuan diajukan sesuai checklist operasional.' },
-      { id: 't3', at: agoD(4), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Perlu Perbaikan', kind: 'correction', note: 'Cover tulangan balok B2 sebagian terukur 20 mm (spesifikasi 25 mm). Mandor diminta pasang spacer beton standar.', detail: 'Catatan pekerjaan lapangan, bukan NCR formal.' },
-      { id: 't4', at: agoD(3), actor: BUDI.name, role: 'Site Engineer', title: 'Perbaikan dikerjakan + bukti dilampirkan', kind: 'evidence', note: 'Spacer diganti 25 mm tiap jarak 60 cm; 8 foto baru dilampirkan.' },
-      { id: 't5', at: agoD(1), actor: BUDI.name, role: 'Site Engineer', title: 'Verifikasi perbaikan diajukan', kind: 'reinspection', detail: 'Tertaut ke INSP-NW-2026-0142; riwayat catatan awal tersimpan rapi.' },
-      { id: 't6', at: agoH(20), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Pemeriksaan ulang dilaksanakan di lapangan', kind: 'in_progress', note: 'Pemeriksaan lapangan selesai; konfirmasi formal menunggu perekaman.' },
+      { id: 't1', at: agoD(6), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan pemeriksaan dibuat', kind: 'created', detail: 'INSP-NW-2026-0142 · lingkup Unit A-05 Lantai 2 · STR-A05 Rev C' },
+      { id: 't2', at: agoH(140), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan untuk pemeriksaan kualitas', kind: 'submitted', note: 'Pemberitahuan diajukan sesuai checklist operasional.' },
+      { id: 't3', at: agoD(4), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Perlu Perbaikan', kind: 'correction', note: 'Cover tulangan balok B2 sebagian terukur 20 mm (spesifikasi 25 mm). Mandor diminta pasang spacer beton standar.', detail: 'Catatan pekerjaan lapangan untuk tindak lanjut perbaikan.' },
+      { id: 't4', at: agoD(3), actor: ANDI.name, role: 'Site Engineer', title: 'Perbaikan dikerjakan + bukti dilampirkan', kind: 'evidence', note: 'Spacer diganti 25 mm tiap jarak 60 cm; 8 foto baru dilampirkan.' },
+      { id: 't5', at: agoD(1), actor: ANDI.name, role: 'Site Engineer', title: 'Verifikasi perbaikan diajukan', kind: 'reinspection', detail: 'Tertaut ke INSP-NW-2026-0142; riwayat catatan awal tersimpan rapi.' },
+      { id: 't6', at: agoH(20), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Pemeriksaan ulang dilaksanakan di lapangan', kind: 'in_progress', note: 'Pemeriksaan lapangan selesai; hasil menunggu direkam.' },
     ],
   },
   {
-    id: 'wir-ar-0151',
+    id: 'insp-nw-0151',
     ref: 'INSP-NW-2026-0151',
     projectId: 'naw',
     activityId: 'wp-ar-l9',
@@ -543,18 +543,18 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Kuda-kuda baja ringan, bracing, reng, dan dynabolt ringbalk Unit B-02',
     location: 'Blok B — Unit B-02 · Atap',
     pointType: 'witness',
-    itpRef: 'Checklist Rangka Atap · Item 3.1',
+    checklistRef: 'Checklist Rangka Atap · Item 3.1',
     status: 'submitted',
     submittedAt: agoH(9),
     requestedAt: aheadD(2),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     nextAction: {
       actionType: 'Review Checklist',
       component: 'Jarak Kuda-kuda & Dynabolt',
       label: 'Review checklist & jadwalkan cek lapangan',
-      owner: 'Sari Wulandari (Pengawas Kualitas)',
+      owner: 'Rina Maharani (Pengawas Kualitas)',
       dueAt: aheadH(30),
     },
     documents: [DOCS.s301c],
@@ -564,18 +564,18 @@ export const INSPECTIONS: Inspection[] = [
       { id: 'ck3', label: 'Ikatan dynabolt ke ringbalk terpasang kokoh', source: 'Checklist Rangka Atap 3.1.c', result: 'na' },
     ],
     evidence: [
-      { id: 'ev1', kind: 'photo', title: 'Foto sambungan kuda-kuda baja ringan', meta: '5 foto · Budi Santoso' },
+      { id: 'ev1', kind: 'photo', title: 'Foto sambungan kuda-kuda baja ringan', meta: '5 foto · Andi Pratama' },
       { id: 'ev2', kind: 'doc', title: 'Checklist fabrikasi rangka atap', meta: 'PDF · ditandatangani mandor' },
     ],
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoH(10), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan dibuat', kind: 'created' },
-      { id: 't2', at: agoH(9), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan untuk pemeriksaan', kind: 'submitted', note: 'Menunggu penugasan pengawas kualitas.' },
+      { id: 't1', at: agoH(10), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan dibuat', kind: 'created' },
+      { id: 't2', at: agoH(9), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan untuk pemeriksaan', kind: 'submitted', note: 'Menunggu penunjukan pengawas pemeriksa.' },
     ],
   },
   {
-    id: 'wir-ar-0131',
+    id: 'insp-nw-0131',
     ref: 'INSP-NW-2026-0131',
     projectId: 'naw',
     activityId: 'wp-ar-l8',
@@ -586,13 +586,13 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Dimensi sloof 15/20 cm, besi 4D12, begel D8-150 Unit C-03',
     location: 'Blok C — Unit C-03',
     pointType: 'hold',
-    itpRef: 'Checklist Pondasi & Sloof · Item 2.1',
+    checklistRef: 'Checklist Pondasi & Sloof · Item 2.1',
     status: 'accepted',
     submittedAt: agoD(11),
     requestedAt: agoD(9),
     decidedAt: agoD(9),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     documents: [DOCS.s301c, DOCS.s301b],
     checklist: [
@@ -600,19 +600,19 @@ export const INSPECTIONS: Inspection[] = [
       { id: 'ck2', label: 'Jarak begel & penyaluran stek kolom praktis', source: 'SPEC-NW-01 Rev 1 §5.1', result: 'ok' },
     ],
     evidence: [
-      { id: 'ev1', kind: 'photo', title: 'Foto pembesian sloof Unit C-03', meta: '6 foto · Budi Santoso' },
+      { id: 'ev1', kind: 'photo', title: 'Foto pembesian sloof Unit C-03', meta: '6 foto · Andi Pratama' },
     ],
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(11), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(10), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Pemeriksaan fisik di lokasi Unit C-03', kind: 'in_progress' },
-      { id: 't3', at: agoD(9), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted', note: 'Dimensi & tulangan sesuai gambar kerja.' },
+      { id: 't1', at: agoD(11), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(10), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Pemeriksaan fisik di lokasi Unit C-03', kind: 'in_progress' },
+      { id: 't3', at: agoD(9), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted', note: 'Dimensi & tulangan sesuai gambar kerja.' },
     ],
-    decision: { outcome: 'Sesuai', statusId: 'accepted', by: SARI.name, role: 'Pengawas Kualitas', scope: 'Sloof pondasi Unit C-03 · STR-A05 Rev C', comment: 'Sesuai gambar & spesifikasi. Siap dicor.' },
+    decision: { outcome: 'Sesuai', statusId: 'accepted', by: RINA.name, role: 'Pengawas Kualitas', scope: 'Sloof pondasi Unit C-03 · STR-A05 Rev C', comment: 'Sesuai gambar & spesifikasi. Siap dicor.' },
   },
   {
-    id: 'wir-ar-0128',
+    id: 'insp-nw-0128',
     ref: 'INSP-NW-2026-0128',
     projectId: 'naw',
     activityId: 'wp-ar-l7',
@@ -623,12 +623,12 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Plesteran bata ringan & acian halus dinding ruang keluarga Unit A-03',
     location: 'Blok A — Unit A-03 · Lantai 1',
     pointType: 'surveillance',
-    itpRef: 'Checklist Dinding & Plesteran · Item 3.2',
+    checklistRef: 'Checklist Dinding & Plesteran · Item 3.2',
     status: 'accepted',
     submittedAt: agoD(14),
     decidedAt: agoD(13),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     documents: [],
     checklist: [
@@ -638,13 +638,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(14), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(13), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
+      { id: 't1', at: agoD(14), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(13), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
     ],
-    decision: { outcome: 'Sesuai', statusId: 'accepted', by: SARI.name, role: 'Pengawas Kualitas', scope: 'Dinding Unit A-03 · Checklist Dinding', comment: 'Rata, siku, dan siap dicat dasar.' },
+    decision: { outcome: 'Sesuai', statusId: 'accepted', by: RINA.name, role: 'Pengawas Kualitas', scope: 'Dinding Unit A-03 · Checklist Dinding', comment: 'Rata, siku, dan siap dicat dasar.' },
   },
   {
-    id: 'wir-ar-0135',
+    id: 'insp-nw-0135',
     ref: 'INSP-NW-2026-0135',
     projectId: 'naw',
     activityId: 'wp-ar-l7',
@@ -655,18 +655,18 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Uji genangan air 24 jam lantai kamar mandi Unit A-05 Lantai 2',
     location: 'Blok A — Unit A-05 · Lantai 2',
     pointType: 'hold',
-    itpRef: 'Checklist Sanitair & Waterproofing · Item 2.3',
+    checklistRef: 'Checklist Sanitair & Waterproofing · Item 2.3',
     status: 'deferred',
     submittedAt: agoD(5),
     requestedAt: agoD(2),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     nextAction: {
       actionType: 'Jadwal Ulang',
       component: 'Uji Genangan Mandor Plumbing',
       label: 'Jadwalkan ulang uji genangan air',
-      owner: 'Budi Santoso (Site Eng)',
+      owner: 'Andi Pratama (Site Eng)',
       dueAt: aheadD(1),
     },
     documents: [],
@@ -677,13 +677,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(5), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(2), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Tidak dapat diperiksa, pengawas berhalangan', kind: 'unable', note: 'Pemeriksa berhalangan hadir; waktu asli tercatat.' },
-      { id: 't3', at: agoH(30), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Ditunda & dijadwalkan ulang', kind: 'rescheduled', detail: 'Jadwal baru disepakati bersama mandor plumbing.' },
+      { id: 't1', at: agoD(5), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(2), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Tidak dapat diperiksa, pengawas berhalangan', kind: 'unable', note: 'Pemeriksa berhalangan hadir; waktu asli tercatat.' },
+      { id: 't3', at: agoH(30), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Ditunda & dijadwalkan ulang', kind: 'rescheduled', detail: 'Jadwal baru disepakati bersama mandor plumbing.' },
     ],
   },
   {
-    id: 'wir-ar-0119',
+    id: 'insp-nw-0119',
     ref: 'INSP-NW-2026-0119',
     projectId: 'naw',
     activityId: 'wp-ar-mep8',
@@ -694,12 +694,12 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Pipa distribusi air bersih PVC AW DN25 Blok B',
     location: 'Blok B — Saluran Distribusi',
     pointType: 'review',
-    itpRef: 'Checklist Plumbing · Item 1.2',
+    checklistRef: 'Checklist Plumbing · Item 1.2',
     status: 'withdrawn',
     submittedAt: agoD(9),
     decidedAt: agoD(8),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     documents: [],
     checklist: [],
@@ -707,12 +707,12 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(9), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(8), actor: BUDI.name, role: 'Site Engineer', title: 'Ditarik oleh pengirim', kind: 'withdrawn', note: 'Digabungkan dengan pengajuan saluran terpadu Blok B.' },
+      { id: 't1', at: agoD(9), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(8), actor: ANDI.name, role: 'Site Engineer', title: 'Ditarik oleh pengirim', kind: 'withdrawn', note: 'Digabungkan dengan pengajuan saluran terpadu Blok B.' },
     ],
   },
   {
-    id: 'wir-ar-0147',
+    id: 'insp-nw-0147',
     ref: 'INSP-NW-2026-0147',
     projectId: 'naw',
     activityId: 'wp-ar-mep8',
@@ -723,16 +723,16 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Keramik lantai granit tile 40x40 area ruang tamu Unit A-01',
     location: 'Blok A — Unit A-01 · Ruang Tamu',
     pointType: 'witness',
-    itpRef: 'Checklist Finishing Keramik · Item 2.4',
+    checklistRef: 'Checklist Finishing Keramik · Item 2.4',
     status: 'draft',
-    submitter: BUDI,
+    submitter: ANDI,
     reviewer: 'Belum ditunjuk',
     noticeHours: 24,
     nextAction: {
-      actionType: 'Pengajuan QC',
+      actionType: 'Ajukan Pemeriksaan',
       component: 'Review Kerataan Nat',
       label: 'Ajukan verifikasi kerataan nat lantai',
-      owner: 'Budi Santoso (Site Eng)',
+      owner: 'Andi Pratama (Site Eng)',
       dueAt: aheadD(2),
     },
     documents: [],
@@ -741,13 +741,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoH(5), actor: BUDI.name, role: 'Site Engineer', title: 'Draf dibuat, belum diajukan', kind: 'created' },
+      { id: 't1', at: agoH(5), actor: ANDI.name, role: 'Site Engineer', title: 'Draf dibuat, belum diajukan', kind: 'created' },
     ],
   },
 
   /* ---------- Pembangunan Ruko Grand Harmoni ---------- */
   {
-    id: 'wir-ks-0088',
+    id: 'insp-rko-0088',
     ref: 'INSP-RKO-2026-0088',
     projectId: 'rko',
     activityId: 'wp-ks-mep',
@@ -758,11 +758,11 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Instalasi pipa PPR air bersih, pipa buangan PVC & kabel daya Ruko 03',
     location: 'Ruko 03 — Lantai 2 · Toilet & Shaft',
     pointType: 'review',
-    itpRef: 'Checklist MEP Komersial · Item 2.5',
+    checklistRef: 'Checklist MEP Komersial · Item 2.5',
     status: 'clarification_required',
     submittedAt: agoD(3),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     externalAuthority: 'CV Mitra Desain',
     noticeHours: 24,
     missingItems: [
@@ -773,7 +773,7 @@ export const INSPECTIONS: Inspection[] = [
       actionType: 'Klarifikasi Gambar',
       component: 'Revisi Shop Drawing MEP-RK-03',
       label: 'Lengkapi referensi gambar & kirim klarifikasi',
-      owner: 'Budi Santoso (Site Eng)',
+      owner: 'Andi Pratama (Site Eng)',
       dueAt: aheadD(2),
     },
     documents: [DOCS.mep12],
@@ -783,18 +783,18 @@ export const INSPECTIONS: Inspection[] = [
       { id: 'ck3', label: 'Penandaan jalur pipa air bersih & air kotor', source: 'Checklist MEP 2.5.d', result: 'ok' },
     ],
     evidence: [
-      { id: 'ev1', kind: 'photo', title: 'Foto instalasi pipa & kabel di shaft Ruko 03', meta: '8 foto · Budi Santoso' },
+      { id: 'ev1', kind: 'photo', title: 'Foto instalasi pipa & kabel di shaft Ruko 03', meta: '8 foto · Andi Pratama' },
       { id: 'ev2', kind: 'test', title: 'Hasil uji kontinuitas instalasi kabel', meta: 'PDF · 1 hal' },
     ],
-    linkedFindingIds: ['f-ks-012'],
+    linkedFindingIds: ['f-rko-012'],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(3), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(2), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Perlu klarifikasi pemisahan jalur pipa', kind: 'clarification', note: 'Jalur pipa dan kabel daya berhimpitan di shaft; mohon konfirmasi revisi denah jalur.', detail: 'Bukan kegagalan konstruksi; dikembalikan untuk penataan jalur.' },
+      { id: 't1', at: agoD(3), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(2), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Perlu klarifikasi pemisahan jalur pipa', kind: 'clarification', note: 'Jalur pipa dan kabel daya berhimpitan di shaft; mohon konfirmasi revisi denah jalur.', detail: 'Bukan kegagalan konstruksi; dikembalikan untuk penataan jalur.' },
     ],
   },
   {
-    id: 'wir-ks-0079',
+    id: 'insp-rko-0079',
     ref: 'INSP-RKO-2026-0079',
     projectId: 'rko',
     activityId: 'wp-ks-san',
@@ -805,12 +805,12 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Pipa air kotor & pipa limbah PVC 4 inch lantai dasar Ruko 01',
     location: 'Ruko 01 — Lantai 1',
     pointType: 'witness',
-    itpRef: 'Checklist Plumbing Ruko · Item 2.1',
+    checklistRef: 'Checklist Plumbing Ruko · Item 2.1',
     status: 'accepted',
     submittedAt: agoD(8),
     decidedAt: agoD(7),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     documents: [],
     checklist: [{ id: 'ck1', label: 'Kemiringan pipa pembuangan minimal 2%', source: 'Checklist Plumbing 2.1', result: 'ok' }],
@@ -818,13 +818,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(8), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(7), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
+      { id: 't1', at: agoD(8), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(7), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
     ],
-    decision: { outcome: 'Sesuai', statusId: 'accepted', by: SARI.name, role: 'Pengawas Kualitas', scope: 'Saluran pembuangan Ruko 01', comment: 'Aliran lancar, kemiringan memenuhi standar.' },
+    decision: { outcome: 'Sesuai', statusId: 'accepted', by: RINA.name, role: 'Pengawas Kualitas', scope: 'Saluran pembuangan Ruko 01', comment: 'Aliran lancar, kemiringan memenuhi standar.' },
   },
   {
-    id: 'wir-ks-0091',
+    id: 'insp-rko-0091',
     ref: 'INSP-RKO-2026-0091',
     projectId: 'rko',
     activityId: 'wp-ks-ff',
@@ -835,20 +835,20 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Rolling door aluminium & keramik lantai dasar 60x60 Ruko 02',
     location: 'Ruko 02 — Lantai 1',
     pointType: 'hold',
-    itpRef: 'Checklist Finishing Ruko · Item 3.2',
+    checklistRef: 'Checklist Finishing Ruko · Item 3.2',
     status: 'scheduled',
     submittedAt: agoD(2),
     requestedAt: aheadD(3),
     scheduledAt: aheadD(3),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     externalAuthority: 'CV Mitra Desain',
     noticeHours: 24,
     nextAction: {
       actionType: 'Persiapan Lapangan',
       component: 'Area Kerja & Uji Buka-Tutup',
       label: 'Siapkan area dan kelengkapan operasional',
-      owner: 'Budi Santoso (Site Eng)',
+      owner: 'Andi Pratama (Site Eng)',
       dueAt: aheadD(3),
     },
     documents: [],
@@ -857,14 +857,14 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(2), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(1), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Terjadwal pemeriksaan bersama', kind: 'scheduled', detail: 'Jadwal: H+3 pukul 10:00 WIB bersama pengawas.' },
+      { id: 't1', at: agoD(2), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(1), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Terjadwal pemeriksaan bersama', kind: 'scheduled', detail: 'Jadwal: H+3 pukul 10:00 WIB bersama pengawas.' },
     ],
   },
 
   /* ---------- Renovasi Gedung Graha Mulia ---------- */
   {
-    id: 'wir-jk-0041',
+    id: 'insp-gml-0041',
     ref: 'INSP-GML-2026-0041',
     projectId: 'gml',
     activityId: 'wp-jk-sub',
@@ -875,17 +875,17 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Rangka hollow galvalum & gypsum board 9 mm ruang rapat Graha Mulia',
     location: 'Lantai 2 · Area Ruang Rapat',
     pointType: 'witness',
-    itpRef: 'Checklist Interior Graha Mulia · Item 3.4',
+    checklistRef: 'Checklist Interior Graha Mulia · Item 3.4',
     status: 'scheduled',
     submittedAt: agoD(4),
     scheduledAt: aheadH(30),
-    submitter: BUDI,
+    submitter: ANDI,
     reviewer: 'PT Cipta Karya Desain',
     externalAuthority: 'PT Cipta Karya Desain',
     noticeHours: 24,
     nextAction: {
       actionType: 'Konfirmasi Jadwal',
-      component: 'Witness Pengawas Arsitektur',
+      component: 'Pemeriksaan Bersama Pengawas Arsitektur',
       label: 'Konfirmasi kehadiran pengawas arsitektur',
       owner: 'PT Cipta Karya (Konsultan)',
       dueAt: aheadH(24),
@@ -898,13 +898,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(4), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't1', at: agoD(4), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
       { id: 't2', at: agoD(2), actor: 'PT Cipta Karya', role: 'Konsultan', title: 'Jadwal disesuaikan dengan pengawas arsitek', kind: 'rescheduled', note: 'Waktu pemeriksaan disepakati ulang ke H+1 pukul 14:00.' },
       { id: 't3', at: agoD(1), actor: 'Yusuf Maulana', role: 'Site Manager', title: 'Jadwal baru dikonfirmasi', kind: 'scheduled', detail: 'Waktu baru: H+1 pukul 14:00.' },
     ],
   },
   {
-    id: 'wir-jk-0033',
+    id: 'insp-gml-0033',
     ref: 'INSP-GML-2026-0033',
     projectId: 'gml',
     activityId: 'wp-jk-sub',
@@ -915,11 +915,11 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Coating epoxy primer & perataan lantai lobby Graha Mulia',
     location: 'Lantai 1 · Lobby Depan',
     pointType: 'witness',
-    itpRef: 'Checklist Interior · Item 2.3',
+    checklistRef: 'Checklist Interior · Item 2.3',
     status: 'accepted',
     submittedAt: agoD(10),
     decidedAt: agoD(9),
-    submitter: BUDI,
+    submitter: ANDI,
     reviewer: 'PT Cipta Karya Desain',
     externalAuthority: 'PT Cipta Karya Desain',
     noticeHours: 24,
@@ -929,13 +929,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(10), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't1', at: agoD(10), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
       { id: 't2', at: agoD(9), actor: 'PT Cipta Karya', role: 'Konsultan', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
     ],
     decision: { outcome: 'Sesuai', statusId: 'accepted', by: 'PT Cipta Karya', role: 'Konsultan', scope: 'Lantai lobby Graha Mulia', comment: 'Rata, mengkilap, dan daya rekat memenuhi.' },
   },
   {
-    id: 'wir-jk-0027',
+    id: 'insp-gml-0027',
     ref: 'INSP-GML-2026-0027',
     projectId: 'gml',
     activityId: 'wp-jk-sub',
@@ -946,10 +946,10 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Kusen aluminium 4 inch & kaca tempered 10 mm fasad depan',
     location: 'Area Fasad Depan',
     pointType: 'review',
-    itpRef: 'Checklist Material · Item 5.0',
+    checklistRef: 'Checklist Material · Item 5.0',
     status: 'external_review',
     submittedAt: agoD(5),
-    submitter: BUDI,
+    submitter: ANDI,
     reviewer: 'PT Cipta Karya Desain',
     externalAuthority: 'PT Cipta Karya Desain',
     noticeHours: 0,
@@ -966,12 +966,12 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(5), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(4), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Sampel diperiksa, diteruskan ke konsultan arsitek', kind: 'review' },
+      { id: 't1', at: agoD(5), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(4), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Sampel diperiksa, diteruskan ke konsultan arsitek', kind: 'review' },
     ],
   },
   {
-    id: 'wir-jk-0038',
+    id: 'insp-gml-0038',
     ref: 'INSP-GML-2026-0038',
     projectId: 'gml',
     activityId: 'wp-jk-sub',
@@ -982,10 +982,10 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Kabel data Cat6 & stop kontak tersembunyi ruang kerja',
     location: 'Lantai 2 · Ruang Rapat',
     pointType: 'surveillance',
-    itpRef: 'Checklist MEP Graha Mulia · Item 2.3',
+    checklistRef: 'Checklist MEP Graha Mulia · Item 2.3',
     status: 'in_progress',
     submittedAt: agoD(1),
-    submitter: BUDI,
+    submitter: ANDI,
     reviewer: 'PT Cipta Karya Desain',
     noticeHours: 24,
     documents: [],
@@ -994,14 +994,14 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(1), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't1', at: agoD(1), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
       { id: 't2', at: agoH(4), actor: 'PT Cipta Karya', role: 'Konsultan', title: 'Pemeriksaan sedang berlangsung', kind: 'in_progress' },
     ],
   },
 
   /* ---------- Gudang Bantan (arsip, hanya-baca) ---------- */
   {
-    id: 'wir-bl-0202',
+    id: 'insp-bl-0202',
     ref: 'INSP-BL-2025-0202',
     projectId: 'bl',
     activityId: 'wp-bl-st',
@@ -1012,12 +1012,12 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Ereksi kolom & balok WF · blok gudang B',
     location: 'Blok Gudang B · Grid 3-7/A-D',
     pointType: 'hold',
-    itpRef: 'Checklist Struktur Baja · Item 4.1',
+    checklistRef: 'Checklist Struktur Baja · Item 4.1',
     status: 'accepted',
     submittedAt: agoD(400),
     decidedAt: agoD(398),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 48,
     documents: [],
     checklist: [{ id: 'ck1', label: 'Kekencangan baut & ketegakan kolom', source: 'Checklist Struktur Baja 4.1', result: 'ok' }],
@@ -1025,13 +1025,13 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(400), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(398), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
+      { id: 't1', at: agoD(400), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(398), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Hasil pemeriksaan: Sesuai', kind: 'accepted' },
     ],
-    decision: { outcome: 'Sesuai', statusId: 'accepted', by: SARI.name, role: 'Pengawas Kualitas', scope: 'Ereksi mezzanine', comment: 'Rekaman historis arsip (hanya-baca).' },
+    decision: { outcome: 'Sesuai', statusId: 'accepted', by: RINA.name, role: 'Pengawas Kualitas', scope: 'Ereksi mezzanine', comment: 'Rekaman historis arsip (hanya-baca).' },
   },
   {
-    id: 'wir-bl-0196',
+    id: 'insp-bl-0196',
     ref: 'INSP-BL-2025-0196',
     projectId: 'bl',
     activityId: 'wp-bl-st',
@@ -1042,12 +1042,12 @@ export const INSPECTIONS: Inspection[] = [
     scope: 'Primer anti-karat & cat finishing · zona 2',
     location: 'Blok Gudang B · Zona 2',
     pointType: 'review',
-    itpRef: 'Checklist Pengecatan · Item 6.1',
+    checklistRef: 'Checklist Pengecatan · Item 6.1',
     status: 'cancelled',
     submittedAt: agoD(380),
     decidedAt: agoD(379),
-    submitter: BUDI,
-    reviewer: 'Sari Wulandari (Pengawas Kualitas)',
+    submitter: ANDI,
+    reviewer: 'Rina Maharani (Pengawas Kualitas)',
     noticeHours: 24,
     documents: [],
     checklist: [],
@@ -1055,8 +1055,8 @@ export const INSPECTIONS: Inspection[] = [
     linkedFindingIds: [],
     priorInspectionIds: [],
     timeline: [
-      { id: 't1', at: agoD(380), actor: BUDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
-      { id: 't2', at: agoD(379), actor: 'Ratna Dewi', role: 'Manajer Mutu', title: 'Dibatalkan', kind: 'cancelled', note: 'Lingkup dialihkan ke vendor cat eksternal.' },
+      { id: 't1', at: agoD(380), actor: ANDI.name, role: 'Site Engineer', title: 'Pengajuan diajukan', kind: 'submitted' },
+      { id: 't2', at: agoD(379), actor: 'Rizky Hidayat', role: 'Site Manager', title: 'Dibatalkan', kind: 'cancelled', note: 'Lingkup dialihkan ke vendor cat eksternal.' },
     ],
   },
 ]
@@ -1091,7 +1091,7 @@ export interface StructuredActionPlan {
   location: string         // "Balok B2 · Unit A-05"
   photoRequired: boolean   // true
   photoCount?: number      // 8
-  submittedBy?: string     // "Budi Santoso"
+  submittedBy?: string     // "Andi Pratama"
 }
 
 export interface CorrectiveAction {
@@ -1135,16 +1135,13 @@ export interface Finding {
   identifiedBy: string
   assignee: string
   dueAt?: string
-  /** NCR: referensi atau indikator "perlu NCR" (FR-FA-04). */
-  ncrRef?: string
-  ncrRequired?: boolean
   actions: CorrectiveAction[]
   timeline: TimelineEvent[]
 }
 
 export const FINDINGS: Finding[] = [
   {
-    id: 'f-ar-021',
+    id: 'f-nw-021',
     ref: 'F-NW-021',
     projectId: 'naw',
     inspectionRef: 'INSP-NW-2026-0142',
@@ -1178,7 +1175,7 @@ export const FINDINGS: Finding[] = [
       location: 'Balok B2 · Unit A-05',
       photoRequired: true,
       photoCount: 8,
-      submittedBy: 'Budi Santoso',
+      submittedBy: 'Andi Pratama',
     },
     suspectedCause: 'Spacer beton / tahu beton lepas saat perakitan tulangan oleh tukang besi.',
     affectedExtent: 'Balok B2 bentang 3,5 m sisi timur Unit A-05',
@@ -1186,14 +1183,13 @@ export const FINDINGS: Finding[] = [
     classification: 'potential_nc',
     status: 'verification_pending',
     identifiedAt: agoD(4),
-    identifiedBy: SARI.name,
+    identifiedBy: RINA.name,
     assignee: 'CV Mitra Bangun (Mandor Struktur)',
     dueAt: aheadD(2),
-    ncrRequired: false,
     actions: [
       {
-        id: 'ca-021-1',
-        ref: 'CA-021-1',
+        id: 'tl-021-1',
+        ref: 'TL-021-1',
         description: 'Ganti dan pasang ulang spacer beton 25 mm pada balok B2 Unit A-05; lampirkan foto dokumentasi tiap titik perbaikan.',
         actionPlan: {
           actionType: 'Pasang Ulang',
@@ -1201,25 +1197,25 @@ export const FINDINGS: Finding[] = [
           location: 'Balok B2 · Unit A-05',
           photoRequired: true,
           photoCount: 8,
-          submittedBy: 'Budi Santoso',
+          submittedBy: 'Andi Pratama',
         },
         assignee: 'CV Mitra Bangun (Mandor Struktur)',
         assigneeOrg: 'Subkontraktor struktur',
         dueAt: aheadD(1),
         status: 'verification_pending',
-        evidenceNote: '8 foto pasca-perbaikan spacer 25 mm diajukan Budi Santoso.',
+        evidenceNote: '8 foto pasca-perbaikan spacer 25 mm diajukan Andi Pratama.',
         evidenceCount: 8,
         evidenceType: 'Foto',
       },
     ],
     timeline: [
-      { id: 't1', at: agoD(4), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Catatan perbaikan dicatat di lapangan', kind: 'finding', note: 'Catatan pekerjaan lapangan; perlu perbaikan sebelum pengecoran diizinkan.' },
+      { id: 't1', at: agoD(4), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Catatan perbaikan dicatat di lapangan', kind: 'finding', note: 'Perlu perbaikan spacer sebelum pengecoran berjalan.' },
       { id: 't2', at: agoD(3), actor: 'Andi Pratama', role: 'Site Engineer', title: 'Tindak lanjut ditugaskan ke mandor struktur', kind: 'action', detail: 'Penanggung jawab lapangan: Mandor Slamet (CV Mitra Bangun).' },
-      { id: 't3', at: agoD(1), actor: BUDI.name, role: 'Site Engineer', title: 'Bukti perbaikan diajukan', kind: 'evidence', note: '8 foto pemasangan spacer 25 mm diunggah; menunggu verifikasi pengawas.' },
+      { id: 't3', at: agoD(1), actor: ANDI.name, role: 'Site Engineer', title: 'Bukti perbaikan diajukan', kind: 'evidence', note: '8 foto pemasangan spacer 25 mm diunggah; menunggu verifikasi pengawas.' },
     ],
   },
   {
-    id: 'f-ar-022',
+    id: 'f-nw-022',
     ref: 'F-NW-022',
     projectId: 'naw',
     inspectionRef: 'INSP-NW-2026-0131',
@@ -1252,25 +1248,25 @@ export const FINDINGS: Finding[] = [
       location: 'Dinding Belakang · Unit B-04',
       photoRequired: true,
       photoCount: 2,
-      submittedBy: 'Budi Santoso',
+      submittedBy: 'Andi Pratama',
     },
     affectedExtent: '1 bidang dinding belakang kamar tidur',
     sourceRequirement: 'SPEC-NW-01 Rev 1 §6.2',
     classification: 'observation',
     status: 'closed',
     identifiedAt: agoD(10),
-    identifiedBy: SARI.name,
-    assignee: 'Budi Santoso',
+    identifiedBy: RINA.name,
+    assignee: 'Andi Pratama',
     actions: [
-      { id: 'ca-022-1', ref: 'CA-022-1', description: 'Coak retakan, tambal mortar elastis & ratakan sebelum acian.', assignee: 'Budi Santoso', assigneeOrg: 'PT Tri Daya Bangun', dueAt: agoD(9), status: 'verified', evidenceNote: 'Foto tambalan mortar rapi.', evidenceCount: 2, evidenceType: 'Foto', verifiedBy: SARI.name, verifiedAt: agoD(9) },
+      { id: 'tl-022-1', ref: 'TL-022-1', description: 'Coak retakan, tambal mortar elastis & ratakan sebelum acian.', assignee: 'Andi Pratama', assigneeOrg: 'PT Tri Daya Bangun', dueAt: agoD(9), status: 'verified', evidenceNote: 'Foto tambalan mortar rapi.', evidenceCount: 2, evidenceType: 'Foto', verifiedBy: RINA.name, verifiedAt: agoD(9) },
     ],
     timeline: [
-      { id: 't1', at: agoD(10), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Catatan punch list dicatat', kind: 'finding', note: 'Pekerjaan minor masuk daftar punch list serah terima unit.' },
-      { id: 't2', at: agoD(9), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Diverifikasi & ditutup', kind: 'verified' },
+      { id: 't1', at: agoD(10), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Catatan punch list dicatat', kind: 'finding', note: 'Pekerjaan minor masuk daftar punch list serah terima unit.' },
+      { id: 't2', at: agoD(9), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Diverifikasi & ditutup', kind: 'verified' },
     ],
   },
   {
-    id: 'f-ks-012',
+    id: 'f-rko-012',
     ref: 'F-RKO-012',
     projectId: 'rko',
     inspectionRef: 'INSP-RKO-2026-0088',
@@ -1309,17 +1305,17 @@ export const FINDINGS: Finding[] = [
     classification: 'potential_nc',
     status: 'assigned',
     identifiedAt: agoD(2),
-    identifiedBy: SARI.name,
+    identifiedBy: RINA.name,
     assignee: 'PT Tri Daya Bangun · MEP',
     dueAt: aheadD(4),
     actions: [],
     timeline: [
-      { id: 't1', at: agoD(2), actor: SARI.name, role: 'Pengawas Kualitas', title: 'Temuan pekerjaan dicatat', kind: 'finding', note: 'Perlu penataan ulang posisi jalur pipa sebelum shaft ditutup partisi.' },
+      { id: 't1', at: agoD(2), actor: RINA.name, role: 'Pengawas Kualitas', title: 'Temuan pekerjaan dicatat', kind: 'finding', note: 'Perlu penataan ulang posisi jalur pipa sebelum shaft ditutup partisi.' },
       { id: 't2', at: agoD(1), actor: 'Andi Pratama', role: 'Site Engineer', title: 'Ditugaskan ke mandor MEP', kind: 'action', detail: 'Relokasi jalur pipa air bersih ke sisi berlawanan shaft.' },
     ],
   },
   {
-    id: 'f-ks-014',
+    id: 'f-rko-014',
     ref: 'F-RKO-014',
     projectId: 'rko',
     location: 'Ruko 02 — Lantai 1 · Dinding Depan',
@@ -1353,17 +1349,16 @@ export const FINDINGS: Finding[] = [
     },
     affectedExtent: '±1,5 m² fasad depan Ruko 02',
     sourceRequirement: 'Spesifikasi Finishing Ruko §4.2',
-    classification: 'confirmed_nc',
+    classification: 'major',
     status: 'action_in_progress',
     identifiedAt: agoD(6),
     identifiedBy: 'Rizky Hidayat',
     assignee: 'CV Berkah Finishing (Subkontraktor Cat)',
     dueAt: agoD(1),
-    ncrRequired: true,
     actions: [
       {
-        id: 'ca-014-1',
-        ref: 'CA-014-1',
+        id: 'tl-014-1',
+        ref: 'TL-014-1',
         description: 'Kerok cat yang menggelembung, keringkan dinding, lapisi sealer anti-kelembapan & cat ulang 2 lapis.',
         assignee: 'CV Berkah Finishing',
         assigneeOrg: 'Subkontraktor Finishing',
@@ -1378,7 +1373,7 @@ export const FINDINGS: Finding[] = [
     ],
   },
   {
-    id: 'f-jk-006',
+    id: 'f-gml-006',
     ref: 'F-GML-006',
     projectId: 'gml',
     inspectionRef: 'INSP-GML-2026-0033',
@@ -1419,7 +1414,7 @@ export const FINDINGS: Finding[] = [
     identifiedBy: 'PT Cipta Karya Desain',
     assignee: 'Yusuf Maulana',
     actions: [
-      { id: 'ca-006-1', ref: 'CA-006-1', description: 'Tambahkan sekrup perantara tiap 15 cm & dempul ulang.', assignee: 'Yusuf Maulana', assigneeOrg: 'PT Tri Daya Bangun', dueAt: agoD(9), status: 'verified', verifiedBy: 'PT Cipta Karya', verifiedAt: agoD(9) },
+      { id: 'tl-006-1', ref: 'TL-006-1', description: 'Tambahkan sekrup perantara tiap 15 cm & dempul ulang.', assignee: 'Yusuf Maulana', assigneeOrg: 'PT Tri Daya Bangun', dueAt: agoD(9), status: 'verified', verifiedBy: 'PT Cipta Karya', verifiedAt: agoD(9) },
     ],
     timeline: [
       { id: 't1', at: agoD(10), actor: 'PT Cipta Karya', role: 'Konsultan', title: 'Catatan punch list dicatat', kind: 'finding' },
@@ -1438,7 +1433,7 @@ export interface ActionItem {
   title: string
   detail: string
   projectId: string
-  record: { type: 'inspection' | 'finding' | 'holdpoint'; id: string }
+  record: { type: 'inspection' | 'finding' | 'stage'; id: string }
   owner: string
   dueAt?: string
   /** Peran yang melihat item ini di inbox (simulasi, bukan enforcement). */
@@ -1446,33 +1441,33 @@ export interface ActionItem {
 }
 
 export const ACTION_KIND: Record<string, { label: string; tone: StatusTone; icon: LucideIcon }> = {
-  review_inspection: { label: 'Review inspeksi', tone: 'info', icon: ClipboardCheck },
+  review_inspection: { label: 'Review pemeriksaan', tone: 'info', icon: ClipboardCheck },
   complete_submission: { label: 'Lengkapi pengajuan', tone: 'warning', icon: FileWarning },
   respond_finding: { label: 'Respons temuan', tone: 'warning', icon: MessageSquare },
   verify_action: { label: 'Verifikasi tindakan', tone: 'active', icon: BadgeCheck },
-  schedule_inspection: { label: 'Jadwalkan inspeksi', tone: 'info', icon: CalendarClock },
-  record_external_decision: { label: 'Rekam keputusan eksternal', tone: 'brand', icon: Stamp },
-  release_hold_point: { label: 'Rilis hold point', tone: 'warning', icon: LockOpen },
+  schedule_inspection: { label: 'Jadwalkan pemeriksaan', tone: 'info', icon: CalendarClock },
+  record_external_decision: { label: 'Catat keputusan konsultan', tone: 'brand', icon: Stamp },
+  confirm_next_stage: { label: 'Konfirmasi lanjutan tahap', tone: 'warning', icon: LockOpen },
   resolve_overdue: { label: 'Selesaikan overdue', tone: 'danger', icon: TriangleAlert },
 }
 
 export const ACTION_ITEMS: ActionItem[] = [
-  { id: 'a1', kind: 'review_inspection', title: 'Verifikasi hasil perbaikan INSP-NW-2026-0142', detail: 'Pembesian balok & pelat Unit A-05; perbaikan spacer 25 mm sudah diajukan ulang dengan bukti foto.', projectId: 'naw', record: { type: 'inspection', id: 'wir-ar-0142' }, owner: 'Sari Wulandari (Pengawas Kualitas)', dueAt: aheadH(26), visibleTo: ['qc_inspector', 'quality_manager', 'project_manager'] },
-  { id: 'a2', kind: 'review_inspection', title: 'Review pengajuan INSP-NW-2026-0151', detail: 'Rangka atap baja ringan Unit B-02 (baru masuk), jadwal cek lapangan H+2.', projectId: 'naw', record: { type: 'inspection', id: 'wir-ar-0151' }, owner: 'Sari Wulandari (Pengawas Kualitas)', dueAt: aheadH(30), visibleTo: ['qc_inspector', 'quality_manager'] },
-  { id: 'a3', kind: 'complete_submission', title: 'Lengkapi referensi dokumen INSP-RKO-2026-0088', detail: 'Nomor revisi shop drawing sanitair Ruko 03 & jalur tray kabel perlu dilengkapi.', projectId: 'rko', record: { type: 'inspection', id: 'wir-ks-0088' }, owner: 'Budi Santoso (Site Eng)', dueAt: aheadD(2), visibleTo: ['site_engineer', 'project_manager'] },
-  { id: 'a4', kind: 'verify_action', title: 'Verifikasi tindakan CA-021-1 (F-NW-021)', detail: 'Perbaikan cover tulangan balok B2 Unit A-05 menunggu verifikasi pengawas kualitas.', projectId: 'naw', record: { type: 'finding', id: 'f-ar-021' }, owner: 'Sari Wulandari (Pengawas Kualitas)', dueAt: aheadD(1), visibleTo: ['qc_inspector', 'quality_manager'] },
-  { id: 'a5', kind: 'respond_finding', title: 'Tindak lanjut F-RKO-012 (jalur pipa vs kabel)', detail: 'Atur ulang posisi tray kabel dan pipa air shaft Ruko 03 Lantai 2.', projectId: 'rko', record: { type: 'finding', id: 'f-ks-012' }, owner: 'Tim MEP · PT Tri Daya Bangun', dueAt: aheadD(4), visibleTo: ['site_engineer', 'project_manager', 'qc_inspector'] },
-  { id: 'a6', kind: 'release_hold_point', title: 'Konfirmasi izin pengecoran CP-NW-02 (Unit A-05)', detail: 'Pengecoran balok & pelat Unit A-05 menunggu rilis kondisi verifikasi perbaikan.', projectId: 'naw', record: { type: 'holdpoint', id: 'hp-ar-02' }, owner: 'Ratna Dewi / Site Manager', visibleTo: ['quality_manager', 'project_manager'] },
-  { id: 'a7', kind: 'record_external_decision', title: 'Rekam review konsultan · INSP-GML-2026-0027', detail: 'Review sampel spesifikasi material kaca fasad depan oleh konsultan.', projectId: 'gml', record: { type: 'inspection', id: 'wir-jk-0027' }, owner: 'PT Cipta Karya Desain', dueAt: aheadD(1), visibleTo: ['external'] },
-  { id: 'a8', kind: 'schedule_inspection', title: 'Konfirmasi jadwal uji tekan WP-RKO-01', detail: 'Uji tekan pipa air bersih Ruko 03 dijadwalkan ulang bersama konsultan pengawas.', projectId: 'rko', record: { type: 'holdpoint', id: 'wp-jk-01' }, owner: 'CV Mitra Desain', dueAt: aheadH(24), visibleTo: ['external', 'site_engineer', 'project_manager'] },
-  { id: 'a9', kind: 'resolve_overdue', title: 'Overdue: CA-014-1 perbaikan cat dinding (F-RKO-014)', detail: 'Perbaikan cat fasad Ruko 02 melewati batas waktu 1 hari sebelum serah terima.', projectId: 'rko', record: { type: 'finding', id: 'f-ks-014' }, owner: 'CV Berkah Finishing / PM', dueAt: agoD(1), visibleTo: ['project_manager', 'site_engineer', 'qc_inspector', 'quality_manager'] },
+  { id: 'a1', kind: 'review_inspection', title: 'Verifikasi hasil perbaikan INSP-NW-2026-0142', detail: 'Pembesian balok & pelat Unit A-05; perbaikan spacer 25 mm sudah diajukan ulang dengan bukti foto.', projectId: 'naw', record: { type: 'inspection', id: 'insp-nw-0142' }, owner: 'Rina Maharani (Pengawas Kualitas)', dueAt: aheadH(26), visibleTo: ['qc_inspector', 'quality_manager', 'project_manager'] },
+  { id: 'a2', kind: 'review_inspection', title: 'Review pengajuan INSP-NW-2026-0151', detail: 'Rangka atap baja ringan Unit B-02 (baru masuk), jadwal cek lapangan H+2.', projectId: 'naw', record: { type: 'inspection', id: 'insp-nw-0151' }, owner: 'Rina Maharani (Pengawas Kualitas)', dueAt: aheadH(30), visibleTo: ['qc_inspector', 'quality_manager'] },
+  { id: 'a3', kind: 'complete_submission', title: 'Lengkapi referensi dokumen INSP-RKO-2026-0088', detail: 'Nomor revisi shop drawing sanitair Ruko 03 & jalur tray kabel perlu dilengkapi.', projectId: 'rko', record: { type: 'inspection', id: 'insp-rko-0088' }, owner: 'Andi Pratama (Site Eng)', dueAt: aheadD(2), visibleTo: ['site_engineer', 'project_manager'] },
+  { id: 'a4', kind: 'verify_action', title: 'Verifikasi tindakan TL-021-1 (F-NW-021)', detail: 'Perbaikan cover tulangan balok B2 Unit A-05 menunggu verifikasi pengawas kualitas.', projectId: 'naw', record: { type: 'finding', id: 'f-nw-021' }, owner: 'Rina Maharani (Pengawas Kualitas)', dueAt: aheadD(1), visibleTo: ['qc_inspector', 'quality_manager'] },
+  { id: 'a5', kind: 'respond_finding', title: 'Tindak lanjut F-RKO-012 (jalur pipa vs kabel)', detail: 'Atur ulang posisi tray kabel dan pipa air shaft Ruko 03 Lantai 2.', projectId: 'rko', record: { type: 'finding', id: 'f-rko-012' }, owner: 'Tim MEP · PT Tri Daya Bangun', dueAt: aheadD(4), visibleTo: ['site_engineer', 'project_manager', 'qc_inspector'] },
+  { id: 'a6', kind: 'confirm_next_stage', title: 'Konfirmasi lanjutan cor TAHAP-NW-02 (Unit A-05)', detail: 'Pengecoran balok & pelat Unit A-05 menunggu verifikasi perbaikan selesai dan persetujuan site manager.', projectId: 'naw', record: { type: 'stage', id: 'tahap-ar-02' }, owner: 'Rizky Hidayat / Site Manager', visibleTo: ['quality_manager', 'project_manager'] },
+  { id: 'a7', kind: 'record_external_decision', title: 'Rekam review konsultan · INSP-GML-2026-0027', detail: 'Review sampel spesifikasi material kaca fasad depan oleh konsultan.', projectId: 'gml', record: { type: 'inspection', id: 'insp-gml-0027' }, owner: 'PT Cipta Karya Desain', dueAt: aheadD(1), visibleTo: ['external'] },
+  { id: 'a8', kind: 'schedule_inspection', title: 'Konfirmasi jadwal uji tekan TAHAP-RKO-01', detail: 'Uji tekan pipa air bersih Ruko 03 dijadwalkan ulang bersama konsultan pengawas.', projectId: 'rko', record: { type: 'stage', id: 'tahap-rko-01' }, owner: 'CV Mitra Desain', dueAt: aheadH(24), visibleTo: ['external', 'site_engineer', 'project_manager'] },
+  { id: 'a9', kind: 'resolve_overdue', title: 'Overdue: TL-014-1 perbaikan cat dinding (F-RKO-014)', detail: 'Perbaikan cat fasad Ruko 02 melewati batas waktu 1 hari sebelum serah terima.', projectId: 'rko', record: { type: 'finding', id: 'f-rko-014' }, owner: 'CV Berkah Finishing / PM', dueAt: agoD(1), visibleTo: ['project_manager', 'site_engineer', 'qc_inspector', 'quality_manager'] },
 ]
 
 /** Notifikasi in-app — SELALU berlabel simulasi (FR-NO-04). */
 export const NOTIFICATIONS = [
-  { id: 'n1', at: agoH(2), title: 'Verifikasi INSP-NW-2026-0142 (Unit A-05) menunggu keputusan', body: 'Sari Wulandari · Pengawas Kualitas · simulasi', link: '/dashboard/inspeksi/wir-ar-0142', tone: 'info' as StatusTone },
-  { id: 'n2', at: agoD(1), title: 'Tindakan CA-014-1 (Cat Ruko 02) melewati batas waktu', body: 'F-RKO-014 cat dinding menggelembung, overdue 1 hari · simulasi', link: '/dashboard/temuan/f-ks-014', tone: 'danger' as StatusTone },
-  { id: 'n3', at: agoD(2), title: 'Jadwal uji tekan WP-RKO-01 Ruko 03 disesuaikan', body: 'Kehadiran konsultan disepakati ke H+1 14:00 · simulasi', link: '/dashboard/inspeksi/wir-ks-0088', tone: 'warning' as StatusTone },
+  { id: 'n1', at: agoH(2), title: 'Verifikasi INSP-NW-2026-0142 (Unit A-05) menunggu keputusan', body: 'Rina Maharani · Pengawas Kualitas · simulasi', link: '/dashboard/inspeksi/insp-nw-0142', tone: 'info' as StatusTone },
+  { id: 'n2', at: agoD(1), title: 'Tindakan TL-014-1 (Cat Ruko 02) melewati batas waktu', body: 'F-RKO-014 cat dinding menggelembung, overdue 1 hari · simulasi', link: '/dashboard/temuan/f-rko-014', tone: 'danger' as StatusTone },
+  { id: 'n3', at: agoD(2), title: 'Jadwal uji tekan TAHAP-RKO-01 Ruko 03 disesuaikan', body: 'Kehadiran konsultan disepakati ke H+1 14:00 · simulasi', link: '/dashboard/inspeksi/insp-rko-0088', tone: 'warning' as StatusTone },
 ]
 
 /* ------------------------------------------------------------
@@ -1506,7 +1501,7 @@ export const ACTIVITY: ActivityEntry[] = [
   {
     id: 'g1',
     at: agoH(2),
-    actor: SARI.name,
+    actor: RINA.name,
     role: 'Pengawas Kualitas',
     projectId: 'naw',
     ref: 'INSP-NW-2026-0142',
@@ -1520,12 +1515,12 @@ export const ACTIVITY: ActivityEntry[] = [
     },
     note: 'Pengawas memeriksa spacer 25 mm; konfirmasi siap direkam.',
     impact: true,
-    link: '/dashboard/inspeksi/wir-ar-0142',
+    link: '/dashboard/inspeksi/insp-nw-0142',
   },
   {
     id: 'g2',
     at: agoH(5),
-    actor: BUDI.name,
+    actor: ANDI.name,
     role: 'Site Engineer',
     projectId: 'naw',
     ref: 'INSP-NW-2026-0147',
@@ -1537,7 +1532,7 @@ export const ACTIVITY: ActivityEntry[] = [
       statusOutcome: 'Dibuat',
       tone: 'info',
     },
-    link: '/dashboard/inspeksi/wir-ar-0147',
+    link: '/dashboard/inspeksi/insp-nw-0147',
   },
   {
     id: 'g3',
@@ -1555,26 +1550,26 @@ export const ACTIVITY: ActivityEntry[] = [
       tone: 'danger',
     },
     impact: true,
-    link: '/dashboard/temuan/f-ks-014',
+    link: '/dashboard/temuan/f-rko-014',
   },
   {
     id: 'g4',
     at: agoD(1),
-    actor: BUDI.name,
+    actor: ANDI.name,
     role: 'Site Engineer',
     projectId: 'naw',
     ref: 'F-NW-021',
     kind: 'evidence',
     title: '[Balok B2] Bukti Foto Spacer Diunggah',
     actionDetail: {
-      actionLabel: 'Unggah Bukti (CA-021-1)',
+      actionLabel: 'Unggah Bukti (TL-021-1)',
       targetScope: 'Unit A-05 · Balok B2',
       statusOutcome: '8 Foto Terlampir',
       tone: 'info',
     },
     note: 'Menunggu verifikasi pengawas kualitas.',
     impact: true,
-    link: '/dashboard/temuan/f-ar-021',
+    link: '/dashboard/temuan/f-nw-021',
   },
   {
     id: 'g5',
@@ -1591,12 +1586,12 @@ export const ACTIVITY: ActivityEntry[] = [
       statusOutcome: 'Disepakati H+1',
       tone: 'info',
     },
-    link: '/dashboard/inspeksi/wir-jk-0041',
+    link: '/dashboard/inspeksi/insp-gml-0041',
   },
   {
     id: 'g6',
     at: agoD(1),
-    actor: SARI.name,
+    actor: RINA.name,
     role: 'Pengawas Kualitas',
     projectId: 'rko',
     ref: 'INSP-RKO-2026-0091',
@@ -1608,7 +1603,7 @@ export const ACTIVITY: ActivityEntry[] = [
       statusOutcome: 'Terjadwal H+3',
       tone: 'info',
     },
-    link: '/dashboard/inspeksi/wir-ks-0091',
+    link: '/dashboard/inspeksi/insp-rko-0091',
   },
   {
     id: 'g7',
@@ -1627,12 +1622,12 @@ export const ACTIVITY: ActivityEntry[] = [
     },
     note: 'Waktu pemeriksaan disepakati ulang ke H+1 14:00.',
     impact: true,
-    link: '/dashboard/inspeksi/wir-jk-0041',
+    link: '/dashboard/inspeksi/insp-gml-0041',
   },
   {
     id: 'g8',
     at: agoD(2),
-    actor: SARI.name,
+    actor: RINA.name,
     role: 'Pengawas Kualitas',
     projectId: 'rko',
     ref: 'INSP-RKO-2026-0088',
@@ -1646,12 +1641,12 @@ export const ACTIVITY: ActivityEntry[] = [
     },
     note: 'Bukan kegagalan konstruksi.',
     impact: true,
-    link: '/dashboard/inspeksi/wir-ks-0088',
+    link: '/dashboard/inspeksi/insp-rko-0088',
   },
   {
     id: 'g9',
     at: agoD(2),
-    actor: SARI.name,
+    actor: RINA.name,
     role: 'Pengawas Kualitas',
     projectId: 'rko',
     ref: 'F-RKO-012',
@@ -1663,7 +1658,7 @@ export const ACTIVITY: ActivityEntry[] = [
       statusOutcome: 'Jarak < 30 cm',
       tone: 'warning',
     },
-    link: '/dashboard/temuan/f-ks-012',
+    link: '/dashboard/temuan/f-rko-012',
   },
   {
     id: 'g10',
@@ -1680,12 +1675,12 @@ export const ACTIVITY: ActivityEntry[] = [
       statusOutcome: 'Mandor Struktur',
       tone: 'info',
     },
-    link: '/dashboard/temuan/f-ar-021',
+    link: '/dashboard/temuan/f-nw-021',
   },
   {
     id: 'g11',
     at: agoD(4),
-    actor: SARI.name,
+    actor: RINA.name,
     role: 'Pengawas Kualitas',
     projectId: 'naw',
     ref: 'INSP-NW-2026-0142',
@@ -1699,12 +1694,12 @@ export const ACTIVITY: ActivityEntry[] = [
     },
     note: 'Catatan pekerjaan lapangan; ganti spacer 25 mm.',
     impact: true,
-    link: '/dashboard/inspeksi/wir-ar-0142',
+    link: '/dashboard/inspeksi/insp-nw-0142',
   },
   {
     id: 'g12',
     at: agoD(4),
-    actor: SARI.name,
+    actor: RINA.name,
     role: 'Pengawas Kualitas',
     projectId: 'naw',
     ref: 'F-NW-021',
@@ -1717,7 +1712,7 @@ export const ACTIVITY: ActivityEntry[] = [
       tone: 'danger',
     },
     impact: true,
-    link: '/dashboard/temuan/f-ar-021',
+    link: '/dashboard/temuan/f-nw-021',
   },
 ]
 
@@ -1774,7 +1769,7 @@ export const PROJECT_HEALTH: Record<ProjectHealthId, StatusDef> = {
 export interface HealthReason {
   id: string
   severity: Extract<StatusTone, 'danger' | 'warning' | 'info'>
-  /** Referensi catatan sumber, mis. "F-AR-021". */
+  /** Referensi catatan sumber, mis. "F-NW-021". */
   refLabel?: string
   targetScope?: string
   issueCategory?: string
@@ -1808,19 +1803,19 @@ const NAW_HEALTH: ProjectHealthState = {
     tone: 'danger',
     targetUnit: 'Unit A-05',
     component: 'Pembesian Balok B2',
-    prerequisiteRef: 'CP-NW-02',
+    prerequisiteRef: 'TAHAP-NW-02',
     prerequisiteAction: 'Verifikasi Spacer 25 mm',
   },
   reasons: [
     {
       id: 'r1',
       severity: 'danger',
-      refLabel: 'CP-NW-02',
+      refLabel: 'TAHAP-NW-02',
       targetScope: 'Unit A-05 · Balok B2',
-      issueCategory: 'Izin Pengecoran Tertahan',
-      metricSummary: 'Syarat Rilis Cor',
-      label: '[CP-NW-02] Unit A-05: Syarat Rilis Cor (Verifikasi Selimut Beton)',
-      to: '/dashboard/proyek/naw?titik=hp-ar-02',
+      issueCategory: 'Persetujuan Cor Tertahan',
+      metricSummary: 'Syarat Lanjut Cor',
+      label: '[TAHAP-NW-02] Unit A-05: Syarat Lanjut Cor (Verifikasi Selimut Beton)',
+      to: '/dashboard/proyek/naw?titik=tahap-ar-02',
     },
     {
       id: 'r2',
@@ -1830,7 +1825,7 @@ const NAW_HEALTH: ProjectHealthState = {
       issueCategory: 'Verifikasi Bukti Perbaikan',
       metricSummary: '8 Foto Diajukan',
       label: '[F-NW-021] Unit A-05: Bukti Foto Spacer Diajukan (Menunggu Verifikasi)',
-      to: '/dashboard/temuan/f-ar-021',
+      to: '/dashboard/temuan/f-nw-021',
     },
     {
       id: 'r3',
@@ -1838,9 +1833,9 @@ const NAW_HEALTH: ProjectHealthState = {
       refLabel: 'INSP-NW-2026-0142',
       targetScope: 'Unit A-05 · Pelat L2',
       issueCategory: 'Perekaman Hasil Lapangan',
-      metricSummary: 'Menunggu Rekam QC',
-      label: '[INSP-NW-2026-0142] Unit A-05: Verifikasi Fisik Lapangan (Menunggu Rekam QC)',
-      to: '/dashboard/inspeksi/wir-ar-0142',
+      metricSummary: 'Menunggu Rekam Hasil',
+      label: '[INSP-NW-2026-0142] Unit A-05: Verifikasi Fisik Lapangan (Menunggu Rekam Hasil)',
+      to: '/dashboard/inspeksi/insp-nw-0142',
     },
     {
       id: 'r4',
@@ -1861,19 +1856,19 @@ const RKO_HEALTH: ProjectHealthState = {
     tone: 'danger',
     targetUnit: 'Ruko 02',
     component: 'Kerokan Cat Fasad',
-    prerequisiteRef: 'CA-014-1',
+    prerequisiteRef: 'TL-014-1',
     prerequisiteAction: 'Tambah 2 Tukang Cat',
   },
   reasons: [
     {
       id: 'r1',
       severity: 'danger',
-      refLabel: 'CA-014-1',
+      refLabel: 'TL-014-1',
       targetScope: 'Ruko 02 · Fasad Depan',
       issueCategory: 'Perbaikan Cat Fasad Overdue',
       metricSummary: 'Lewat 1 Hari',
-      label: '[CA-014-1] Ruko 02: Perbaikan Cat Fasad Lewat Jatuh Tempo 1 Hari',
-      to: '/dashboard/temuan/f-ks-014',
+      label: '[TL-014-1] Ruko 02: Perbaikan Cat Fasad Lewat Jatuh Tempo 1 Hari',
+      to: '/dashboard/temuan/f-rko-014',
     },
     {
       id: 'r2',
@@ -1883,7 +1878,7 @@ const RKO_HEALTH: ProjectHealthState = {
       issueCategory: 'Penataan Jalur Pipa vs Kabel',
       metricSummary: 'Proses Relokasi',
       label: '[F-RKO-012] Ruko 03: Penataan Ulang Jalur Pipa Air vs Kabel Daya',
-      to: '/dashboard/temuan/f-ks-012',
+      to: '/dashboard/temuan/f-rko-012',
     },
     {
       id: 'r3',
@@ -1893,7 +1888,7 @@ const RKO_HEALTH: ProjectHealthState = {
       issueCategory: 'Detail Revisi Jarak Tray',
       metricSummary: 'Klarifikasi Gambar',
       label: '[INSP-RKO-2026-0088] Ruko 03: Klarifikasi Shop Drawing MEP-RK-03',
-      to: '/dashboard/inspeksi/wir-ks-0088',
+      to: '/dashboard/inspeksi/insp-rko-0088',
     },
   ],
 }
@@ -1918,7 +1913,7 @@ const GML_HEALTH: ProjectHealthState = {
       issueCategory: 'Pemeriksaan Rangka Gypsum',
       metricSummary: 'Terjadwal H+1',
       label: '[INSP-GML-2026-0041] Lantai 2: Jadwal Pemeriksaan Partisi Disepakati',
-      to: '/dashboard/inspeksi/wir-jk-0041',
+      to: '/dashboard/inspeksi/insp-gml-0041',
     },
     {
       id: 'r2',
@@ -1928,7 +1923,7 @@ const GML_HEALTH: ProjectHealthState = {
       issueCategory: 'Review Sampel Kaca Fasad',
       metricSummary: 'Telaah Konsultan',
       label: '[INSP-GML-2026-0027] Fasad Depan: Review Sampel Kaca Tempered',
-      to: '/dashboard/inspeksi/wir-jk-0027',
+      to: '/dashboard/inspeksi/insp-gml-0027',
     },
   ],
 }
@@ -2050,8 +2045,8 @@ export const PROJECT_PROGRESS: Record<string, ProjectProgress> = {
 
 export interface ReportFlag {
   id: string
-  kind: 'finding' | 'inspection' | 'holdpoint'
-  /** id data seed, mis. 'f-ar-021'. */
+  kind: 'finding' | 'inspection' | 'stage'
+  /** id data seed, mis. 'f-nw-021'. */
   refId: string
   label: string
   to: string
@@ -2128,9 +2123,9 @@ export const DAILY_REPORTS: DailyReport[] = [
       { id: 'd1', category: 'Cuaca (Hujan Deras)', duration: '1 Jam', affectedUnit: 'Unit C-04 (Cor Sloof)', impact: 'Pengecoran ditunda ke esok pagi' },
     ],
     flags: [
-      { id: 'fl1', kind: 'finding', refId: 'f-ar-021', label: 'F-NW-021 · verifikasi perbaikan spacer Unit A-05 menunggu pengawas', code: 'F-NW-021', targetUnit: 'Unit A-05', statusNote: 'Verifikasi Spacer', to: '/dashboard/temuan/f-ar-021' },
-      { id: 'fl2', kind: 'holdpoint', refId: 'hp-ar-02', label: 'CP-NW-02 · izin cor balok Unit A-05 menunggu verifikasi', code: 'CP-NW-02', targetUnit: 'Unit A-05', statusNote: 'Izin Cor Tertahan', to: '/dashboard/proyek/naw?titik=hp-ar-02' },
-      { id: 'fl3', kind: 'inspection', refId: 'wir-ar-0142', label: 'INSP-NW-2026-0142 · verifikasi fisik di lapangan Unit A-05', code: 'INSP-NW-2026-0142', targetUnit: 'Unit A-05', statusNote: 'Verifikasi Lapangan', to: '/dashboard/inspeksi/wir-ar-0142' },
+      { id: 'fl1', kind: 'finding', refId: 'f-nw-021', label: 'F-NW-021 · verifikasi perbaikan spacer Unit A-05 menunggu pengawas', code: 'F-NW-021', targetUnit: 'Unit A-05', statusNote: 'Verifikasi Spacer', to: '/dashboard/temuan/f-nw-021' },
+      { id: 'fl2', kind: 'stage', refId: 'tahap-ar-02', label: 'TAHAP-NW-02 · cor Unit A-05 menunggu persetujuan verifikasi', code: 'TAHAP-NW-02', targetUnit: 'Unit A-05', statusNote: 'Menunggu Persetujuan', to: '/dashboard/proyek/naw?titik=tahap-ar-02' },
+      { id: 'fl3', kind: 'inspection', refId: 'insp-nw-0142', label: 'INSP-NW-2026-0142 · verifikasi fisik di lapangan Unit A-05', code: 'INSP-NW-2026-0142', targetUnit: 'Unit A-05', statusNote: 'Verifikasi Lapangan', to: '/dashboard/inspeksi/insp-nw-0142' },
     ],
     photoCount: 12,
   },
@@ -2152,8 +2147,8 @@ export const DAILY_REPORTS: DailyReport[] = [
     ],
     delays: [],
     flags: [
-      { id: 'fl1', kind: 'inspection', refId: 'wir-ar-0142', label: 'INSP-NW-2026-0142 · pemeriksaan ulang diajukan ke pengawas', code: 'INSP-NW-2026-0142', targetUnit: 'Unit A-05', statusNote: 'Pemeriksaan Ulang', to: '/dashboard/inspeksi/wir-ar-0142' },
-      { id: 'fl2', kind: 'finding', refId: 'f-ar-021', label: 'F-NW-021 · bukti foto perbaikan spacer 25 mm diunggah', code: 'F-NW-021', targetUnit: 'Unit A-05', statusNote: 'Foto Diunggah', to: '/dashboard/temuan/f-ar-021' },
+      { id: 'fl1', kind: 'inspection', refId: 'insp-nw-0142', label: 'INSP-NW-2026-0142 · pemeriksaan ulang diajukan ke pengawas', code: 'INSP-NW-2026-0142', targetUnit: 'Unit A-05', statusNote: 'Pemeriksaan Ulang', to: '/dashboard/inspeksi/insp-nw-0142' },
+      { id: 'fl2', kind: 'finding', refId: 'f-nw-021', label: 'F-NW-021 · bukti foto perbaikan spacer 25 mm diunggah', code: 'F-NW-021', targetUnit: 'Unit A-05', statusNote: 'Foto Diunggah', to: '/dashboard/temuan/f-nw-021' },
     ],
     photoCount: 8,
   },
@@ -2170,7 +2165,7 @@ export const DAILY_REPORTS: DailyReport[] = [
     ],
     workSummary: [
       'Pemeriksaan pembesian balok & pelat Unit A-05 mencatat selimut beton balok B2 terukur 20 mm (kurang dari standar 25 mm).',
-      'Mandor struktur diinstruksikan memasang spacer beton kur standar sebelum izin cor diberikan.',
+      'Mandor struktur diinstruksikan memasang spacer beton standar sebelum persetujuan cor diberikan.',
     ],
     delays: [
       { id: 'd1', category: 'kualitas', desc: 'Perbaikan selimut beton balok B2 Unit A-05: jadwal cor pelat lantai 2 digeser 2 hari.' },
@@ -2179,8 +2174,8 @@ export const DAILY_REPORTS: DailyReport[] = [
       { id: 'd1', category: 'Kualitas (Spacer)', duration: '2 Hari', affectedUnit: 'Unit A-05 (Pelat L2)', impact: 'Jadwal cor digeser untuk perbaikan spacer' },
     ],
     flags: [
-      { id: 'fl1', kind: 'finding', refId: 'f-ar-021', label: 'F-NW-021 · catatan selimut beton di bawah spesifikasi dicatat', to: '/dashboard/temuan/f-ar-021' },
-      { id: 'fl2', kind: 'inspection', refId: 'wir-ar-0142', label: 'INSP-NW-2026-0142 · hasil pemeriksaan: perlu perbaikan', to: '/dashboard/inspeksi/wir-ar-0142' },
+      { id: 'fl1', kind: 'finding', refId: 'f-nw-021', label: 'F-NW-021 · catatan selimut beton di bawah spesifikasi dicatat', to: '/dashboard/temuan/f-nw-021' },
+      { id: 'fl2', kind: 'inspection', refId: 'insp-nw-0142', label: 'INSP-NW-2026-0142 · hasil pemeriksaan: perlu perbaikan', to: '/dashboard/inspeksi/insp-nw-0142' },
     ],
     photoCount: 6,
   },
@@ -2211,9 +2206,9 @@ export const DAILY_REPORTS: DailyReport[] = [
       { id: 'd1', category: 'Finishing (Cat)', duration: '1 Hari', affectedUnit: 'Ruko 02 (Fasad)', impact: 'Penambahan 2 tukang cat' },
     ],
     flags: [
-      { id: 'fl1', kind: 'finding', refId: 'f-ks-014', label: 'F-RKO-014 · tindakan perbaikan cat fasad Ruko 02 lewat jatuh tempo', to: '/dashboard/temuan/f-ks-014' },
-      { id: 'fl2', kind: 'finding', refId: 'f-ks-012', label: 'F-RKO-012 · penataan pipa air vs kabel shaft Ruko 03', to: '/dashboard/temuan/f-ks-012' },
-      { id: 'fl3', kind: 'inspection', refId: 'wir-ks-0088', label: 'INSP-RKO-2026-0088 · klarifikasi jarak pemisah pipa Ruko 03', to: '/dashboard/inspeksi/wir-ks-0088' },
+      { id: 'fl1', kind: 'finding', refId: 'f-rko-014', label: 'F-RKO-014 · tindakan perbaikan cat fasad Ruko 02 lewat jatuh tempo', to: '/dashboard/temuan/f-rko-014' },
+      { id: 'fl2', kind: 'finding', refId: 'f-rko-012', label: 'F-RKO-012 · penataan pipa air vs kabel shaft Ruko 03', to: '/dashboard/temuan/f-rko-012' },
+      { id: 'fl3', kind: 'inspection', refId: 'insp-rko-0088', label: 'INSP-RKO-2026-0088 · klarifikasi jarak pemisah pipa Ruko 03', to: '/dashboard/inspeksi/insp-rko-0088' },
     ],
     photoCount: 9,
   },
@@ -2231,7 +2226,7 @@ export const DAILY_REPORTS: DailyReport[] = [
     ],
     delays: [],
     flags: [
-      { id: 'fl1', kind: 'finding', refId: 'f-ks-014', label: 'F-RKO-014 · cat dinding luar menggelembung dicatat', to: '/dashboard/temuan/f-ks-014' },
+      { id: 'fl1', kind: 'finding', refId: 'f-rko-014', label: 'F-RKO-014 · cat dinding luar menggelembung dicatat', to: '/dashboard/temuan/f-rko-014' },
     ],
     photoCount: 4,
   },
@@ -2253,8 +2248,8 @@ export const DAILY_REPORTS: DailyReport[] = [
       { id: 'd1', category: 'jadwal', desc: 'Pemeriksaan partisi disesuaikan ke H+1 pukul 14:00 mengikuti jadwal konsultan pengawas.' },
     ],
     flags: [
-      { id: 'fl1', kind: 'inspection', refId: 'wir-jk-0041', label: 'INSP-GML-2026-0041 · jadwal pemeriksaan disepakati H+1 14:00', to: '/dashboard/inspeksi/wir-jk-0041' },
-      { id: 'fl2', kind: 'inspection', refId: 'wir-jk-0027', label: 'INSP-GML-2026-0027 · review sampel kaca fasad oleh konsultan', to: '/dashboard/inspeksi/wir-jk-0027' },
+      { id: 'fl1', kind: 'inspection', refId: 'insp-gml-0041', label: 'INSP-GML-2026-0041 · jadwal pemeriksaan disepakati H+1 14:00', to: '/dashboard/inspeksi/insp-gml-0041' },
+      { id: 'fl2', kind: 'inspection', refId: 'insp-gml-0027', label: 'INSP-GML-2026-0027 · review sampel kaca fasad oleh konsultan', to: '/dashboard/inspeksi/insp-gml-0027' },
     ],
     photoCount: 7,
   },
@@ -2272,7 +2267,7 @@ export const DAILY_REPORTS: DailyReport[] = [
     ],
     delays: [],
     flags: [
-      { id: 'fl1', kind: 'inspection', refId: 'wir-jk-0027', label: 'INSP-GML-2026-0027 · sampel spesifikasi material diajukan', to: '/dashboard/inspeksi/wir-jk-0027' },
+      { id: 'fl1', kind: 'inspection', refId: 'insp-gml-0027', label: 'INSP-GML-2026-0027 · sampel spesifikasi material diajukan', to: '/dashboard/inspeksi/insp-gml-0027' },
     ],
     photoCount: 3,
   },
@@ -2317,8 +2312,8 @@ export const MILESTONES: Milestone[] = [
     note: 'Menunggu verifikasi spacer beton balok B2.',
     prerequisiteAction: 'Verifikasi Spacer Balok B2 (25 mm)',
     links: [
-      { id: 'l1', kind: 'holdpoint', refId: 'hp-ar-02', label: 'CP-NW-02', to: '/dashboard/proyek/naw?titik=hp-ar-02' },
-      { id: 'l2', kind: 'finding', refId: 'f-ar-021', label: 'F-NW-021', to: '/dashboard/temuan/f-ar-021' },
+      { id: 'l1', kind: 'stage', refId: 'tahap-ar-02', label: 'TAHAP-NW-02', to: '/dashboard/proyek/naw?titik=tahap-ar-02' },
+      { id: 'l2', kind: 'finding', refId: 'f-nw-021', label: 'F-NW-021', to: '/dashboard/temuan/f-nw-021' },
     ],
   },
   {
@@ -2333,7 +2328,7 @@ export const MILESTONES: Milestone[] = [
     note: 'Pemeriksaan rangka atap INSP-NW-2026-0151 terjadwal H+2.',
     prerequisiteAction: 'Inspeksi Rangka Kuda-Kuda Baja',
     links: [
-      { id: 'l1', kind: 'inspection', refId: 'wir-ar-0151', label: 'INSP-NW-2026-0151', to: '/dashboard/inspeksi/wir-ar-0151' },
+      { id: 'l1', kind: 'inspection', refId: 'insp-nw-0151', label: 'INSP-NW-2026-0151', to: '/dashboard/inspeksi/insp-nw-0151' },
     ],
   },
   {
@@ -2345,10 +2340,10 @@ export const MILESTONES: Milestone[] = [
     title: '[Ruko 03] Uji Tekan Pipa Air Bersih',
     date: aheadD(3),
     statusId: 'at_risk',
-    note: 'Witness bersama konsultan dijadwalkan ulang H+1 14:00.',
+    note: 'Pemeriksaan bersama konsultan dijadwalkan ulang H+1 14:00.',
     prerequisiteAction: 'Relokasi Pipa vs Kabel Tray L2',
     links: [
-      { id: 'l1', kind: 'inspection', refId: 'wir-ks-0088', label: 'INSP-RKO-2026-0088', to: '/dashboard/inspeksi/wir-ks-0088' },
+      { id: 'l1', kind: 'inspection', refId: 'insp-rko-0088', label: 'INSP-RKO-2026-0088', to: '/dashboard/inspeksi/insp-rko-0088' },
     ],
   },
   {
@@ -2363,8 +2358,8 @@ export const MILESTONES: Milestone[] = [
     note: 'Menunggu penuntasan perbaikan cat fasad Ruko 02.',
     prerequisiteAction: 'Penyelesaian Perbaikan Cat Fasad Overdue',
     links: [
-      { id: 'l1', kind: 'inspection', refId: 'wir-ks-0091', label: 'INSP-RKO-2026-0091', to: '/dashboard/inspeksi/wir-ks-0091' },
-      { id: 'l2', kind: 'finding', refId: 'f-ks-014', label: 'F-RKO-014', to: '/dashboard/temuan/f-ks-014' },
+      { id: 'l1', kind: 'inspection', refId: 'insp-rko-0091', label: 'INSP-RKO-2026-0091', to: '/dashboard/inspeksi/insp-rko-0091' },
+      { id: 'l2', kind: 'finding', refId: 'f-rko-014', label: 'F-RKO-014', to: '/dashboard/temuan/f-rko-014' },
     ],
   },
   {
@@ -2379,7 +2374,7 @@ export const MILESTONES: Milestone[] = [
     note: 'Inspeksi konsultan terkonfirmasi H+1 14:00.',
     prerequisiteAction: 'Inspeksi Bersama Konsultan H+1',
     links: [
-      { id: 'l1', kind: 'inspection', refId: 'wir-jk-0041', label: 'INSP-GML-2026-0041', to: '/dashboard/inspeksi/wir-jk-0041' },
+      { id: 'l1', kind: 'inspection', refId: 'insp-gml-0041', label: 'INSP-GML-2026-0041', to: '/dashboard/inspeksi/insp-gml-0041' },
     ],
   },
   {
@@ -2394,7 +2389,7 @@ export const MILESTONES: Milestone[] = [
     note: 'Uji adhesi disetujui; siap pasang kaca.',
     prerequisiteAction: 'Uji Adhesi Lolos Disetujui',
     links: [
-      { id: 'l1', kind: 'inspection', refId: 'wir-jk-0033', label: 'INSP-GML-2026-0033', to: '/dashboard/inspeksi/wir-jk-0033' },
+      { id: 'l1', kind: 'inspection', refId: 'insp-gml-0033', label: 'INSP-GML-2026-0033', to: '/dashboard/inspeksi/insp-gml-0033' },
     ],
   },
 ]
@@ -2438,7 +2433,7 @@ export function portfolioCounts() {
     scheduled: open.filter((i) => ['scheduled', 'in_progress'].includes(i.status)).length,
     openFindings: FINDINGS.filter((f) => !['closed', 'superseded', 'cancelled'].includes(f.status)).length,
     overdueActions: FINDINGS.flatMap((f) => f.actions).filter((a) => ['in_progress', 'submitted', 'verification_pending'].includes(a.status) && new Date(a.dueAt).getTime() < NOW).length,
-    holdAwaitingRelease: CONTROL_POINTS.filter((c) => c.pointType === 'hold' && c.status === 'awaiting_release').length,
+    stagesAwaitingApproval: CONTROL_POINTS.filter((c) => c.pointType === 'hold' && c.status === 'awaiting_release').length,
   }
 }
 
@@ -2498,7 +2493,7 @@ export function attentionProjects(): Project[] {
 export interface PriorityIssue {
   finding: Finding
   overdue: boolean
-  /** Hold point yang diblokir temuan ini (bila ada). */
+  /** Tahap lanjutan yang tertahan temuan ini (bila ada). */
   blocks: ControlPoint[]
 }
 
@@ -2538,7 +2533,7 @@ export const reportsMentioningFinding = (findingId: string) =>
  * ------------------------------------------------------------ */
 
 export interface SearchEntry {
-  type: 'proyek' | 'inspeksi' | 'temuan' | 'titik kendali' | 'laporan harian'
+  type: 'proyek' | 'inspeksi' | 'temuan' | 'tahap kunci' | 'laporan harian'
   id: string
   title: string
   subtitle: string
@@ -2553,7 +2548,7 @@ export function searchIndex(): SearchEntry[] {
     ...PROJECTS.map<SearchEntry>((p) => ({ type: 'proyek', id: p.id, title: p.name, subtitle: `${p.code} · ${p.client}`, projectId: p.id, statusId: p.status, location: p.location, to: `/dashboard/proyek/${p.id}` })),
     ...INSPECTIONS.map<SearchEntry>((i) => ({ type: 'inspeksi', id: i.id, title: `${i.ref} · ${i.title}`, subtitle: i.scope, projectId: i.projectId, statusId: i.status, location: i.location, to: `/dashboard/inspeksi/${i.id}` })),
     ...FINDINGS.map<SearchEntry>((f) => ({ type: 'temuan', id: f.id, title: `${f.ref} · ${f.title}`, subtitle: f.facts.slice(0, 80) + '…', projectId: f.projectId, statusId: f.status, location: f.location, to: `/dashboard/temuan/${f.id}` })),
-    ...CONTROL_POINTS.map<SearchEntry>((c) => ({ type: 'titik kendali', id: c.id, title: `${c.ref} · ${c.title}`, subtitle: `Otoritas: ${c.releaseAuthority}`, projectId: c.projectId, statusId: c.status, location: c.nextActivity ?? '-', to: `/dashboard/proyek/${c.projectId}?titik=${c.id}` })),
+    ...CONTROL_POINTS.map<SearchEntry>((c) => ({ type: 'tahap kunci', id: c.id, title: `${c.ref} · ${c.title}`, subtitle: `Otoritas: ${c.approver}`, projectId: c.projectId, statusId: c.status, location: c.nextActivity ?? '-', to: `/dashboard/proyek/${c.projectId}?titik=${c.id}` })),
     ...DAILY_REPORTS.map<SearchEntry>((r) => ({ type: 'laporan harian', id: r.id, title: `${r.ref} · ${projectName(r.projectId)}`, subtitle: r.progressNote, projectId: r.projectId, statusId: healthOf(r.projectId).healthId, location: r.author, to: `/dashboard/proyek/${r.projectId}` })),
   ]
 }

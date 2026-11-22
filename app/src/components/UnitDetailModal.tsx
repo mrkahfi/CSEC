@@ -118,7 +118,7 @@ export function UnitDetailModal({ unit, open, onClose }: UnitDetailModalProps) {
                     type="button"
                     onClick={() => {
                       onClose()
-                      navigate('/dashboard/inspeksi/wir-ar-0142')
+                      navigate('/dashboard/inspeksi/insp-nw-0142')
                     }}
                     className="mt-2 flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline cursor-pointer"
                   >
@@ -150,7 +150,7 @@ export function UnitDetailModal({ unit, open, onClose }: UnitDetailModalProps) {
                     type="button"
                     onClick={() => {
                       onClose()
-                      navigate('/dashboard/temuan/f-ar-021')
+                      navigate('/dashboard/temuan/f-nw-021')
                     }}
                     className="mt-2 flex items-center gap-1 text-xs font-semibold text-orange-700 hover:text-orange-800 hover:underline cursor-pointer"
                   >

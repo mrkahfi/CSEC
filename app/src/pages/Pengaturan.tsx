@@ -28,7 +28,7 @@ import { useDemo } from '@/demo/DemoContext'
 import { useSimulatedLoading } from '@/demo/hooks'
 import { PROJECTS, controlPointsOfProject } from '@/demo/data'
 
-/** Profil workflow per proyek: statis, ilustratif (FR-CF-01). */
+/** Profil alur kerja per proyek: statis, ilustratif. */
 const PROFILES: Record<string, {
   terminology: string
   noticeHours: number
@@ -39,32 +39,32 @@ const PROFILES: Record<string, {
   docs: string[]
 }> = {
   naw: {
-    terminology: 'Ajukan Pemeriksaan (Checklist Operasional Lapangan)',
+    terminology: 'Pengajuan Pemeriksaan dengan Checklist per Jenis Pekerjaan',
     noticeHours: 24,
     outcomes: [
-      { outcome: 'Keputusan internal (Sesuai / Perlu Perbaikan / Perlu Klarifikasi)', role: 'Pengawas Kualitas', person: 'Rina Maharani' },
-      { outcome: 'Izin tahap kritis pengecoran balok/pelat (opsional)', role: 'Quality Lead / PM', person: 'Budi Santoso' },
-      { outcome: 'Pemeriksaan berkala konsultan pengawas', role: 'Konsultan MK', person: 'PT Cipta Griya' },
+      { outcome: 'Keputusan hasil pemeriksaan (Sesuai / Perlu Perbaikan / Perlu Klarifikasi)', role: 'Pengawas Kualitas', person: 'Rina Maharani' },
+      { outcome: 'Persetujuan lanjutan cor balok/pelat (tahap kunci)', role: 'Site Manager', person: 'Rizky Hidayat' },
+      { outcome: 'Pemeriksaan berkala konsultan pengawas', role: 'Konsultan Pengawas', person: 'PT Cipta Graha Konsultan' },
     ],
-    requiredEvidence: ['Foto tulangan & decking/spacer', 'Checklist kesiapan bekisting & kebersihan', 'Laporan harian mandor / subkon'],
+    requiredEvidence: ['Foto tulangan & spacer beton', 'Checklist kesiapan bekisting & kebersihan', 'Laporan harian mandor / subkon'],
     holdBehavior: [
-      'Izin tahap kritis hanya aktif untuk pekerjaan berisiko tinggi (misal: cor struktur balok/pelat).',
-      'Persetujuan checklist pemeriksaan tidak otomatis menjadi izin lanjut sebelum verifikasi selesai.',
+      'Cor struktur balok/pelat hanya berjalan setelah hasil perbaikan diverifikasi dan disetujui site manager.',
+      'Persetujuan lanjutan dicatat pada tahap kunci TAHAP-NW-02 beserta syarat-syaratnya.',
     ],
-    escalation: 'Target tindak lanjut 1 hari kerja; catatan perbaikan yang tertunda tampil di kotak tindakan.',
+    escalation: 'Target tindak lanjut 1 hari kerja; perbaikan tertunda tampil di kotak tindakan.',
     docs: ['Checklist Struktur & Tulangan Cluster Rev 2', 'Checklist Dinding & Plesteran Rev 1', 'Spesifikasi Teknis Cluster Nawasena', 'Gambar Kerja DED Arsitektur & Struktur'],
   },
   rko: {
-    terminology: 'Ajukan Pemeriksaan (Pemeriksaan Unit Ruko)',
+    terminology: 'Pengajuan Pemeriksaan Unit Ruko',
     noticeHours: 24,
     outcomes: [
-      { outcome: 'Keputusan lapangan (Sesuai / Perlu Perbaikan / Perlu Klarifikasi)', role: 'Pengawas Kualitas', person: 'Rina Maharani' },
-      { outcome: 'Pemeriksaan bersama perwakilan owner', role: 'Perwakilan Owner', person: 'PT Megah Harmoni Properti' },
+      { outcome: 'Keputusan hasil pemeriksaan (Sesuai / Perlu Perbaikan / Perlu Klarifikasi)', role: 'Pengawas Kualitas', person: 'Rina Maharani' },
+      { outcome: 'Pemeriksaan bersama perwakilan owner', role: 'Perwakilan Owner', person: 'PT Harmoni Niaga Sentosa' },
     ],
     requiredEvidence: ['Foto instalasi MEP sebelum plesteran/plafon', 'Checklist kelurusan dinding & acian', 'Checklist punch list serah terima unit'],
     holdBehavior: [
-      'Titik kendali formal bersifat opsional sesuai kesepakatan kontrak ruko.',
-      'Punch list wajib selesai diverifikasi sebelum serah terima kunci unit.',
+      'Serah terima kunci unit menunggu seluruh punch list selesai diverifikasi.',
+      'Pemeriksaan bersama dijadwalkan sesuai kesepakatan dengan owner ruko.',
     ],
     escalation: 'Target review 24 jam; temuan punch list langsung diteruskan ke mandor subkon.',
     docs: ['Checklist Standar Ruko 3 Lantai Rev 1', 'Checklist Instalasi MEP Ruko', 'Gambar Kerja Shop Drawing Ruko Harmoni'],
@@ -73,70 +73,27 @@ const PROFILES: Record<string, {
     terminology: 'Pemeriksaan Pekerjaan Renovasi & MEP',
     noticeHours: 48,
     outcomes: [
-      { outcome: 'Pemeriksaan pembongkaran & struktur retrofit', role: 'Pengawas Kualitas', person: 'Rina Maharani' },
-      { outcome: 'Testing & commissioning sistem MEP', role: 'Site Engineer MEP', person: 'Andi Pratama' },
+      { outcome: 'Pemeriksaan pembongkaran & struktur perkuatan', role: 'Pengawas Kualitas', person: 'Rina Maharani' },
+      { outcome: 'Pengujian instalasi pipa & kelistrikan', role: 'Site Engineer MEP', person: 'Andi Pratama' },
     ],
-    requiredEvidence: ['Foto sebelum & sesudah perkuatan', 'BA testing pipa & kelistrikan', 'Laporan harian lapangan'],
+    requiredEvidence: ['Foto sebelum & sesudah perkuatan', 'Berita acara pengujian pipa & kelistrikan', 'Laporan harian lapangan'],
     holdBehavior: [
-      'Pekerjaan pembongkaran struktur lama wajib diverifikasi sebelum pekerjaan arsitektur dimulai.',
+      'Pekerjaan pembongkaran struktur lama wajib diperiksa sebelum pekerjaan arsitektur dimulai.',
     ],
     escalation: 'Target review 2 hari kerja.',
-    docs: ['Checklist Retrofit Gedung Rev 1', 'Spesifikasi Renovasi & MEP Gedung'],
-  },
-  aru: {
-    terminology: 'WIR (Work Inspection Request, istilah kontrak)',
-    noticeHours: 48,
-    outcomes: [
-      { outcome: 'Keputusan internal (terima/koreksi/klarifikasi/tunda)', role: 'QA/QC Inspector', person: 'Sari Wulandari' },
-      { outcome: 'Rilis hold point pengecoran', role: 'Quality Manager', person: 'Ratna Dewi' },
-      { outcome: 'Keputusan pihak eksternal (bila ITP mensyaratkan)', role: 'Konsultan', person: 'CV Mitra Teknik' },
-    ],
-    requiredEvidence: ['Foto cover & tulangan per grid', 'Berita acara uji slump per batch', 'Laporan pengawasan harian konsultan', 'Checklist pra-pengecoran bertanda tangan'],
-    holdBehavior: [
-      'Rilis hanya bila seluruh kondisi tercatat, tidak ada pintas admin.',
-      'Waiver memerlukan peran otoritas + alasan + referensi instruksi proyek.',
-      'Inspeksi “Diterima” tidak merilis apa pun secara otomatis.',
-    ],
-    escalation: 'Target review 1 hari kerja; overdue H+1 tampil di kotak tindakan PM.',
-    docs: ['ITP-ARU-STR Rev C', 'ITP-ARU-ARC Rev B', 'ITP-ARU-MEP Rev A', 'SPEC-CON-01 Rev 1', 'Gambar seri S-2xx'],
-  },
-  ks: {
-    terminology: 'RFI (Request for Inspection, istilah proyek)',
-    noticeHours: 24,
-    outcomes: [
-      { outcome: 'Keputusan internal', role: 'QA/QC Inspector', person: 'Sari Wulandari' },
-      { outcome: 'Rilis titik tahan FF', role: 'Quality Manager', person: 'Ratna Dewi' },
-      { outcome: 'Review shop drawing', role: 'Konsultan', person: 'CV Mitra Teknik' },
-    ],
-    requiredEvidence: ['Foto instalasi sebelum plafon ditutup', 'Hasil uji kontinuitas/isolasi', 'Checklist QA kontraktor bertanda tangan'],
-    holdBehavior: ['Titik review bukan hold fisik, hanya titik tahan FF yang memblokir.', 'Revisi shop drawing wajib dikonfirmasi sebelum review teknis.'],
-    escalation: 'Target klarifikasi kelengkapan 2 hari; temuan K3 naik ke PM pada hari yang sama.',
-    docs: ['ITP-KS-MEP Rev B', 'ITP-KS-PLB Rev A', 'ITP-KS-FF Rev A', 'Shop drawing MEP-12 Rev 2'],
-  },
-  jk: {
-    terminology: 'IR (Inspection Request, istilah proyek; referensi lokasi memakai chainage/Sta)',
-    noticeHours: 72,
-    outcomes: [
-      { outcome: 'Keputusan internal', role: 'QA/QC Inspector', person: 'Sari Wulandari' },
-      { outcome: 'Kehadiran witness & penerimaan layer', role: 'Konsultan', person: 'PT Cipta Karya' },
-    ],
-    requiredEvidence: ['Laporan uji lab (CBR/proctor/sand cone)', 'Foto sta & lajur', 'BA uji lapangan'],
-    holdBehavior: ['Witness tidak hadir ≠ izin lanjut, efek mengikuti prosedur dinas.', 'Hold layer base menahan pekerjaan aspal hingga rilis.'],
-    escalation: 'Pemberitahuan 72 jam; perubahan jadwal witness dicatat dengan alasan.',
-    docs: ['ITP-JK-RW Rev 2', 'Spesifikasi dinas perkerasan (referensi)'],
+    docs: ['Checklist Pekerjaan Renovasi Gedung Rev 1', 'Spesifikasi Renovasi & MEP Gedung'],
   },
   bl: {
-    terminology: 'WIR (arsip, hanya-baca)',
+    terminology: 'Arsip (hanya-baca)',
     noticeHours: 24,
     outcomes: [{ outcome: '-', role: 'Proyek arsip', person: 'Konfigurasi historis' }],
     requiredEvidence: ['-'],
     holdBehavior: ['Konfigurasi historis tidak berlaku; rekaman hanya-baca.'],
     escalation: '-',
-    docs: ['ITP-BL-ST Rev A'],
+    docs: ['Checklist Struktur Baja Gudang Rev A'],
   },
 }
 
-/** Peran yang dapat melihat konfigurasi (simulasi SC-38: bukan enforcement). */
 const CONFIG_VIEWERS = ['project_manager', 'quality_manager', 'qc_inspector']
 
 export function Pengaturan() {
@@ -181,7 +138,7 @@ export function Pengaturan() {
           <EmptyState
             icon={EyeOff}
             title="Akses terbatas (konfigurasi hanya untuk peran berwenang)"
-            description={`Peran Anda tidak memiliki akses konfigurasi. Coba peran Project Manager / Quality Manager.`}
+            description={`Peran Anda tidak memiliki akses konfigurasi. Coba peran Project Manager / Site Manager.`}
             actions={
               <Button variant="secondary" onClick={() => toast({ tone: 'info', title: 'Simulasi permintaan akses', description: 'Demo tidak memproses permintaan akses.' })}>
                 <Lock {...iconProps(15)} /> Minta akses (simulasi)
@@ -191,8 +148,8 @@ export function Pengaturan() {
           />
         ) : (
           <>
-            <Callout tone="warning" icon={ShieldCheck} title="Konfigurasi memerlukan review otoritas">
-              Perubahan workflow disetujui perwakilan kualitas/kontrak sebelum berlaku.
+            <Callout tone="warning" icon={ShieldCheck} title="Konfigurasi memerlukan persetujuan manajemen">
+              Perubahan alur kerja disetujui manajemen proyek sebelum berlaku.
             </Callout>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -200,25 +157,25 @@ export function Pengaturan() {
                 <CardHeader title="Terminologi & pemberitahuan" />
                 <CardBody className="space-y-3 pt-3">
                   <div>
-                    <p className="text-xs text-ink-muted">Istilah permintaan inspeksi</p>
+                    <p className="text-xs text-ink-muted">Istilah pengajuan pemeriksaan</p>
                     <p className="mt-0.5 text-md font-semibold text-ink">{profile.terminology}</p>
                   </div>
                   <div>
-                    <p className="flex items-center gap-1 text-xs text-ink-muted"><CalendarClock {...iconProps(13)} /> Notice period</p>
-                    <p className="mt-0.5 text-md font-semibold text-ink">{profile.noticeHours} jam sebelum jadwal inspeksi</p>
+                    <p className="flex items-center gap-1 text-xs text-ink-muted"><CalendarClock {...iconProps(13)} /> Waktu pemberitahuan</p>
+                    <p className="mt-0.5 text-md font-semibold text-ink">{profile.noticeHours} jam sebelum jadwal pemeriksaan</p>
                   </div>
                 </CardBody>
               </Card>
 
               <Card>
-                <CardHeader title="Jenis titik terpasang" />
+                <CardHeader title="Jenis pemeriksaan terpasang" />
                 <CardBody className="space-y-1.5 pt-3">
                   {(['hold', 'witness', 'review', 'surveillance'] as const).map((t) => {
                     const count = pts.filter((p) => p.pointType === t).length
                     return (
                       <div key={t} className="flex items-center gap-2 text-sm">
                         <StatusBadge status={POINT_TYPE[t]} size="sm" />
-                        <span className="tnum ml-auto text-sm font-medium text-ink-secondary">{count} titik</span>
+                        <span className="tnum ml-auto text-sm font-medium text-ink-secondary">{count} pemeriksaan</span>
                       </div>
                     )
                   })}
@@ -227,7 +184,7 @@ export function Pengaturan() {
               </Card>
 
               <Card>
-                <CardHeader title="Peran & otoritas keputusan" />
+                <CardHeader title="Peran & penanggung jawab keputusan" />
                 <CardBody className="pt-2">
                   <ul className="divide-y divide-line-subtle">
                     {profile.outcomes.map((o) => (
@@ -258,7 +215,7 @@ export function Pengaturan() {
               </Card>
 
               <Card>
-                <CardHeader title="Perilaku hold point" />
+                <CardHeader title="Aturan lanjutan tahap kunci" />
                 <CardBody className="pt-2">
                   <ul className="space-y-1.5">
                     {profile.holdBehavior.map((h) => (
@@ -304,27 +261,27 @@ export function Pengaturan() {
                         id: 'r1',
                         icon: FileText,
                         tone: 'neutral',
-                        title: 'ITP & profil workflow (revisi awal disetujui)',
+                        title: 'Checklist & alur pemeriksaan (revisi awal disetujui)',
                         meta: (
                           <span className="flex items-center gap-1.5 text-xs text-ink-muted">
-                            <span className="font-medium text-ink-secondary">QA Manager</span>
+                            <span className="font-medium text-ink-secondary">Project Manager</span>
                             <span className="rounded bg-sunken px-1.5 py-0.5 text-2xs">12 bulan lalu</span>
                           </span>
                         ),
-                        note: 'Baseline dari template kontrak.',
+                        note: 'Acuan awal dari dokumen perjanjian kerja.',
                       },
                       {
                         id: 'r2',
                         icon: TriangleAlert,
                         tone: 'warning',
-                        title: 'Revisi 2 (notice period 24 ke 48 jam, kondisi rilis ditambah)',
+                        title: 'Revisi 2 (waktu pemberitahuan 24 ke 48 jam, syarat lanjutan ditambah)',
                         meta: (
                           <span className="flex items-center gap-1.5 text-xs text-ink-muted">
-                            <span className="font-medium text-ink-secondary">Quality Manager</span>
+                            <span className="font-medium text-ink-secondary">Site Manager</span>
                             <span className="rounded bg-sunken px-1.5 py-0.5 text-2xs">5 bulan lalu</span>
                           </span>
                         ),
-                        note: 'Disetujui konsultan; berlaku prospektif.',
+                        note: 'Disetujui bersama konsultan; berlaku untuk pengajuan berikutnya.',
                       },
                       {
                         id: 'r3',
@@ -337,7 +294,7 @@ export function Pengaturan() {
                             <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700">Hari ini</span>
                           </span>
                         ),
-                        detail: 'Perubahan berikutnya memerlukan review otoritas kualitas/kontrak.',
+                        detail: 'Perubahan berikutnya memerlukan persetujuan manajemen proyek.',
                       },
                     ]}
                   />

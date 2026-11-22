@@ -6,11 +6,11 @@ import { DEMO_STEPS } from '@/demo/demoSteps'
 
 /** Persona demo per peran: pengganti login (PRD §15.1). */
 export const PERSONA: Record<RoleId, { name: string; org: string }> = {
-  project_manager: { name: 'Andi Prasetyo', org: 'PT Karya Bangun Nusantara' },
-  site_engineer: { name: 'Budi Santoso', org: 'PT Karya Bangun Nusantara' },
-  qc_inspector: { name: 'Sari Wulandari', org: 'QA/QC · PT KBN' },
-  quality_manager: { name: 'Ratna Dewi', org: 'QA/QC · PT KBN' },
-  external: { name: 'Hendra Kusuma', org: 'Konsultan · CV Mitra Teknik' },
+  project_manager: { name: 'Andi Prasetyo', org: 'PT Tri Daya Bangun' },
+  site_engineer: { name: 'Andi Pratama', org: 'PT Tri Daya Bangun' },
+  qc_inspector: { name: 'Rina Maharani', org: 'PT Tri Daya Bangun' },
+  quality_manager: { name: 'Rizky Hidayat', org: 'PT Tri Daya Bangun' },
+  external: { name: 'Hendra Kusuma', org: 'Konsultan · PT Cipta Graha Konsultan' },
   viewer: { name: 'Maya Anggraini', org: 'Manajemen Operasi' },
 }
 
@@ -27,12 +27,12 @@ function initialRole(): RoleId {
 }
 
 /**
- * Halaman pendaratan per peran (PRD §8.1): manajemen ke portofolio,
- * peran proyek ke proyek tugasnya, QA/QC ke kotak tindakan atau register.
+ * Halaman pendaratan per peran: manajemen ke portofolio,
+ * peran proyek ke proyek tugasnya, pengawas ke kotak tindakan atau register.
  */
 export const LANDING: Record<RoleId, string> = {
   project_manager: '/dashboard',
-  site_engineer: '/dashboard/proyek/aru',
+  site_engineer: '/dashboard/proyek/naw',
   qc_inspector: '/dashboard/tindakan',
   quality_manager: '/dashboard/inspeksi',
   external: '/dashboard/tindakan',
@@ -40,7 +40,7 @@ export const LANDING: Record<RoleId, string> = {
 }
 
 export interface DemoScenarioState {
-  wirStatus: 'review' | 'correction' | 'accepted'
+  inspStatus: 'review' | 'correction' | 'accepted'
   holdPointReleased: boolean
 }
 
@@ -63,7 +63,7 @@ interface DemoState {
 }
 
 const DEFAULT_SCENARIO: DemoScenarioState = {
-  wirStatus: 'review',
+  inspStatus: 'review',
   holdPointReleased: false,
 }
 
@@ -109,11 +109,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     }
     // Sinkronkan status scenario
     if (valid >= 8) {
-      setScenario({ wirStatus: 'accepted', holdPointReleased: true })
+      setScenario({ inspStatus: 'accepted', holdPointReleased: true })
     } else if (valid >= 6) {
-      setScenario({ wirStatus: 'accepted', holdPointReleased: false })
+      setScenario({ inspStatus: 'accepted', holdPointReleased: false })
     } else if (valid >= 4) {
-      setScenario({ wirStatus: 'correction', holdPointReleased: false })
+      setScenario({ inspStatus: 'correction', holdPointReleased: false })
     } else {
       setScenario(DEFAULT_SCENARIO)
     }

@@ -17,7 +17,7 @@ const CATS: (PhotoCategory | 'Semua')[] = ['Semua', 'progres', 'inspeksi', 'temu
 
 const CAT_LABEL: Record<string, string> = {
   progres: 'Progres',
-  inspeksi: 'Inspeksi',
+  inspeksi: 'Pemeriksaan',
   temuan: 'Temuan',
   material: 'Material',
   'kondisi site': 'Kondisi site',
@@ -84,7 +84,7 @@ export function Gallery() {
         </div>
 
         {list.length === 0
-          ? <EmptyState icon={Images} title="Belum ada foto" description="Foto dari progres dan inspeksi akan terkumpul di sini." />
+          ? <EmptyState icon={Images} title="Belum ada foto" description="Foto dari progres dan pemeriksaan akan terkumpul di sini." />
           : (
             <section className="space-y-2">
               <SectionTitle>Terbaru</SectionTitle>

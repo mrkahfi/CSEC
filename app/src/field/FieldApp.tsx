@@ -60,14 +60,14 @@ function StatusBar() {
 const NAV = [
   { to: '/field/home', label: 'Beranda', icon: House },
   { to: '/field/pekerjaan', label: 'Pekerjaan', icon: HardHat },
-  { to: '/field/inspeksi', label: 'Inspeksi', icon: ClipboardCheck },
+  { to: '/field/inspeksi', label: 'Pemeriksaan', icon: ClipboardCheck },
   { to: '/field/inbox', label: 'Inbox', icon: InboxIcon },
   { to: '/field/lainnya', label: 'Lainnya', icon: LayoutGrid },
 ] as const
 
 function BottomNav() {
-  const { wirs, inbox, persona, projectId } = useField()
-  const openCount = wirs.filter((w) =>
+  const { inspections, inbox, persona, projectId } = useField()
+  const openCount = inspections.filter((w) =>
     w.projectId === projectId &&
     ['submitted', 'scheduled', 'correction_required', 'reinspection_requested'].includes(w.status),
   ).length
@@ -197,7 +197,7 @@ export function FieldApp() {
           </button>
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
             <Smartphone {...iconProps(15)} className="text-brand-600" />
-            Field Operations App
+            Aplikasi Operasional Lapangan
           </span>
           <span className="ml-auto inline-flex h-6 items-center rounded-full border border-tone-warning-border bg-tone-warning-bg px-2.5 text-xs font-medium text-tone-warning-text">
             Demo · {PERSONAS.engineer.name.split(' ')[0]} &amp; {PERSONAS.qc.name.split(' ')[0]}

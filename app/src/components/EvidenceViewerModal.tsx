@@ -73,7 +73,7 @@ export function EvidenceViewerModal({ open, onClose, initialType = 'photo-rebar'
             )}
           >
             <Camera {...iconProps(13)} />
-            <span>Foto Pasca-Koreksi (Grid A/2)</span>
+            <span>Foto Pasca-Perbaikan (Balok B2)</span>
           </button>
 
           <button
@@ -87,7 +87,7 @@ export function EvidenceViewerModal({ open, onClose, initialType = 'photo-rebar'
             )}
           >
             <AlertTriangle {...iconProps(13)} />
-            <span>Foto Temuan Awal (F-AR-021)</span>
+            <span>Foto Temuan Awal (F-NW-021)</span>
           </button>
 
           <button
@@ -184,8 +184,8 @@ function RebarPhotoView() {
 
           <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-white/90 font-mono text-[9px] bg-black/75 px-3 py-1.5 rounded-md backdrop-blur-xs border border-white/15">
             <div>
-              <p className="font-bold text-amber-300">GEDUNG ARUNA TOWER A · LANTAI 8 GRID A/2</p>
-              <p className="text-white/70">WIR-AR-2026-0142 · QA/QC VERIFIED</p>
+              <p className="font-bold text-amber-300">CLUSTER NAWASENA · UNIT A-05 LANTAI 2 BALOK B2</p>
+              <p className="text-white/70">INSP-NW-2026-0142 · TERVERIFIKASI PENGAWAS</p>
             </div>
             <div className="text-right">
               <p>15-NOV-2026 14:32:18 WIB</p>
@@ -203,7 +203,7 @@ function RebarPhotoView() {
             Pemasangan Beton Decking Tebal 25 mm
           </h4>
           <p className="mt-0.5 text-xs text-ink-muted">
-            Lingkup: Pembesian pelat L8 Grid A/1-4 (Zona Puring Timur)
+            Lingkup: Pembesian balok B2 & pelat Lantai 2 Unit A-05
           </p>
         </div>
 
@@ -219,13 +219,13 @@ function RebarPhotoView() {
           <div className="grid grid-cols-2 gap-2 pt-1 border-t border-line-subtle">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Diambil Oleh</span>
-              <span className="font-semibold text-ink">Budi Santoso</span>
-              <span className="block text-2xs text-ink-muted">Site Engineer (PT KBN)</span>
+              <span className="font-semibold text-ink">Andi Pratama</span>
+              <span className="block text-2xs text-ink-muted">Site Engineer (PT Tri Daya Bangun)</span>
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Diverifikasi Oleh</span>
-              <span className="font-semibold text-ink">Sari Wulandari</span>
-              <span className="block text-2xs text-ink-muted">QA/QC Inspector</span>
+              <span className="font-semibold text-ink">Rina Maharani</span>
+              <span className="block text-2xs text-ink-muted">Pengawas Kualitas</span>
             </div>
           </div>
 
@@ -277,7 +277,7 @@ function BeforePhotoView() {
           </div>
 
           <div className="absolute top-3 left-3 text-red-300 font-mono text-[10px] bg-red-950/80 px-2 py-1 rounded border border-red-500/40">
-            TEMUAN AKTIF · F-AR-021
+            TEMUAN AKTIF · F-NW-021
           </div>
 
           <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-white/90 font-mono text-[9px] bg-black/80 px-3 py-1.5 rounded-md border border-red-500/30">
@@ -287,7 +287,7 @@ function BeforePhotoView() {
             </div>
             <div className="text-right">
               <p>11-NOV-2026 11:20 WIB</p>
-              <p className="text-white/70">QA/QC INSPEKSI AWAL</p>
+              <p className="text-white/70">PEMERIKSAAN AWAL PENGAWAS</p>
             </div>
           </div>
         </div>
@@ -295,12 +295,12 @@ function BeforePhotoView() {
 
       <div className="rounded-xl border border-line-subtle bg-surface p-4 space-y-3.5">
         <div className="border-b border-line-subtle pb-2.5">
-          <Badge tone="danger" size="sm" icon={AlertTriangle}>Temuan Kritis (F-AR-021)</Badge>
+          <Badge tone="danger" size="sm" icon={AlertTriangle}>Temuan Pekerjaan (F-NW-021)</Badge>
           <h4 className="mt-1.5 text-sm font-bold text-ink leading-snug">
             Cover Tulangan di Bawah Spesifikasi
           </h4>
           <p className="mt-0.5 text-xs text-ink-muted">
-            Lantai 8 Tower A · Grid A/2
+            Unit A-05 · Lantai 2 · Balok B2
           </p>
         </div>
 
@@ -312,9 +312,9 @@ function BeforePhotoView() {
         </div>
 
         <div className="text-xs space-y-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Tindakan Perbaikan Wajib (CA-021-1)</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Tindakan Perbaikan Wajib (TL-021-1)</span>
           <p className="text-ink-secondary">
-            Pengadaan dan pemasangan beton decking K-400 tebal 25 mm dengan interval maksimal 100 cm sebelum izin cor diberikan.
+            Pemasangan spacer beton tebal 25 mm pada balok B2 dengan interval maksimal 60 cm sebelum persetujuan cor diberikan.
           </p>
         </div>
       </div>
@@ -340,7 +340,7 @@ function SlumpTestReportView() {
         <div className="text-right">
           <div className="inline-block rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-right">
             <span className="block text-[9px] font-bold text-slate-400 uppercase">No. Dokumen</span>
-            <span className="font-mono text-xs font-bold text-slate-900">BA-SLUMP/2026/ARU-118</span>
+            <span className="font-mono text-xs font-bold text-slate-900">BA-SLUMP/2026/NW-118</span>
           </div>
         </div>
       </div>
@@ -356,7 +356,7 @@ function SlumpTestReportView() {
       <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div>
           <span className="text-[10px] font-bold text-slate-400 uppercase block">Proyek</span>
-          <span className="font-semibold text-slate-900">Gedung Aruna Tower A (Struktur Pelat Lantai 8)</span>
+          <span className="font-semibold text-slate-900">Cluster Nawasena (Balok & Pelat Lantai 2 Unit A-05)</span>
         </div>
         <div>
           <span className="text-[10px] font-bold text-slate-400 uppercase block">Pemasok Ready Mix</span>
@@ -412,13 +412,13 @@ function SlumpTestReportView() {
           <p className="text-[10px] text-slate-500 uppercase font-semibold">Pemasok Ready Mix</p>
           <div className="h-12 flex items-center justify-center font-serif italic text-slate-400">ttd</div>
           <p className="font-bold text-slate-800">Yanto Subagio</p>
-          <p className="text-[10px] text-slate-500">Quality Control Plant</p>
+          <p className="text-[10px] text-slate-500">Petugas Lab Plant</p>
         </div>
         <div>
           <p className="text-[10px] text-slate-500 uppercase font-semibold">Kontraktor Pelaksana</p>
           <div className="h-12 flex items-center justify-center font-serif italic text-slate-400">ttd</div>
-          <p className="font-bold text-slate-800">Budi Santoso</p>
-          <p className="text-[10px] text-slate-500">Site Engineer (PT KBN)</p>
+          <p className="font-bold text-slate-800">Andi Pratama</p>
+          <p className="text-[10px] text-slate-500">Site Engineer (PT Tri Daya Bangun)</p>
         </div>
         <div className="relative">
           {/* Stempel Lab */}
@@ -427,8 +427,8 @@ function SlumpTestReportView() {
           </div>
           <p className="text-[10px] text-slate-500 uppercase font-semibold">Pengawas Independen</p>
           <div className="h-12 flex items-center justify-center font-serif italic text-slate-400">ttd</div>
-          <p className="font-bold text-slate-800">Sari Wulandari</p>
-          <p className="text-[10px] text-slate-500">QA/QC Inspector</p>
+          <p className="font-bold text-slate-800">Rina Maharani</p>
+          <p className="text-[10px] text-slate-500">Pengawas Kualitas</p>
         </div>
       </div>
     </div>
@@ -441,9 +441,9 @@ function DailySupervisorReportView() {
     <div className="max-h-[65vh] overflow-y-auto rounded-xl border border-line-subtle bg-white p-6 text-slate-900 shadow-xs font-sans">
       <div className="flex items-start justify-between border-b-2 border-slate-900 pb-3">
         <div>
-          <h3 className="font-serif text-base font-bold text-slate-900">PT MITRA TEKNIK SUPERVISI</h3>
+          <h3 className="font-serif text-base font-bold text-slate-900">PT CIPTA GRAHA KONSULTAN</h3>
           <p className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">
-            Konsultan Manajemen Konstruksi &amp; Supervisi Mutu
+            Konsultan Pengawas Konstruksi
           </p>
         </div>
         <div className="text-right">
@@ -475,7 +475,7 @@ function DailySupervisorReportView() {
             Uraian Pekerjaan &amp; Pengawasan Lapangan
           </h5>
           <p className="mt-2 text-slate-700 leading-relaxed">
-            1. Mengawasi pekerjaan rektifikasi dan penambahan beton decking pada pembesian pelat lantai 8 zona Grid A/1-4 (Tindak lanjut temuan F-AR-021).
+            1. Mengawasi pekerjaan pemasangan ulang spacer beton pada pembesian balok B2 & pelat Lantai 2 Unit A-05 (Tindak lanjut temuan F-NW-021).
           </p>
           <p className="mt-1.5 text-slate-700 leading-relaxed">
             2. Melakukan uji ukur acak tebal selimut beton pada 12 titik: didapatkan nilai rata-rata 25.4 mm (memenuhi syarat minimum 25 mm).
@@ -488,7 +488,7 @@ function DailySupervisorReportView() {
         <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
           <span className="font-bold text-emerald-900 block">Rekomendasi Konsultan:</span>
           <p className="text-emerald-800 mt-0.5">
-            Pekerjaan pembesian telah sesuai dengan Gambar Kerja S-301 Rev C. Kontraktor direkomendasikan segera mengajukan Work Inspection Request (WIR-AR-2026-0142) untuk verifikasi formal hold point rilis cor.
+            Pekerjaan pembesian telah sesuai dengan Gambar Kerja STR-A05 Rev C. Kontraktor merekomendasikan pengecoran dapat dilanjutkan; persetujuan lanjutan tercatat pada tahap kunci TAHAP-NW-02.
           </p>
         </div>
       </div>
@@ -497,7 +497,7 @@ function DailySupervisorReportView() {
         <div className="text-right">
           <p className="text-[10px] text-slate-400 uppercase font-semibold">Pengawas Lapangan</p>
           <p className="font-bold text-slate-900 mt-6">Hendra Kusuma, ST.</p>
-          <p className="text-[10px] text-slate-500">Quality Inspector Konsultan</p>
+          <p className="text-[10px] text-slate-500">Pengawas Konsultan</p>
         </div>
       </div>
     </div>

@@ -41,7 +41,7 @@ export function Sidebar({
         <Logo size={32} />
         <div className="min-w-0">
           <p className="text-lg leading-6 font-semibold tracking-tight text-ink">SiteOps</p>
-          <p className="text-xs leading-4 text-ink-muted">Site Operations Dashboard</p>
+          <p className="text-xs leading-4 text-ink-muted">Dashboard Operasional Proyek</p>
         </div>
       </div>
 
@@ -128,7 +128,7 @@ export function Sidebar({
             if (onOpenGlossary) {
               onOpenGlossary()
             } else {
-              toast({ tone: 'info', title: 'Panduan Istilah', description: 'Glosarium konvensi mutu lapangan.' })
+              toast({ tone: 'info', title: 'Panduan Istilah', description: 'Panduan istilah operasional proyek.' })
             }
           }}
           className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-[7px] text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"

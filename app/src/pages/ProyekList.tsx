@@ -53,7 +53,7 @@ export function ProyekList() {
   const openCounts = (id: string) => {
     const ins = inspectionsOfProject(id).filter((i) => !['accepted', 'withdrawn', 'cancelled'].includes(i.status))
     const fnd = findingsOfProject(id).filter((f) => !['closed', 'superseded', 'cancelled'].includes(f.status))
-    const holds = controlPointsOfProject(id).filter((c) => c.pointType === 'hold' && !['released', 'not_due'].includes(c.status))
+    const holds = controlPointsOfProject(id).filter((c) => !['released', 'not_due'].includes(c.status))
     return { ins: ins.length, fnd: fnd.length, holds: holds.length }
   }
 
@@ -160,7 +160,7 @@ export function ProyekList() {
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">
                         <p className="text-sm text-ink-secondary">{p.pm}</p>
-                        <p className="text-xs text-ink-muted">QL: {p.qualityLead}</p>
+                        <p className="text-xs text-ink-muted">Pengawas: {p.qualityLead}</p>
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={st} size="sm" />
@@ -170,7 +170,7 @@ export function ProyekList() {
                         <div className="inline-flex items-center gap-1.5">
                           {c.ins > 0 && <Badge tone="info" size="sm">{c.ins} inspeksi</Badge>}
                           {c.fnd > 0 && <Badge tone="warning" size="sm">{c.fnd} temuan</Badge>}
-                          {c.holds > 0 && <Badge tone="danger" size="sm">{c.holds} hold</Badge>}
+                          {c.holds > 0 && <Badge tone="warning" size="sm">{c.holds} menunggu persetujuan</Badge>}
                           {c.ins + c.fnd + c.holds === 0 && <span className="text-xs text-ink-disabled">-</span>}
                         </div>
                       </TableCell>

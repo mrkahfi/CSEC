@@ -4,20 +4,20 @@ import { ArrowRight, Building2, ClipboardList, FileText, Flag, Search, ScanSearc
 import { cn } from '@/lib/cn'
 import { iconProps, type LucideIcon } from '@/components/Icon'
 import { Kbd } from '@/components/ui/Kbd'
-import { FINDING_STATUS, HOLD_POINT_STATUS, INSPECTION_STATUS } from '@/components/status'
+import { FINDING_STATUS, TAHAP_STATUS, INSPECTION_STATUS } from '@/components/status'
 import { PROJECT_STATUS, PROJECT_HEALTH, MILESTONE_STATUS, searchIndex, type SearchEntry } from '@/demo/data'
 
 const TYPE_META: Record<SearchEntry['type'], { icon: LucideIcon; label: string; cls: string }> = {
   proyek: { icon: Building2, label: 'Proyek', cls: 'bg-brand-50 text-brand-700' },
-  inspeksi: { icon: ClipboardList, label: 'Inspeksi', cls: 'bg-sky-50 text-sky-700' },
+  inspeksi: { icon: ClipboardList, label: 'Pemeriksaan', cls: 'bg-sky-50 text-sky-700' },
   temuan: { icon: Flag, label: 'Temuan', cls: 'bg-amber-50 text-amber-800' },
-  'titik kendali': { icon: ScanSearch, label: 'Titik kendali', cls: 'bg-violet-50 text-violet-700' },
+  'tahap kunci': { icon: ScanSearch, label: 'Tahap kunci', cls: 'bg-violet-50 text-violet-700' },
   'laporan harian': { icon: FileText, label: 'Laporan harian', cls: 'bg-gray-100 text-gray-700' },
 }
 
 /** Label status dari id — katalog apa pun yang cocok. */
 function statusLabel(statusId: string): string | null {
-  const catalogs = [PROJECT_STATUS, INSPECTION_STATUS, FINDING_STATUS, HOLD_POINT_STATUS, PROJECT_HEALTH, MILESTONE_STATUS] as const
+  const catalogs = [PROJECT_STATUS, INSPECTION_STATUS, FINDING_STATUS, TAHAP_STATUS, PROJECT_HEALTH, MILESTONE_STATUS] as const
   for (const c of catalogs) {
     const def = (c as Record<string, { label: string }>)[statusId]
     if (def) return def.label
@@ -80,7 +80,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
             onKeyDown={(e) => {
               if (e.key === 'Enter' && results[0]) go(results[0])
             }}
-            placeholder="Cari proyek, WIR/RFI, temuan, titik kendali…"
+            placeholder="Cari proyek, pengajuan pemeriksaan, temuan, tahap…"
             aria-label="Kueri pencarian"
             className="h-12 flex-1 bg-transparent text-md text-ink outline-none placeholder:text-ink-disabled"
           />
@@ -93,7 +93,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
         <div className="max-h-96 overflow-y-auto p-2" role="listbox" aria-label="Hasil pencarian">
           {results.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-ink-muted">
-              Tidak ada hasil pada data demo untuk “{q}”. Coba nomor WIR, lokasi (mis. “Lantai 8”), atau Sta.
+              Tidak ada hasil pada data demo untuk “{q}”. Coba nomor pengajuan, lokasi (mis. “Blok A”), atau unit.
             </p>
           ) : (
             [...new Set(results.map((r) => r.type))].map((type) => (

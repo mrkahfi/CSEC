@@ -9,11 +9,11 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { INSPECTION_STATUS, POINT_TYPE } from '@/components/status'
 import { formatRelative } from '@/lib/format'
 import { useField } from '@/field/FieldContext'
-import { ITP_POINTS } from '@/field/data'
+import { CHECKLIST_POINTS } from '@/field/data'
 import { MCard, Screen, SectionTitle, TopBar, useSheet } from '@/field/ui'
 import {
   ActivityRow, FindingCard, greeting, ProjectChip,
-  QuickTile, SeeAll, todayLabel, WirCard,
+  QuickTile, SeeAll, todayLabel, InspectionCard,
 } from '@/field/screens/shared'
 
 /* ============================================================
@@ -39,13 +39,13 @@ function HomeHeader({ name }: { name: string }) {
 /* ---------- Home Site Engineer / Supervisor ---------- */
 
 function EngineerHome() {
-  const { projectId, reports, wirs, findings, activities } = useField()
+  const { projectId, reports, inspections, findings, activities } = useField()
   const sheet = useSheet()
   const navigate = useNavigate()
 
   const todayReport = reports.find((r) => r.isToday && r.projectId === projectId)
   const attention: { id: string; title: string; meta: string; to: string; icon: LucideIcon }[] = [
-    ...wirs.filter((w) => w.projectId === projectId && ['correction_required', 'clarification_required'].includes(w.status))
+    ...inspections.filter((w) => w.projectId === projectId && ['correction_required', 'clarification_required'].includes(w.status))
       .map((w) => ({ id: w.id, title: `[${w.targetScope ?? w.ref}] ${w.activityType ?? w.title}`, meta: INSPECTION_STATUS[w.status].label, to: `/field/inspeksi/${w.id}`, icon: FileWarning })),
     ...findings.filter((f) => f.projectId === projectId && ['assigned', 'open', 'action_in_progress'].includes(f.status))
       .map((f) => ({ id: f.id, title: `[${f.element ?? f.ref}] ${f.defectType ?? f.title}`, meta: f.responsible, to: `/field/temuan/${f.id}`, icon: MessageSquareWarning })),
@@ -54,7 +54,7 @@ function EngineerHome() {
   ].slice(0, 3)
 
   const active = activities.filter((a) => a.projectId === projectId && ['berlangsung', 'tertahan'].includes(a.status))
-  const myWirs = wirs.filter((w) => w.projectId === projectId && ['submitted', 'scheduled', 'reinspection_requested'].includes(w.status))
+  const myWirs = inspections.filter((w) => w.projectId === projectId && ['submitted', 'scheduled', 'reinspection_requested'].includes(w.status))
 
   const pickActivity = () => {
     sheet.open({
@@ -164,9 +164,9 @@ function EngineerHome() {
           {myWirs.length === 0
             ? <EmptyState size="sm" icon={ClipboardCheck} title="Belum ada pengajuan berjalan" />
             : myWirs.slice(0, 2).map((w) => {
-              const point = ITP_POINTS.find((p) => p.id === w.itpPointId)
+              const point = CHECKLIST_POINTS.find((p) => p.id === w.checklistId)
               return (
-                <WirCard
+                <InspectionCard
                   key={w.id}
                   wir={w}
                   meta={w.status === 'scheduled' && w.scheduledAt
@@ -192,15 +192,15 @@ function EngineerHome() {
   )
 }
 
-/* ---------- Home QA/QC Inspector ---------- */
+/* ---------- Home Pengawas Kualitas ---------- */
 
 function QcHome() {
-  const { projectId, wirs, findings } = useField()
+  const { projectId, inspections, findings } = useField()
   const navigate = useNavigate()
 
-  const scheduledToday = wirs.filter((w) => w.projectId === projectId && w.status === 'scheduled')
-  const queue = wirs.filter((w) => w.projectId === projectId && w.status === 'submitted')
-  const reinspections = wirs.filter((w) => w.projectId === projectId && w.status === 'reinspection_requested')
+  const scheduledToday = inspections.filter((w) => w.projectId === projectId && w.status === 'scheduled')
+  const queue = inspections.filter((w) => w.projectId === projectId && w.status === 'submitted')
+  const reinspections = inspections.filter((w) => w.projectId === projectId && w.status === 'reinspection_requested')
   const toVerify = findings.filter((f) => f.projectId === projectId && ['verification_pending', 'action_submitted'].includes(f.status))
 
   return (
@@ -217,7 +217,7 @@ function QcHome() {
           {scheduledToday.length === 0
             ? <EmptyState size="sm" icon={AlarmClock} title="Tidak ada pemeriksaan terjadwal" description="Pengajuan baru akan muncul di antrian." />
             : scheduledToday.map((w) => (
-              <WirCard key={w.id} wir={w} meta={w.scheduledAt ? `Hari ini · ${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(w.scheduledAt)).replace('.', ':')} WIB` : undefined} />
+              <InspectionCard key={w.id} wir={w} meta={w.scheduledAt ? `Hari ini · ${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(w.scheduledAt)).replace('.', ':')} WIB` : undefined} />
             ))}
         </section>
 
@@ -229,7 +229,7 @@ function QcHome() {
           {queue.length === 0
             ? <EmptyState size="sm" icon={ListChecks} title="Antrian kosong" />
             : queue.slice(0, 2).map((w) => (
-              <WirCard key={w.id} wir={w} meta={`Diajukan ${formatRelative(w.submittedAt!)}`} />
+              <InspectionCard key={w.id} wir={w} meta={`Diajukan ${formatRelative(w.submittedAt!)}`} />
             ))}
         </section>
 
@@ -238,7 +238,7 @@ function QcHome() {
           <section className="space-y-2">
             <SectionTitle>Verifikasi Pemeriksaan</SectionTitle>
             {reinspections.map((w) => (
-              <WirCard key={w.id} wir={w} meta={w.scheduledAt ? `Ronde berikutnya ${formatRelative(w.scheduledAt)}` : 'Menunggu penjadwalan'} />
+              <InspectionCard key={w.id} wir={w} meta={w.scheduledAt ? `Ronde berikutnya ${formatRelative(w.scheduledAt)}` : 'Menunggu penjadwalan'} />
             ))}
           </section>
         )}

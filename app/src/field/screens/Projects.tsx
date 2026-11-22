@@ -11,7 +11,7 @@ import { formatRelative } from '@/lib/format'
 import { useField } from '@/field/FieldContext'
 import { F_PROJECTS, fProject, PERSONAS, type FProject } from '@/field/data'
 import { MCard, Screen, SectionTitle, TopBar } from '@/field/ui'
-import { ActivityRow, WirCard, FindingCard } from '@/field/screens/shared'
+import { ActivityRow, InspectionCard, FindingCard } from '@/field/screens/shared'
 
 /* ============================================================
  * FO-03 Pemilih proyek + FO-04 Ringkasan proyek
@@ -74,13 +74,13 @@ export function ProjectSelector() {
 
 const OVERVIEW_STATS = [
   { key: 'aktif', label: 'Pekerjaan aktif', icon: HardHat, to: '/field/pekerjaan' },
-  { key: 'inspeksi', label: 'Inspeksi berjalan', icon: ClipboardCheck, to: '/field/inspeksi' },
+  { key: 'inspeksi', label: 'Pemeriksaan berjalan', icon: ClipboardCheck, to: '/field/inspeksi' },
   { key: 'temuan', label: 'Temuan terbuka', icon: Flag, to: '/field/temuan' },
 ] as const
 
 export function ProjectOverview() {
   const { id } = useParams()
-  const { activities, wirs, findings, reports, events, setProjectId } = useField()
+  const { activities, inspections, findings, reports, events, setProjectId } = useField()
   const project = fProject(id ?? 'aru')
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function ProjectOverview() {
 
   const projActivities = activities.filter((a) => a.projectId === project.id)
   const activeCount = projActivities.filter((a) => ['berlangsung', 'tertahan'].includes(a.status)).length
-  const openWirCount = wirs.filter((w) => w.projectId === project.id && !['accepted', 'withdrawn', 'cancelled', 'draft'].includes(w.status)).length
+  const openWirCount = inspections.filter((w) => w.projectId === project.id && !['accepted', 'withdrawn', 'cancelled', 'draft'].includes(w.status)).length
   const openFindingCount = findings.filter((f) => f.projectId === project.id && !['verified', 'closed'].includes(f.status)).length
 
   const stats: Record<string, number> = {
@@ -99,7 +99,7 @@ export function ProjectOverview() {
   }
 
   const latestReport = reports.filter((r) => r.projectId === project.id).sort((a, b) => b.submittedAt!.localeCompare(a.submittedAt!))[0]
-  const openWirs = wirs.filter((w) => w.projectId === project.id && ['correction_required', 'scheduled', 'submitted', 'reinspection_requested'].includes(w.status)).slice(0, 2)
+  const openWirs = inspections.filter((w) => w.projectId === project.id && ['correction_required', 'scheduled', 'submitted', 'reinspection_requested'].includes(w.status)).slice(0, 2)
   const openFindings = findings.filter((f) => f.projectId === project.id && !['verified', 'closed'].includes(f.status)).slice(0, 2)
   const recentEvents = events.filter((e) => e.projectId === project.id).slice(0, 4)
 
@@ -143,8 +143,8 @@ export function ProjectOverview() {
         {/* Inspeksi & temuan */}
         {(openWirs.length > 0 || openFindings.length > 0) && (
           <section className="space-y-2">
-            <SectionTitle>Inspeksi &amp; temuan</SectionTitle>
-            {openWirs.map((w) => <WirCard key={w.id} wir={w} />)}
+            <SectionTitle>Pemeriksaan &amp; temuan</SectionTitle>
+            {openWirs.map((w) => <InspectionCard key={w.id} wir={w} />)}
             {openFindings.map((f) => <FindingCard key={f.id} f={f} />)}
           </section>
         )}

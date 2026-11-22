@@ -132,7 +132,7 @@ export function ReportWizard() {
 
   // Langkah 2: tenaga & alat
   const [manpower, setManpower] = useState([
-    { company: 'PT KBN', trade: 'Mandor & site engineer', count: '4', area: 'Seluruh area' },
+    { company: 'PT Tri Daya Bangun', trade: 'Mandor & site engineer', count: '4', area: 'Seluruh area' },
   ])
   const [equipment, setEquipment] = useState([
     { name: 'Tower crane TCA-01', status: 'operasi' },
@@ -316,7 +316,7 @@ export function ReportWizard() {
               </SectionTitle>
               {manpower.map((m, i) => (
                 <MCard key={i} className="grid grid-cols-2 gap-2 p-3">
-                  <Field label="Perusahaan"><Input value={m.company} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, company: e.target.value } : x))} placeholder="PT KBN" /></Field>
+                  <Field label="Perusahaan"><Input value={m.company} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, company: e.target.value } : x))} placeholder="PT Tri Daya Bangun" /></Field>
                   <Field label="Jumlah"><Input value={m.count} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, count: e.target.value } : x))} inputMode="numeric" placeholder="0" /></Field>
                   <Field label="Keahlian" className="col-span-2"><Input value={m.trade} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, trade: e.target.value } : x))} placeholder="Pembesiang" /></Field>
                   <Field label="Area" className="col-span-2"><Input value={m.area} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, area: e.target.value } : x))} placeholder="Lantai 2" /></Field>

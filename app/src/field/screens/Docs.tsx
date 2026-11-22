@@ -14,7 +14,7 @@ import { MCard, Screen, SectionTitle, TopBar, useSheet } from '@/field/ui'
  * FO-33 Gambar & dokumen proyek + peringatan revisi lama
  * ============================================================ */
 
-const CATS: (DocCategory | 'Semua')[] = ['Semua', 'Gambar', 'ITP & Checklist', 'Spesifikasi', 'Method Statement', 'Persetujuan Material', 'Laporan Uji']
+const CATS: (DocCategory | 'Semua')[] = ['Semua', 'Gambar', 'Checklist Pemeriksaan', 'Spesifikasi', 'Method Statement', 'Persetujuan Material', 'Laporan Uji']
 
 function openDoc(sheet: ReturnType<typeof useSheet>, doc: FDoc) {
   sheet.open({

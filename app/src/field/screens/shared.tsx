@@ -7,7 +7,7 @@ import { iconProps } from '@/components/Icon'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Badge } from '@/components/ui/Badge'
 import { INSPECTION_STATUS, FINDING_STATUS, FINDING_CLASSIFICATION, POINT_TYPE } from '@/components/status'
-import { ACTIVITY_STATUS, fProject, ITP_POINTS, type FActivity, type FFinding, type FWir } from '@/field/data'
+import { ACTIVITY_STATUS, fProject, CHECKLIST_POINTS, type FActivity, type FFinding, type FInspection } from '@/field/data'
 import { ProgressBar } from '@/field/ui'
 import { formatRelative } from '@/lib/format'
 
@@ -48,9 +48,9 @@ export function ProjectChip({ projectId, to = '/field/proyek' }: { projectId: st
 }
 
 /** Kartu permintaan inspeksi ringkas (PRD §8.1 / §9.1). */
-export function WirCard({ wir, meta }: { wir: FWir; meta?: string }) {
+export function InspectionCard({ wir, meta }: { wir: FInspection; meta?: string }) {
   const status = INSPECTION_STATUS[wir.status]
-  const point = ITP_POINTS.find((p) => p.id === wir.itpPointId)
+  const point = CHECKLIST_POINTS.find((p) => p.id === wir.checklistId)
   return (
     <Link
       to={`/field/inspeksi/${wir.id}`}

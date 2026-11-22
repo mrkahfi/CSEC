@@ -27,7 +27,7 @@ function PrintPreview({ insId, onClose }: { insId: string; onClose: () => void }
       open
       onClose={onClose}
       size="lg"
-      title="Pratinjau Cetak: Rekor Inspeksi"
+      title="Pratinjau Cetak: Hasil Pemeriksaan"
       description={
         <span className="flex items-center gap-2">
           <span className="rounded bg-sunken px-2 py-0.5 font-mono text-xs font-semibold text-ink">{ins.ref}</span>
@@ -47,7 +47,7 @@ function PrintPreview({ insId, onClose }: { insId: string; onClose: () => void }
       <div className="max-h-[60vh] overflow-y-auto rounded-lg border border-line-subtle bg-white p-6 text-gray-900">
         <div className="flex items-start justify-between border-b-2 border-gray-900 pb-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-800">SiteOps: Pratinjau Rekor Inspeksi</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-800">SiteOps: Pratinjau Hasil Pemeriksaan</p>
             <p className="mt-0.5 font-mono text-sm font-semibold">{ins.ref}</p>
           </div>
           <div className="text-right text-2xs leading-4 text-gray-600">
@@ -61,10 +61,10 @@ function PrintPreview({ insId, onClose }: { insId: string; onClose: () => void }
           {[
             ['Lingkup', ins.title],
             ['Lokasi', ins.location],
-            ['Acuan Pemeriksaan', `${POINT_TYPE[ins.pointType].label} (${ins.itpRef})`],
+            ['Acuan Pemeriksaan', `${POINT_TYPE[ins.pointType].label} (${ins.checklistRef})`],
             ['Status', INSPECTION_STATUS[ins.status].label],
             ['Pengirim', ins.submitter.name],
-            ['Reviewer', ins.reviewer],
+            ['Pemeriksa', ins.reviewer],
           ].map(([k, v]) => (
             <div key={k}><dt className="font-semibold uppercase tracking-wide text-gray-500">{k}</dt><dd className="mt-0.5">{v}</dd></div>
           ))}
@@ -193,14 +193,14 @@ export function Laporan() {
         </Card>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          {/* First-pass & re-inspection dengan definisi */}
+          {/* Kualitas hasil pemeriksaan dengan definisi */}
           <Card>
-            <CardHeader title="First-pass acceptance & re-inspection" />
+            <CardHeader title="Kualitas Hasil Pemeriksaan" />
             <CardBody className="space-y-4 pt-3">
               {[
-                { icon: BadgeCheck, k: 'First-pass acceptance', v: '78%', def: 'Diterima pada keputusan pertama (n=14)' },
-                { icon: RefreshCw, k: 'Re-inspection rate', v: '17%', def: 'Permintaan dengan ≥1 re-inspeksi' },
-                { icon: FileWarning, k: 'Siklus tindakan (median)', v: '6 hari', def: 'Penugasan ke verifikasi (n=12)' },
+                { icon: BadgeCheck, k: 'Sesuai pada pemeriksaan pertama', v: '78%', def: 'Pengajuan dinyatakan sesuai tanpa perbaikan (n=14)' },
+                { icon: RefreshCw, k: 'Verifikasi perbaikan', v: '17%', def: 'Pengajuan yang memerlukan perbaikan dan verifikasi ulang' },
+                { icon: FileWarning, k: 'Siklus perbaikan (median)', v: '6 hari', def: 'Dari penugasan perbaikan hingga terverifikasi (n=12)' },
               ].map((m) => (
                 <div key={m.k} className="flex items-start gap-3 border-b border-line-subtle pb-3.5 last:border-0 last:pb-0">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">

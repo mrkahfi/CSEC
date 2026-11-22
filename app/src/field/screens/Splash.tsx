@@ -17,7 +17,7 @@ function Hero({ onEnter, personaName }: { onEnter: () => void; personaName?: str
         <Logo size={56} />
         <h1 className="mt-5 text-xl font-bold tracking-tight text-ink">Field Operations App</h1>
         <p className="mt-2 max-w-64 text-md leading-relaxed text-ink-secondary">
-          Catat pekerjaan di lapangan, ajukan inspeksi, tindak lanjuti temuan.
+          Catat pekerjaan di lapangan, ajukan pemeriksaan, tindak lanjuti temuan.
         </p>
         <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-tone-warning-border bg-tone-warning-bg px-3 py-1 text-xs font-medium text-tone-warning-text">
           <FlaskConical {...iconProps(13)} />

@@ -104,8 +104,8 @@ const MODULES = [
     to: '/dashboard',
     icon: Monitor,
     label: 'Dashboard Web',
-    name: 'Site Operations Dashboard',
-    desc: 'Visibilitas operasional multi-proyek dan unit: pantau progres per blok & unit, periksa status pekerjaan, tindak lanjut temuan terbuka, dan kendali mutu.',
+    name: 'Dashboard Operasional Proyek',
+    desc: 'Pantau progres tiap proyek per blok & unit, pengajuan pemeriksaan yang menunggu tindakan, temuan terbuka, dan perbaikan yang harus dituntaskan.',
     cta: 'Buka Dashboard Operasional',
     mock: <BrowserMock />,
   },
@@ -113,8 +113,8 @@ const MODULES = [
     to: '/field',
     icon: Smartphone,
     label: 'Aplikasi Mobile',
-    name: 'Field Operations App',
-    desc: 'Aplikasi lapangan untuk Site Supervisor & Pelaksana: buat laporan harian, update progres unit, dokumentasi foto, ajukan pemeriksaan, dan kirim bukti perbaikan.',
+    name: 'Aplikasi Operasional Lapangan',
+    desc: 'Aplikasi lapangan untuk site supervisor & pelaksana: buat laporan harian, update progres pekerjaan, dokumentasi foto, ajukan pemeriksaan, dan kirim bukti perbaikan.',
     cta: 'Buka Aplikasi Lapangan',
     mock: <PhoneMock />,
   },
@@ -129,7 +129,7 @@ export function Portal() {
           <Logo size={28} />
           <div className="min-w-0">
             <p className="text-md leading-5 font-semibold tracking-tight text-ink">Site Operations &amp; Project Quality Control</p>
-            <p className="text-xs leading-4 text-ink-muted">Kontrol Operasional &amp; Pemeriksaan Kualitas Lapangan</p>
+            <p className="text-xs leading-4 text-ink-muted">Operasional Proyek &amp; Pemeriksaan Kualitas Pekerjaan</p>
           </div>
           <span className="ml-auto inline-flex h-6.5 shrink-0 items-center rounded-full border border-tone-warning-border bg-tone-warning-bg px-2.5 text-xs font-medium text-tone-warning-text">
             Demo Operasional

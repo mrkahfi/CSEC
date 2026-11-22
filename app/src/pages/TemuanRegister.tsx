@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Flag, MapPin, OctagonAlert, SearchX, Wrench } from 'lucide-react'
+import { MapPin, OctagonAlert, SearchX, Wrench } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { iconProps } from '@/components/Icon'
 import { FINDING_CLASSIFICATION, FINDING_STATUS } from '@/components/status'
@@ -161,12 +161,6 @@ export function TemuanRegister() {
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
                         <StatusBadge status={FINDING_CLASSIFICATION[f.classification]} size="sm" />
-                        {f.ncrRequired && (
-                          <span className="mt-1 block">
-                            <Badge tone="danger" size="sm" icon={Flag}>Tindak Lanjut Formal</Badge>
-                          </span>
-                        )}
-                        {f.ncrRef && <Badge tone="neutral" size="sm" className="mt-1 font-mono">{f.ncrRef}</Badge>}
                       </TableCell>
                       <TableCell><StatusBadge status={FINDING_STATUS[f.status]} size="sm" /></TableCell>
                       <TableCell className="hidden 2xl:table-cell">

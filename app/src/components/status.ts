@@ -2,6 +2,7 @@ import {
   Send,
   SearchCheck,
   Users,
+  Briefcase,
   CalendarClock,
   Timer,
   CircleCheck,
@@ -45,14 +46,13 @@ import {
  * KATALOG STATUS DOMAIN
  * ------------------------------------------------------------
  * Kosakata status operasional kontraktor Indonesia:
- * - Ajukan Pemeriksaan (Inspection Request / WIR)
- * - Checklist Pemeriksaan / Acuan Pemeriksaan (ITP)
- * - Temuan Pekerjaan & Punch List (NCR / Defect)
- * - Tindak Lanjut Perbaikan (Corrective Action)
- * - Verifikasi Perbaikan (Re-inspection)
- * - Menunggu Pemeriksaan / Persetujuan (Hold Point)
- * - Hasil Pemeriksaan (Sesuai, Perlu Perbaikan, Perlu Klarifikasi, Belum Diperiksa)
- * - Pemeriksaan Kualitas (Quality Control)
+ * - Pengajuan Pemeriksaan & Hasil Pemeriksaan
+ *   (Sesuai, Perlu Perbaikan, Perlu Klarifikasi, Belum Diperiksa)
+ * - Checklist Pemeriksaan per jenis pekerjaan
+ * - Temuan Pekerjaan & Daftar Perbaikan (termasuk punch list serah terima)
+ * - Tindak Lanjut Perbaikan
+ * - Verifikasi Perbaikan
+ * - Tahap Kunci: pekerjaan yang menunggu pemeriksaan / persetujuan
  *
  * Ikon adalah isyarat non-warna sehingga status tetap terbaca
  * untuk pengguna buta warna.
@@ -79,7 +79,7 @@ export interface StatusDef {
 }
 
 /* ------------------------------------------------------------
- * 1. Status permintaan inspeksi (WIR/RFI) — PRD §10.1
+ * 1. Status pengajuan pemeriksaan
  * ------------------------------------------------------------ */
 export const INSPECTION_STATUS = {
   draft: {
@@ -94,14 +94,14 @@ export const INSPECTION_STATUS = {
     label: 'Diajukan',
     tone: 'info',
     icon: Send,
-    description: 'Paket pengajuan diterima; menunggu penugasan reviewer.',
+    description: 'Pengajuan diterima; menunggu penjadwalan pemeriksaan.',
   },
   internal_review: {
     id: 'internal_review',
-    label: 'Review QC Internal',
+    label: 'Ditinjau Internal',
     tone: 'active',
     icon: SearchCheck,
-    description: 'Sedang ditinjau QA/QC internal sebelum inspeksi.',
+    description: 'Sedang ditinjau tim proyek sebelum pemeriksaan.',
   },
   external_review: {
     id: 'external_review',
@@ -115,36 +115,35 @@ export const INSPECTION_STATUS = {
     label: 'Terjadwal',
     tone: 'info',
     icon: CalendarClock,
-    description: 'Tanggal & waktu inspeksi telah disepakati.',
+    description: 'Tanggal & waktu pemeriksaan telah disepakati.',
   },
   in_progress: {
     id: 'in_progress',
-    label: 'Inspeksi Berlangsung',
+    label: 'Pemeriksaan Berlangsung',
     tone: 'active',
     icon: Timer,
-    description: 'Inspeksi sedang dilaksanakan di lapangan.',
+    description: 'Pemeriksaan sedang dilaksanakan di lapangan.',
   },
   accepted: {
     id: 'accepted',
     label: 'Sesuai',
     tone: 'success',
     icon: CircleCheck,
-    description:
-      'Pekerjaan sesuai checklist/acuan pemeriksaan. Bukan izin atau persetujuan kontraktual otomatis.',
+    description: 'Pekerjaan sesuai checklist pemeriksaan; siap lanjut tahap berikutnya.',
   },
   correction_required: {
     id: 'correction_required',
     label: 'Perlu Perbaikan',
     tone: 'warning',
     icon: FileWarning,
-    description: 'Catatan pekerjaan yang perlu diperbaiki; bukan inkonformitas teknis formal.',
+    description: 'Ada pekerjaan yang perlu diperbaiki sebelum dilanjutkan.',
   },
   clarification_required: {
     id: 'clarification_required',
     label: 'Perlu Klarifikasi',
     tone: 'warning',
     icon: MessageCircleQuestion,
-    description: 'Informasi atau lingkup belum lengkap/jelas; bukan kegagalan teknis.',
+    description: 'Informasi atau lingkup pekerjaan perlu dilengkapi lebih dulu.',
   },
   reinspection_requested: {
     id: 'reinspection_requested',
@@ -162,10 +161,10 @@ export const INSPECTION_STATUS = {
   },
   unable_to_inspect: {
     id: 'unable_to_inspect',
-    label: 'Tidak Dapat Diinspeksi',
+    label: 'Tidak Dapat Diperiksa',
     tone: 'warning',
     icon: EyeOff,
-    description: 'Pekerjaan tidak siap / reviewer tidak hadir.',
+    description: 'Pekerjaan belum siap / pemeriksa berhalangan hadir.',
   },
   withdrawn: {
     id: 'withdrawn',
@@ -186,7 +185,7 @@ export const INSPECTION_STATUS = {
 export type InspectionStatusId = keyof typeof INSPECTION_STATUS
 
 /* ------------------------------------------------------------
- * 2. Status temuan — PRD §10.2
+ * 2. Status temuan pekerjaan
  * ------------------------------------------------------------ */
 export const FINDING_STATUS = {
   open: {
@@ -201,18 +200,18 @@ export const FINDING_STATUS = {
     label: 'Ditugaskan',
     tone: 'active',
     icon: UserPlus,
-    description: 'Penanggung jawab telah ditetapkan.',
+    description: 'Penanggung jawab perbaikan telah ditetapkan.',
   },
   action_in_progress: {
     id: 'action_in_progress',
-    label: 'Tindakan Berjalan',
+    label: 'Perbaikan Berjalan',
     tone: 'active',
     icon: Wrench,
     description: 'Perbaikan sedang dikerjakan.',
   },
   action_submitted: {
     id: 'action_submitted',
-    label: 'Tindakan Diajukan',
+    label: 'Bukti Diajukan',
     tone: 'info',
     icon: Send,
     description: 'Bukti perbaikan diajukan untuk diverifikasi.',
@@ -222,35 +221,35 @@ export const FINDING_STATUS = {
     label: 'Menunggu Verifikasi',
     tone: 'warning',
     icon: Hourglass,
-    description: 'Menunggu verifikasi independen; belum boleh ditutup.',
+    description: 'Menunggu verifikasi pengawas; temuan belum boleh ditutup.',
   },
   verified: {
     id: 'verified',
     label: 'Terverifikasi',
     tone: 'success',
     icon: BadgeCheck,
-    description: 'Perbaikan diverifikasi oleh verifikator.',
+    description: 'Perbaikan diverifikasi; pekerjaan sesuai.',
   },
   verification_rejected: {
     id: 'verification_rejected',
     label: 'Verifikasi Ditolak',
     tone: 'danger',
     icon: CircleX,
-    description: 'Verifikasi gagal; tindakan kembali aktif dengan alasan.',
+    description: 'Perbaikan belum memenuhi; tindak lanjut kembali aktif dengan alasan.',
   },
   closed: {
     id: 'closed',
-    label: 'Ditutup',
+    label: 'Perbaikan Selesai',
     tone: 'neutral',
     icon: CircleCheck,
-    description: 'Ditutup setelah seluruh syarat terpenuhi.',
+    description: 'Ditutup setelah perbaikan selesai diverifikasi.',
   },
   deferred: {
     id: 'deferred',
     label: 'Ditangguhkan',
     tone: 'neutral',
     icon: CirclePause,
-    description: 'Ditangguhkan dengan alasan & otoritas.',
+    description: 'Ditangguhkan dengan alasan yang tercatat.',
   },
   superseded: {
     id: 'superseded',
@@ -271,8 +270,7 @@ export const FINDING_STATUS = {
 export type FindingStatusId = keyof typeof FINDING_STATUS
 
 /* ------------------------------------------------------------
- * 3. Klasifikasi temuan — PRD FR-FA-02
- *    (fakta ≠ klasifikasi ≠ disposisi)
+ * 3. Klasifikasi temuan (fakta ≠ klasifikasi ≠ tindak lanjut)
  * ------------------------------------------------------------ */
 export const FINDING_CLASSIFICATION = {
   observation: {
@@ -284,34 +282,34 @@ export const FINDING_CLASSIFICATION = {
   },
   admin_comment: {
     id: 'admin_comment',
-    label: 'Komentar Administratif',
+    label: 'Catatan Koordinasi',
     tone: 'neutral',
     icon: FileText,
-    description: 'Kelengkapan administrasi atau koordinasi gambar.',
+    description: 'Kelengkapan administrasi atau koordinasi gambar kerja.',
   },
   potential_nc: {
     id: 'potential_nc',
     label: 'Perlu Perbaikan',
     tone: 'warning',
     icon: TriangleAlert,
-    description: 'Pekerjaan tidak sesuai checklist/spesifikasi, perlu perbaikan.',
+    description: 'Pekerjaan tidak sesuai checklist/spesifikasi, perlu diperbaiki.',
   },
-  confirmed_nc: {
-    id: 'confirmed_nc',
-    label: 'Temuan Kritis (NCR)',
+  major: {
+    id: 'major',
+    label: 'Temuan Mayor',
     tone: 'danger',
     icon: OctagonAlert,
-    description: 'Inkonformitas signifikan yang memerlukan penanganan khusus.',
+    description: 'Temuan signifikan yang harus dituntaskan sebelum pekerjaan lanjut / serah terima.',
   },
 } satisfies Record<string, StatusDef>
 
 export type FindingClassificationId = keyof typeof FINDING_CLASSIFICATION
 
 /* ------------------------------------------------------------
- * 4. Status titik kendali / persetujuan — PRD §10.3
- *    "Sesuai" ≠ "Persetujuan Otomatis" — alur terstruktur.
+ * 4. Status tahap kunci — pekerjaan yang menunggu pemeriksaan
+ *    atau persetujuan sebelum tahap berikutnya berjalan.
  * ------------------------------------------------------------ */
-export const HOLD_POINT_STATUS = {
+export const TAHAP_STATUS = {
   not_due: {
     id: 'not_due',
     label: 'Belum Mulai',
@@ -321,10 +319,10 @@ export const HOLD_POINT_STATUS = {
   },
   approaching: {
     id: 'approaching',
-    label: 'Mendekati',
+    label: 'Mendekati Jadwal',
     tone: 'warning',
     icon: Hourglass,
-    description: 'Mendekati jadwal pemeriksaan kualitas.',
+    description: 'Mendekati jadwal pemeriksaan lapangan.',
   },
   awaiting_inspection: {
     id: 'awaiting_inspection',
@@ -338,14 +336,14 @@ export const HOLD_POINT_STATUS = {
     label: 'Menunggu Persetujuan',
     tone: 'warning',
     icon: Lock,
-    description: 'Pemeriksaan selesai; menunggu persetujuan tahap lanjut.',
+    description: 'Pemeriksaan selesai; menunggu persetujuan pekerjaan lanjutan.',
   },
   released: {
     id: 'released',
     label: 'Disetujui',
     tone: 'success',
     icon: LockOpen,
-    description: 'Persetujuan tercatat; tahap pekerjaan berikutnya boleh jalan.',
+    description: 'Persetujuan tercatat; tahap pekerjaan berikutnya berjalan.',
   },
   blocked_prerequisites: {
     id: 'blocked_prerequisites',
@@ -359,29 +357,22 @@ export const HOLD_POINT_STATUS = {
     label: 'Tertahan (Temuan Terbuka)',
     tone: 'danger',
     icon: OctagonAlert,
-    description: 'Masih ada temuan pekerjaan yang belum diperbaiki.',
-  },
-  waiver_recorded: {
-    id: 'waiver_recorded',
-    label: 'Dispensasi Disetujui',
-    tone: 'warning',
-    icon: Stamp,
-    description: 'Pengecualian khusus disetujui pihak berwenang.',
+    description: 'Masih ada temuan pekerjaan yang belum selesai diperbaiki.',
   },
 } satisfies Record<string, StatusDef>
 
-export type HoldPointStatusId = keyof typeof HOLD_POINT_STATUS
+export type TahapStatusId = keyof typeof TAHAP_STATUS
 
 /* ------------------------------------------------------------
- * 5. Jenis titik kendali pemeriksaan
+ * 5. Jenis pemeriksaan
  * ------------------------------------------------------------ */
 export const POINT_TYPE = {
   hold: {
     id: 'hold',
-    label: 'Menunggu Persetujuan',
+    label: 'Perlu Persetujuan Lanjut',
     tone: 'warning',
     icon: OctagonAlert,
-    description: 'Pekerjaan tahap berikutnya tidak boleh lanjut sebelum pemeriksaan disetujui.',
+    description: 'Pekerjaan tahap berikutnya baru berjalan setelah pemeriksaan disetujui.',
   },
   witness: {
     id: 'witness',
@@ -392,17 +383,17 @@ export const POINT_TYPE = {
   },
   review: {
     id: 'review',
-    label: 'Review Acuan',
+    label: 'Review Gambar & Dokumen',
     tone: 'neutral',
     icon: FileSearch,
-    description: 'Review gambar kerja atau dokumen acuan pelaksanaan.',
+    description: 'Pengecekan gambar kerja atau dokumen acuan pelaksanaan.',
   },
   surveillance: {
     id: 'surveillance',
     label: 'Pemeriksaan Berkala',
     tone: 'neutral',
     icon: ScanSearch,
-    description: 'Pengawasan berkala rutin saat pekerjaan berjalan.',
+    description: 'Pengecekan rutin selama pekerjaan berjalan.',
   },
 } satisfies Record<string, StatusDef>
 
@@ -423,13 +414,13 @@ export const ACTION_TYPE_ICON: Record<string, LucideIcon> = {
 }
 
 /* ------------------------------------------------------------
- * 7. Peran demo (role switcher) — PRD §13
+ * 7. Peran demo (role switcher)
  * ------------------------------------------------------------ */
 export const ROLE = {
-  project_manager: { id: 'project_manager', label: 'Project Manager', icon: HardHat },
+  project_manager: { id: 'project_manager', label: 'Project Manager', icon: Briefcase },
   site_engineer: { id: 'site_engineer', label: 'Site Engineer / Pelaksana', icon: FilePenLine },
-  qc_inspector: { id: 'qc_inspector', label: 'Pengawas Kualitas / QC', icon: SearchCheck },
-  quality_manager: { id: 'quality_manager', label: 'Quality Lead / Manajer Mutu', icon: Stamp },
+  qc_inspector: { id: 'qc_inspector', label: 'Pengawas Kualitas', icon: SearchCheck },
+  quality_manager: { id: 'quality_manager', label: 'Site Manager', icon: HardHat },
   external: { id: 'external', label: 'Konsultan / Owner', icon: Landmark },
   viewer: { id: 'viewer', label: 'Manajemen Operasi', icon: CircleEllipsis },
 } satisfies Record<string, { id: string; label: string; icon: LucideIcon }>

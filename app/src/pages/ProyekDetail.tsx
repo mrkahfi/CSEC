@@ -21,7 +21,7 @@ import { UnitDetailModal } from '@/components/UnitDetailModal'
 import type { ProjectUnit } from '@/demo/data'
 import { cn } from '@/lib/cn'
 import { iconProps } from '@/components/Icon'
-import { TONE_STYLES as TS, HOLD_POINT_STATUS, POINT_TYPE, FINDING_STATUS, FINDING_CLASSIFICATION, INSPECTION_STATUS } from '@/components/status'
+import { TONE_STYLES as TS, TAHAP_STATUS, POINT_TYPE, FINDING_STATUS, FINDING_CLASSIFICATION, INSPECTION_STATUS } from '@/components/status'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageBody } from '@/components/ui/PageBody'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
@@ -57,7 +57,7 @@ import {
   type Project,
 } from '@/demo/data'
 
-type TabId = 'ringkasan' | 'inspeksi' | 'temuan' | 'titik' | 'aktivitas'
+type TabId = 'ringkasan' | 'inspeksi' | 'temuan' | 'tahap' | 'aktivitas'
 
 /** Compute block-level rollup from units for the sidebar summary */
 function blockRollupsOf(units: ProjectUnit[]) {
@@ -72,12 +72,12 @@ function blockRollupsOf(units: ProjectUnit[]) {
 
 import { useDemo } from '@/demo/DemoContext'
 
-/** Ringkasan satu titik kendali (hold/witness/review): FR-HP-01/02. */
+/** Ringkasan satu tahap kunci: pekerjaan yang menunggu pemeriksaan atau persetujuan. */
 function ControlPointRow({ cp, highlight }: { cp: (typeof CONTROL_POINTS)[number]; highlight?: boolean }) {
   const { scenario } = useDemo()
-  const isReleased = cp.id === 'hp-ar-02' && scenario.holdPointReleased
+  const isReleased = cp.id === 'tahap-ar-02' && scenario.holdPointReleased
   const pt = POINT_TYPE[cp.pointType]
-  const hp = isReleased ? HOLD_POINT_STATUS['released'] : HOLD_POINT_STATUS[cp.status]
+  const hp = isReleased ? TAHAP_STATUS['released'] : TAHAP_STATUS[cp.status]
   return (
     <div className={cn('rounded-xl border bg-surface p-4 shadow-2xs', highlight ? 'border-amber-300 ring-2 ring-amber-100' : 'border-line-subtle')}>
       <div className="flex flex-wrap items-center gap-2.5">
@@ -90,12 +90,12 @@ function ControlPointRow({ cp, highlight }: { cp: (typeof CONTROL_POINTS)[number
       </div>
       <div className="mt-3 grid gap-3 text-xs sm:grid-cols-2 border-t border-line-subtle pt-2.5">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Otoritas Rilis</span>
-          <span className="font-semibold text-ink">{cp.releaseAuthority}</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Penyetuju</span>
+          <span className="font-semibold text-ink">{cp.approver}</span>
         </div>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Referensi Acuan Pemeriksaan / ITP</span>
-          <span className="font-mono font-medium text-ink-secondary">{cp.itpRef}</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Acuan Checklist Pemeriksaan</span>
+          <span className="font-mono font-medium text-ink-secondary">{cp.checklistRef}</span>
         </div>
         {cp.nextActivity && (
           <div className="sm:col-span-2">
@@ -103,12 +103,12 @@ function ControlPointRow({ cp, highlight }: { cp: (typeof CONTROL_POINTS)[number
             <span className="font-medium text-ink">{cp.nextActivity}</span>
           </div>
         )}
-        {cp.witness && (
+        {cp.joint && (
           <div className="sm:col-span-2 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Saksi:</span>
-            <span className="font-semibold text-ink">{cp.witness.party}</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Pemeriksaan bersama:</span>
+            <span className="font-semibold text-ink">{cp.joint.party}</span>
             <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-2xs text-ink-muted border border-line-subtle">
-              {formatDateTime(cp.witness.scheduledAt)}
+              {formatDateTime(cp.joint.scheduledAt)}
             </span>
           </div>
         )}
@@ -140,15 +140,15 @@ function ControlPointRow({ cp, highlight }: { cp: (typeof CONTROL_POINTS)[number
 function ProgresKesehatanCard({ project }: { project: Project }) {
   const navigate = useNavigate()
   const { scenario } = useDemo()
-  const isAruReleased = project.id === 'aru' && scenario.holdPointReleased
+  const isStageReleased = (project.id === 'naw' || project.id === 'aru') && scenario.holdPointReleased
   const baseHealth = healthOf(project.id)
-  const health = isAruReleased
+  const health = isStageReleased
     ? {
         healthId: 'on_track' as const,
-        headline: 'Siklus cor lantai 8 telah dirilis oleh Quality Manager. Pekerjaan cor siap dieksekusi.',
+        headline: 'Persetujuan lanjutan cor Unit A-05 telah dicatat Site Manager. Pekerjaan cor siap dieksekusi.',
         reasons: [
-          { id: 'r1', severity: 'info' as const, refLabel: 'HP-AR-02', label: 'Rilis resmi hold point telah dicatat oleh Ratna Dewi.', to: '/dashboard/proyek/aru?titik=hp-ar-02' },
-          { id: 'r2', severity: 'info' as const, refLabel: 'WIR-AR-2026-0142', label: 'Inspeksi tulangan pelat L8 telah disetujui (diterima).', to: '/dashboard/inspeksi/wir-ar-0142' },
+          { id: 'r1', severity: 'info' as const, refLabel: 'TAHAP-NW-02', label: 'Persetujuan lanjutan cor telah dicatat oleh Rizky Hidayat (Site Manager).', to: '/dashboard/proyek/naw?titik=tahap-ar-02' },
+          { id: 'r2', severity: 'info' as const, refLabel: 'INSP-NW-2026-0142', label: 'Pemeriksaan pembesian Unit A-05 dinyatakan Sesuai.', to: '/dashboard/inspeksi/insp-nw-0142' },
         ],
       }
     : baseHealth
@@ -517,12 +517,12 @@ export function ProyekDetail() {
   const project = projectById(id)
   const titikParam = params.get('titik')
   const tabParam = params.get('tab') as TabId | null
-  const [tab, setTab] = useState<TabId>(tabParam ?? (titikParam ? 'titik' : 'ringkasan'))
+  const [tab, setTab] = useState<TabId>(tabParam ?? (titikParam ? 'tahap' : 'ringkasan'))
   const [selectedUnit, setSelectedUnit] = useState<ProjectUnit | null>(null)
   // Deep-link ?titik= atau ?tab= aktif saat dimuat atau diubah
   useEffect(() => {
     if (tabParam) setTab(tabParam)
-    else if (titikParam) setTab('titik')
+    else if (titikParam) setTab('tahap')
   }, [titikParam, tabParam])
 
   const ins = useMemo(() => inspectionsOfProject(id), [id])
@@ -600,7 +600,7 @@ export function ProyekDetail() {
             { id: 'ringkasan', label: 'Ringkasan' },
             { id: 'inspeksi', label: 'Pemeriksaan', count: ins.length },
             { id: 'temuan', label: 'Temuan & Perbaikan', count: fnd.length },
-            { id: 'titik', label: 'Titik Kendali ⚙', count: pts.length },
+            { id: 'tahap', label: 'Tahap Kunci', count: pts.length },
             { id: 'aktivitas', label: 'Aktivitas', count: acts.length },
           ]}
         />
@@ -629,13 +629,13 @@ export function ProyekDetail() {
                         <span className="tnum font-semibold text-ink">{s.count}</span> {s.label}
                       </span>
                     ))}
-                    <span className="tnum text-xs text-ink-disabled">{pulseTotal} inspeksi tercatat</span>
+                    <span className="tnum text-xs text-ink-disabled">{pulseTotal} pengajuan pemeriksaan tercatat</span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 divide-x divide-line-subtle rounded-lg border border-line-subtle bg-sunken">
                     {[
                       { label: 'Pemeriksaan Terbuka', v: openIns.length, to: '/dashboard/inspeksi?proyek=' + id },
                       { label: 'Temuan Terbuka', v: openFnd.length, to: '/dashboard/temuan?proyek=' + id },
-                      { label: 'Izin Kritis (Opsional)', v: pts.filter((p) => p.pointType === 'hold' && !['released', 'not_due'].includes(p.status)).length },
+                      { label: 'Menunggu Persetujuan', v: pts.filter((p) => !['released', 'not_due'].includes(p.status)).length },
                     ].map((m) => (
                       <button key={m.label} type="button" onClick={() => m.to && navigate(m.to)} className="cursor-pointer px-3 py-3 text-left transition-colors hover:bg-hover">
                         <span className="tnum block font-mono text-2xl font-bold text-ink">{m.v}</span>
@@ -657,7 +657,7 @@ export function ProyekDetail() {
                       { label: 'Periode', value: project.period, icon: CalendarClock },
                       { label: 'Project Manager', value: project.pm, icon: User },
                       { label: 'Site Manager', value: project.siteManager, icon: User },
-                      { label: 'Quality Lead', value: project.qualityLead, icon: ClipboardList },
+                      { label: 'Pengawas Kualitas', value: project.qualityLead, icon: ClipboardList },
                       { label: 'Konsultan / Owner', value: project.consultant, icon: Building2 },
                     ].map(({ label, value, icon: IconCmp }) => (
                       <div key={label} className="rounded-lg border border-line-subtle bg-sunken/40 p-2.5">
@@ -766,31 +766,30 @@ export function ProyekDetail() {
 
               <Card>
                 <CardHeader
-                  title="Izin Tahap Kritis (Advanced QC)"
+                  title="Tahap Kunci Proyek"
                   actions={
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{pts.filter((p) => p.pointType === 'hold').length} Hold</span>
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">{pts.filter((p) => p.pointType === 'witness').length} Witness</span>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">{pts.filter((p) => p.pointType === 'review').length} Review</span>
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{pts.filter((p) => !['released', 'not_due'].includes(p.status)).length} Menunggu</span>
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">{pts.filter((p) => p.status === 'released').length} Disetujui</span>
                     </div>
                   }
                 />
                 <CardBody className="space-y-2.5 pt-2">
                   <div className="flex items-center gap-1.5 rounded bg-sunken px-2.5 py-1 text-2xs text-ink-muted">
                     <Info {...iconProps(11)} />
-                    <span>Opsional untuk pekerjaan kritis (misal: izin cor)</span>
+                    <span>Pekerjaan yang menunggu pemeriksaan atau persetujuan sebelum lanjut (mis. sebelum cor)</span>
                   </div>
-                  {pts.length === 0 && <p className="text-sm text-ink-muted">Tidak ada titik kendali pada proyek ini.</p>}
+                  {pts.length === 0 && <p className="text-sm text-ink-muted">Tidak ada tahap kunci pada proyek ini.</p>}
                   {pts.slice(0, 3).map((cp) => (
-                    <button key={cp.id} type="button" onClick={() => setTab('titik')} className="block w-full cursor-pointer rounded-lg border border-line-subtle p-2.5 text-left transition-colors hover:bg-hover">
+                    <button key={cp.id} type="button" onClick={() => setTab('tahap')} className="block w-full cursor-pointer rounded-lg border border-line-subtle p-2.5 text-left transition-colors hover:bg-hover">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-2xs text-ink-muted">{cp.ref}</span>
                         <span className="truncate text-xs font-medium text-ink">{cp.title}</span>
                       </div>
-                      <div className="mt-1.5"><StatusBadge status={HOLD_POINT_STATUS[cp.status]} size="sm" /></div>
+                      <div className="mt-1.5"><StatusBadge status={TAHAP_STATUS[cp.status]} size="sm" /></div>
                     </button>
                   ))}
-                  {pts.length > 3 && <p className="text-xs text-ink-muted">+{pts.length - 3} lagi pada tab Titik Kendali.</p>}
+                  {pts.length > 3 && <p className="text-xs text-ink-muted">+{pts.length - 3} lagi pada tab Tahap Kunci.</p>}
                 </CardBody>
               </Card>
 
@@ -859,7 +858,7 @@ export function ProyekDetail() {
                   <TableRow>
                     <TableHeaderCell width="165px">Referensi</TableHeaderCell>
                     <TableHeaderCell width="320px">Lingkup &amp; lokasi</TableHeaderCell>
-                    <TableHeaderCell width="130px" className="hidden lg:table-cell">Titik</TableHeaderCell>
+                    <TableHeaderCell width="130px" className="hidden lg:table-cell">Jenis</TableHeaderCell>
                     <TableHeaderCell width="220px">Status</TableHeaderCell>
                     <TableHeaderCell width="210px" className="hidden xl:table-cell">Tindakan berikutnya</TableHeaderCell>
                   </TableRow>
@@ -894,9 +893,9 @@ export function ProyekDetail() {
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={INSPECTION_STATUS[i.status]} size="sm" />
-                        {i.holdPointId && (
+                        {i.tahapId && (
                           <span className="mt-1 block">
-                            <StatusBadge status={{ ...HOLD_POINT_STATUS[controlPointById(i.holdPointId)!.status], label: 'Hold: ' + HOLD_POINT_STATUS[controlPointById(i.holdPointId)!.status].label }} size="sm" emphasis="strong" />
+                            <StatusBadge status={{ ...TAHAP_STATUS[controlPointById(i.tahapId)!.status], label: 'Tertahan: ' + TAHAP_STATUS[controlPointById(i.tahapId)!.status].label }} size="sm" emphasis="strong" />
                           </span>
                         )}
                       </TableCell>
@@ -1006,18 +1005,18 @@ export function ProyekDetail() {
           )
         )}
 
-        {/* ════ TAB: TITIK KENDALI ════ */}
-        {tab === 'titik' && (
+        {/* ════ TAB: TAHAP KUNCI ════ */}
+        {tab === 'tahap' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-xs text-blue-950">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-blue-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-900 border border-blue-200">ITP / HOLD POINT</span>
-                <span className="font-semibold text-blue-900">Kendali Mutu Tahap Kritis</span>
+                <span className="rounded bg-blue-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-900 border border-blue-200">TAHAP KUNCI</span>
+                <span className="font-semibold text-blue-900">Pekerjaan yang menunggu pemeriksaan / persetujuan</span>
               </div>
-              <span className="text-2xs text-blue-800 font-medium">Syarat pelepasan sebelum tahap pekerjaan berikutnya</span>
+              <span className="text-2xs text-blue-800 font-medium">Syarat lanjut dicatat sebelum tahap pekerjaan berikutnya berjalan</span>
             </div>
             {pts.length === 0 ? (
-              <EmptyState icon={Eye} title="Tidak ada titik kendali" description="Proyek ini tidak memiliki hold/witness/review point pada data demo." />
+              <EmptyState icon={Eye} title="Tidak ada tahap kunci" description="Proyek ini tidak memiliki tahap yang menunggu pemeriksaan atau persetujuan pada data demo." />
             ) : (
               <div className="space-y-2.5">
                 {pts.map((cp) => (

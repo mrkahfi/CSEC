@@ -26,7 +26,7 @@ import { cn } from '@/lib/cn'
 import { iconProps } from '@/components/Icon'
 import {
   FINDING_CLASSIFICATION,
-  HOLD_POINT_STATUS,
+  TAHAP_STATUS,
   INSPECTION_STATUS,
   POINT_TYPE,
   TONE_STYLES,
@@ -40,7 +40,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Callout } from '@/components/ui/Callout'
 import { Dialog } from '@/components/ui/Dialog'
-import { Checkbox } from '@/components/ui/Checkbox'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -68,18 +67,18 @@ type OutcomeId = 'accept' | 'correction' | 'clarification' | 'defer' | 'unable'
 
 const OUTCOMES: Record<OutcomeId, { label: string; tone: StatusTone; icon: typeof CircleCheck; note?: string }> = {
   accept: {
-    label: 'Diterima',
+    label: 'Sesuai',
     tone: 'success',
     icon: CircleCheck,
-    note: 'Berlaku untuk lingkup & revisi yang ditinjau, tidak merilis hold point.',
+    note: 'Pekerjaan sesuai checklist pemeriksaan dan siap melanjutkan tahap berikutnya.',
   },
   correction: {
     label: 'Perlu Perbaikan',
     tone: 'warning',
     icon: FileWarning,
-    note: 'Temuan dicatat sebagai Catatan Perbaikan. NCR formal hanya bila prosedur proyek mensyaratkan.',
+    note: 'Temuan dicatat dan penanggung jawab perbaikan ditugaskan.',
   },
-  clarification: { label: 'Perlu Klarifikasi', tone: 'warning', icon: MessageCircleQuestion, note: 'Kelengkapan informasi, bukan kegagalan teknis.' },
+  clarification: { label: 'Perlu Klarifikasi', tone: 'warning', icon: MessageCircleQuestion, note: 'Informasi atau lingkup pekerjaan perlu dilengkapi lebih dulu.' },
   defer: { label: 'Tunda / Jadwalkan ulang', tone: 'neutral', icon: CalendarX, note: 'Waktu asli, alasan & jadwal baru tercatat.' },
   unable: { label: 'Tidak Dapat Diinspeksi', tone: 'warning', icon: EyeOff, note: 'Pekerjaan tidak siap / pemeriksa tidak hadir.' },
 }
@@ -122,9 +121,9 @@ function DecisionDialog({
             onClick={() => {
               onClose()
               if (outcome === 'correction') {
-                setScenario((prev) => ({ ...prev, wirStatus: 'correction' }))
+                setScenario((prev) => ({ ...prev, inspStatus: 'correction' }))
               } else if (outcome === 'accept') {
-                setScenario((prev) => ({ ...prev, wirStatus: 'accepted' }))
+                setScenario((prev) => ({ ...prev, inspStatus: 'accepted' }))
               }
               toast({ tone: 'brand', title: 'Keputusan direkam', description: `${o.label}: ${ins.ref}. Status simulasi skenario diperbarui.` })
             }}
@@ -155,7 +154,7 @@ function DecisionDialog({
             <dd className="flex flex-wrap items-center gap-2 font-medium text-ink">
               <span>{ins.scope}</span>
               <span className="rounded bg-surface px-1.5 py-0.5 text-xs text-ink-secondary border border-line-subtle font-mono">
-                Acuan: {ins.itpRef}
+                Acuan: {ins.checklistRef}
               </span>
             </dd>
           </div>
@@ -174,21 +173,14 @@ function DecisionDialog({
             className="w-full resize-none rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink shadow-xs outline-none transition-colors placeholder:text-ink-disabled focus-visible:border-brand-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500"
           />
         </label>
-
-        {ins.pointType === 'witness' && (
-          <Checkbox
-            label="Rekam waiver witness point (bila prosedur proyek mengizinkan)"
-            description="Dicatat dengan otoritas, alasan & referensi instruksi proyek."
-          />
-        )}
       </div>
     </Dialog>
   )
 }
 
 /* ------------------------------------------------------------
- * Panel rilis hold point (FR-HP) — tombol nonaktif bila ada
- * kondisi belum terpenuhi (SC-23).
+ * Panel persetujuan pekerjaan lanjutan — tombol nonaktif bila ada
+ * syarat lanjutan yang belum terpenuhi.
  * ------------------------------------------------------------ */
 
 function ReleaseDialog({ cpId, onClose }: { cpId: string; onClose: () => void }) {
@@ -197,8 +189,8 @@ function ReleaseDialog({ cpId, onClose }: { cpId: string; onClose: () => void })
   const [comment, setComment] = useState('')
   const cp = controlPointById(cpId)!
   
-  // Demo: jika inspeksi diterima, kondisi tercapai untuk simulasi izin tahap kritis
-  const conditionsMet = cp.id === 'hp-ar-02' && scenario.wirStatus === 'accepted'
+  // Demo: jika pemeriksaan sesuai, syarat terpenuhi untuk simulasi persetujuan lanjutan
+  const conditionsMet = cp.id === 'tahap-ar-02' && scenario.inspStatus === 'accepted'
   const unmet = conditionsMet ? [] : (cp.conditions?.filter((c) => !c.met) ?? [])
   const canRelease = unmet.length === 0 && comment.trim() !== ''
 
@@ -207,8 +199,8 @@ function ReleaseDialog({ cpId, onClose }: { cpId: string; onClose: () => void })
       open
       onClose={onClose}
       size="lg"
-      title={`Catat Rilis Hold Point ${cp.ref}`}
-      description={`${cp.title} (${cp.itpRef})`}
+      title={`Catat Persetujuan Lanjutan ${cp.ref}`}
+      description={`${cp.title} (${cp.checklistRef})`}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Batal</Button>
@@ -218,22 +210,22 @@ function ReleaseDialog({ cpId, onClose }: { cpId: string; onClose: () => void })
             onClick={() => {
               onClose()
               setScenario((prev) => ({ ...prev, holdPointReleased: true }))
-              toast({ tone: 'success', title: 'Rilis hold point tercatat', description: `${cp.ref} resmi dirilis oleh Quality Manager. Izin cor aktif.` })
+              toast({ tone: 'success', title: 'Persetujuan lanjutan tercatat', description: `${cp.ref} disetujui; pekerjaan lanjutan berjalan.` })
             }}
           >
             <Stamp {...iconProps(16)} strokeWidth={2} />
-            Catat Rilis
+            Catat Persetujuan
           </Button>
         </>
       }
     >
       <div className="space-y-3.5">
-        <Callout tone="warning" icon={Stamp} title="Rilis otoritas, berbeda dari keputusan inspeksi">
-          Mengizinkan aktivitas berikutnya berjalan. Tercatat resmi atas nama {cp.releaseAuthority}.
+        <Callout tone="warning" icon={Stamp} title="Persetujuan pekerjaan lanjutan">
+          Mengizinkan aktivitas berikutnya berjalan. Tercatat atas nama {cp.approver}.
         </Callout>
 
         <div>
-          <p className="mb-1.5 text-sm font-medium text-ink">Kondisi rilis</p>
+          <p className="mb-1.5 text-sm font-medium text-ink">Syarat lanjutan</p>
           <ul className="space-y-1.5">
             {cp.conditions?.map((c) => (
               <li key={c.id} className="flex items-start gap-2 rounded-lg border border-line-subtle px-3 py-2 text-sm">
@@ -252,17 +244,17 @@ function ReleaseDialog({ cpId, onClose }: { cpId: string; onClose: () => void })
         </div>
 
         {unmet.length > 0 ? (
-          <Callout tone="danger" icon={Lock} title="Rilis tetap nonaktif">
-            {unmet.length} kondisi belum terpenuhi: {unmet.map((u) => u.label.trim()).join('; ')}.
+          <Callout tone="danger" icon={Lock} title="Persetujuan tetap nonaktif">
+            {unmet.length} syarat belum terpenuhi: {unmet.map((u) => u.label.trim()).join('; ')}.
           </Callout>
         ) : (
           <label className="block">
-            <span className="mb-1 block text-sm font-medium text-ink">Komentar rilis <span className="text-red-700">*</span></span>
+            <span className="mb-1 block text-sm font-medium text-ink">Catatan persetujuan <span className="text-red-700">*</span></span>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               rows={2}
-              placeholder="Referensi instruksi/BA rilis…"
+              placeholder="Contoh: verifikasi lapangan selesai, cor boleh dilanjutkan besok pagi…"
               className="w-full resize-none rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink shadow-xs outline-none focus-visible:border-brand-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500"
             />
           </label>
@@ -324,14 +316,14 @@ export function InspeksiDetail() {
 
   const project = projectById(ins.projectId)
   const wp = activityById(ins.activityId)
-  const rawCp = ins.holdPointId ? controlPointById(ins.holdPointId) : undefined
-  const cp = (rawCp?.id === 'hp-ar-02' && scenario.holdPointReleased)
+  const rawCp = ins.tahapId ? controlPointById(ins.tahapId) : undefined
+  const cp = (rawCp?.id === 'tahap-ar-02' && scenario.holdPointReleased)
     ? { ...rawCp, status: 'released' as const }
     : rawCp
 
-  const rawStatus = (ins.id === 'wir-ar-0142' && scenario.wirStatus === 'accepted')
+  const rawStatus = (ins.id === 'insp-nw-0142' && scenario.inspStatus === 'accepted')
     ? 'accepted'
-    : (ins.id === 'wir-ar-0142' && scenario.wirStatus === 'correction')
+    : (ins.id === 'insp-nw-0142' && scenario.inspStatus === 'correction')
       ? 'correction_required'
       : ins.status
   const statusDef = INSPECTION_STATUS[rawStatus]
@@ -339,7 +331,7 @@ export function InspeksiDetail() {
   const priors = ins.priorInspectionIds.map((p) => inspectionById(p)!).filter(Boolean)
   const archived = project.status === 'closed'
 
-  /* Otoritas keputusan simulatif (FR-RV-06 / §13) — presentasi, bukan enforcement. */
+  /* Keputusan simulatif — presentasi peran, bukan pembatasan akses. */
   const isExternalDecision = ins.status === 'external_review'
   const authorized = archived
     ? false
@@ -386,9 +378,9 @@ export function InspeksiDetail() {
           ) : archived ? (
             <Badge tone="neutral" icon={Lock}>Arsip (hanya-baca)</Badge>
           ) : (
-            <Tooltip content={`Keputusan oleh: ${decisionOwner}`}>
+            <Tooltip content={`Pemeriksa: ${decisionOwner}`}>
               <Button variant="secondary" size="sm" disabled onClick={() => toast({ tone: 'info', title: 'Dirutekan ke pemberi keputusan', description: `Simulasi: tautan tinjauan dikirim ke ${decisionOwner}.` })}>
-                <Route {...iconProps(15)} /> Rutekan ke otoritas
+                <Route {...iconProps(15)} /> Diteruskan ke pemeriksa
               </Button>
             </Tooltip>
           )
@@ -453,7 +445,7 @@ export function InspeksiDetail() {
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-0.5">Acuan Pemeriksaan</dt>
                     <dd className="flex items-center gap-2 text-sm font-semibold text-ink">
                       <StatusBadge status={POINT_TYPE[ins.pointType]} size="sm" />
-                      <span className="font-mono text-xs font-normal text-ink-muted">{ins.itpRef}</span>
+                      <span className="font-mono text-xs font-normal text-ink-muted">{ins.checklistRef}</span>
                     </dd>
                   </div>
                   <div>
@@ -465,7 +457,7 @@ export function InspeksiDetail() {
                     <dd className="text-sm font-semibold text-ink">{ins.submitter.name}<span className="block text-xs font-normal text-ink-muted">{ins.submitter.org}</span></dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-0.5">Reviewer / otoritas</dt>
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-0.5">Pemeriksa</dt>
                     <dd className="text-sm font-semibold text-ink">{ins.reviewer}{ins.externalAuthority && <span className="block text-xs font-normal text-ink-muted">Eksternal: {ins.externalAuthority}</span>}</dd>
                   </div>
                   <div>
@@ -635,7 +627,7 @@ export function InspeksiDetail() {
                             </div>
                             <div className="flex items-center justify-between text-[8px] text-slate-400 font-mono">
                               <span>SNI 1972:2008</span>
-                              <span className="text-emerald-700 font-semibold">QA APPROVED</span>
+                              <span className="text-emerald-700 font-semibold">TERVERIFIKASI LAB</span>
                             </div>
                             <div className="absolute inset-0 bg-brand-900/15 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                               <span className="rounded-full bg-white text-brand-700 px-2 py-1 text-2xs font-semibold shadow-md flex items-center gap-1">
@@ -754,24 +746,24 @@ export function InspeksiDetail() {
                   </div>
                 )}
                 {!ins.decision && (
-                  <p className="text-xs text-ink-muted">Belum ada keputusan terekam. {archived ? 'Rekam historis arsip.' : `Otoritas: ${decisionOwner}.`}</p>
+                  <p className="text-xs text-ink-muted">Belum ada keputusan terekam. {archived ? 'Rekam historis arsip.' : `Pemeriksa: ${decisionOwner}.`}</p>
                 )}
               </CardBody>
             </Card>
 
-            {/* Panel hold point — FR-HP-02 */}
+            {/* Panel tahap kunci — pekerjaan yang menunggu persetujuan */}
             {cp && (
               <Card className={cn(cp.pointType === 'hold' && !['released', 'not_due'].includes(cp.status) && 'border-amber-300')}>
-                <CardHeader title="Hold point terkait" />
+                <CardHeader title="Tahap kunci terkait" />
                 <CardBody className="space-y-3 pt-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-ink-muted">{cp.ref}</span>
                     <span className="text-sm font-medium text-ink">{cp.title}</span>
                   </div>
-                  <StatusBadge status={HOLD_POINT_STATUS[cp.status]} emphasis="strong" />
+                  <StatusBadge status={TAHAP_STATUS[cp.status]} emphasis="strong" />
                   <dl className="space-y-1.5 text-xs">
-                    <div><dt className="inline text-ink-muted">Otoritas rilis: </dt><dd className="inline font-medium text-ink">{cp.releaseAuthority}</dd></div>
-                    <div><dt className="inline text-ink-muted">Referensi: </dt><dd className="inline font-mono text-ink">{cp.itpRef}</dd></div>
+                    <div><dt className="inline text-ink-muted">Penyetuju: </dt><dd className="inline font-medium text-ink">{cp.approver}</dd></div>
+                    <div><dt className="inline text-ink-muted">Referensi: </dt><dd className="inline font-mono text-ink">{cp.checklistRef}</dd></div>
                     {cp.nextActivity && (
                       <div className="flex items-start gap-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-amber-900">
                         <Lock {...iconProps(13)} className="mt-px shrink-0" />
@@ -789,23 +781,23 @@ export function InspeksiDetail() {
                       ))}
                     </ul>
                   )}
-                  {cp.witness && (
+                  {cp.joint && (
                     <div className="rounded-lg bg-sky-50 p-2.5 text-xs text-sky-950 border border-sky-200 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-sky-900">Witness: {cp.witness.party}</span>
-                        <span className="font-mono text-2xs text-sky-700 bg-sky-100/70 px-1.5 py-0.5 rounded">{formatDateTime(cp.witness.scheduledAt)}</span>
+                        <span className="font-semibold text-sky-900">Pemeriksaan bersama: {cp.joint.party}</span>
+                        <span className="font-mono text-2xs text-sky-700 bg-sky-100/70 px-1.5 py-0.5 rounded">{formatDateTime(cp.joint.scheduledAt)}</span>
                       </div>
-                      <p className="text-sky-800 text-2xs leading-normal">{cp.witness.note}</p>
+                      <p className="text-sky-800 text-2xs leading-normal">{cp.joint.note}</p>
                     </div>
                   )}
                   {archived ? (
-                    <p className="text-xs text-ink-muted">Rekam arsip, rilis tidak tersedia.</p>
+                    <p className="text-xs text-ink-muted">Rekam arsip; persetujuan tidak tersedia.</p>
                   ) : (
                     <Tooltip
                       content={
                         role === 'quality_manager'
                           ? undefined
-                          : `Otoritas rilis: ${cp.releaseAuthority}`
+                          : `Penyetuju: ${cp.approver}`
                       }
                     >
                       <Button
@@ -816,7 +808,7 @@ export function InspeksiDetail() {
                         onClick={() => setReleaseOpen(true)}
                       >
                         <LockOpen {...iconProps(15)} />
-                        Catat Rilis Hold Point
+                        Catat Persetujuan Lanjutan
                       </Button>
                     </Tooltip>
                   )}
@@ -829,7 +821,7 @@ export function InspeksiDetail() {
               <CardHeader title="Pihak terlibat" />
               <CardBody className="pt-3">
                 <ul className="space-y-2.5 text-sm">
-                  {[ins.submitter, { name: ins.reviewer, org: isExternalDecision ? 'Pihak eksternal' : 'QA/QC internal', role: 'qc_inspector' as const }].map((p, idx) => (
+                  {[ins.submitter, { name: ins.reviewer, org: isExternalDecision ? 'Pihak eksternal' : 'Tim proyek', role: 'qc_inspector' as const }].map((p, idx) => (
                     <li key={idx} className="flex items-center gap-2.5">
                       <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', TONE_STYLES[idx === 0 ? 'info' : 'active'].badge)}>
                         <Users {...iconProps(14)} />
@@ -847,7 +839,7 @@ export function InspeksiDetail() {
                       </span>
                       <div>
                         <p className="text-sm font-medium text-ink">{ins.externalAuthority}</p>
-                        <p className="text-xs text-ink-muted">Otoritas eksternal</p>
+                        <p className="text-xs text-ink-muted">Pihak eksternal</p>
                       </div>
                     </li>
                   )}

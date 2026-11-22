@@ -96,7 +96,7 @@ function PulseBar({ projectId }: { projectId: string }) {
 function ProjectCard({ p }: { p: Project }) {
   const archived = p.status === 'closed'
   const pts = CONTROL_POINTS.filter((c) => c.projectId === p.id)
-  const critical = pts.filter((c) => c.pointType === 'hold' && c.status !== 'released' && c.status !== 'not_due')
+  const critical = pts.filter((c) => c.status !== 'released' && c.status !== 'not_due')
   const st = PROJECT_STATUS[p.status]
   const health = healthOf(p.id)
   const hst = PROJECT_HEALTH[health.healthId]
@@ -151,7 +151,7 @@ function ProjectCard({ p }: { p: Project }) {
         </span>
         {critical.length > 0 && (
           <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-2xs font-semibold text-amber-700 border border-amber-200">
-            <Lock {...iconProps(11)} /> {critical.length} hold point
+            <Lock {...iconProps(11)} /> {critical.length} tahap menunggu
           </span>
         )}
         {archived && <span className="text-ink-disabled text-2xs">hanya-baca</span>}
@@ -167,32 +167,25 @@ function ProjectCard({ p }: { p: Project }) {
 /** Kartu "perlu perhatian": exception-first, format dashboard operasional. */
 function AttentionCard({ p }: { p: Project }) {
   const { scenario } = useDemo()
-  const isAruReleased = p.id === 'aru' && scenario.holdPointReleased
-  const isNawReleased = p.id === 'naw' && scenario.holdPointReleased
+  const isStageReleased = (p.id === 'naw' || p.id === 'aru') && scenario.holdPointReleased
 
   const baseHealth = healthOf(p.id)
-  const health = (isAruReleased || isNawReleased)
+  const health = isStageReleased
     ? {
         healthId: 'on_track' as const,
-        headline: isNawReleased
-          ? 'Izin tahap kritis Cluster Nawasena telah dirilis oleh Quality Manager.'
-          : 'Siklus cor lantai 8 telah dirilis oleh Quality Manager.',
+        headline: 'Persetujuan lanjutan cor Unit A-05 telah dicatat Site Manager; pekerjaan cor berjalan.',
         blockerSummary: {
           badgeLabel: 'Siap Lanjut',
           tone: 'success' as const,
-          targetUnit: isNawReleased ? 'Unit A-05' : 'Lantai 8',
+          targetUnit: 'Unit A-05',
           component: 'Pekerjaan Telah Diverifikasi',
-          prerequisiteRef: isNawReleased ? 'CP-NW-02' : 'HP-AR-02',
-          prerequisiteAction: 'Rilis resmi diberikan Quality Lead',
+          prerequisiteRef: 'TAHAP-NW-02',
+          prerequisiteAction: 'Persetujuan dicatat oleh Site Manager',
         },
-        reasons: isNawReleased
-          ? [
-              { id: 'r1', severity: 'info' as const, refLabel: 'INSP-NW-2026-0142', label: 'Inspeksi struktur Unit A-05 telah disetujui (Sesuai).', to: '/dashboard/proyek/naw' },
-            ]
-          : [
-              { id: 'r1', severity: 'info' as const, refLabel: 'HP-AR-02', label: 'Rilis resmi hold point telah dicatat oleh Ratna Dewi.', to: '/dashboard/proyek/aru?titik=hp-ar-02' },
-              { id: 'r2', severity: 'info' as const, refLabel: 'WIR-AR-2026-0142', label: 'Inspeksi tulangan pelat L8 telah disetujui (diterima).', to: '/dashboard/inspeksi/wir-ar-0142' },
-            ],
+        reasons: [
+          { id: 'r1', severity: 'info' as const, refLabel: 'INSP-NW-2026-0142', label: 'Pemeriksaan pembesian Unit A-05 dinyatakan Sesuai.', to: '/dashboard/inspeksi/insp-nw-0142' },
+          { id: 'r2', severity: 'info' as const, refLabel: 'TAHAP-NW-02', label: 'Persetujuan lanjutan cor tercatat oleh Rizky Hidayat.', to: '/dashboard/proyek/naw?titik=tahap-ar-02' },
+        ],
       }
     : baseHealth
 
@@ -205,7 +198,7 @@ function AttentionCard({ p }: { p: Project }) {
     <div
       className={cn(
         'group flex flex-col rounded-xl border bg-surface p-4 shadow-2xs transition-all duration-150 hover:shadow-xs',
-        delayed ? 'border-red-200 ring-1 ring-red-100' : (isAruReleased || isNawReleased) ? 'border-emerald-200' : 'border-amber-200',
+        delayed ? 'border-red-200 ring-1 ring-red-100' : (isStageReleased) ? 'border-emerald-200' : 'border-amber-200',
       )}
     >
       {/* Header Proyek dengan Logo/Badge Kode */}
@@ -215,7 +208,7 @@ function AttentionCard({ p }: { p: Project }) {
             'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold shadow-2xs',
             delayed
               ? 'bg-red-50 text-red-700 border border-red-200/80'
-              : (isAruReleased || isNawReleased)
+              : (isStageReleased)
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
                 : 'bg-amber-50 text-amber-700 border border-amber-200/80'
           )}>
@@ -271,13 +264,13 @@ function AttentionCard({ p }: { p: Project }) {
           'flex items-start gap-2.5 rounded-lg p-2.5 text-xs border',
           delayed
             ? 'bg-red-50/70 border-red-200 text-red-950'
-            : (isAruReleased || isNawReleased)
+            : (isStageReleased)
               ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
               : 'bg-amber-50/70 border-amber-200 text-amber-950'
         )}>
           {delayed ? (
             <OctagonAlert {...iconProps(15)} className="shrink-0 mt-0.5 text-red-600" />
-          ) : (isAruReleased || isNawReleased) ? (
+          ) : (isStageReleased) ? (
             <CheckCircle2 {...iconProps(15)} className="shrink-0 mt-0.5 text-emerald-600" />
           ) : (
             <TriangleAlert {...iconProps(15)} className="shrink-0 mt-0.5 text-amber-600" />
@@ -610,17 +603,17 @@ export function Ringkasan() {
   const { scenario } = useDemo()
   const c = portfolioCounts()
   if (scenario.holdPointReleased) {
-    c.holdAwaitingRelease = 0
+    c.stagesAwaitingApproval = 0
   }
 
   const tiles: { label: string; value: number; icon: LucideIcon; emphasis?: 'neutral'|'warning'|'danger'|'success'; to: string }[] = [
     { label: 'Proyek Aktif', value: PROJECTS.filter(p => p.status === 'active').length, icon: Building2, to: '/dashboard/proyek' },
-    { label: 'Unit Dikerjakan', value: c.scheduled + c.awaitingReview + 14, icon: TrendingUp, to: '/dashboard/proyek' },
-    { label: 'Menunggu Review', value: c.awaitingReview, icon: ClipboardCheck, to: '/dashboard/inspeksi?set=review' },
+    { label: 'Unit / Area Dikerjakan', value: c.scheduled + c.awaitingReview + 14, icon: TrendingUp, to: '/dashboard/proyek' },
+    { label: 'Menunggu Pemeriksaan', value: c.awaitingReview, icon: ClipboardCheck, to: '/dashboard/inspeksi?set=review' },
     { label: 'Perlu Perbaikan', value: c.corrections, icon: FileWarning, emphasis: c.corrections > 0 ? 'warning' : 'neutral', to: '/dashboard/inspeksi?set=perbaikan' },
     { label: 'Temuan Terbuka', value: c.openFindings, icon: TriangleAlert, emphasis: c.openFindings > 0 ? 'warning' : 'neutral', to: '/dashboard/temuan?set=terbuka' },
     { label: 'Menunggu Verifikasi', value: c.overdueActions, icon: FileWarning, emphasis: c.overdueActions > 0 ? 'danger' : 'neutral', to: '/dashboard/temuan?set=overdue' },
-    { label: 'Pekerjaan Tertunda', value: c.holdAwaitingRelease + 1, icon: CalendarClock, emphasis: (c.holdAwaitingRelease + 1) > 0 ? 'warning' : 'neutral', to: '/dashboard/temuan?set=overdue' },
+    { label: 'Menunggu Persetujuan', value: c.stagesAwaitingApproval + 1, icon: CalendarClock, emphasis: (c.stagesAwaitingApproval + 1) > 0 ? 'warning' : 'neutral', to: '/dashboard/proyek?proyek=naw' },
   ]
 
   const impacts = ACTIVITY.filter((e) => e.impact).slice(0, 6)

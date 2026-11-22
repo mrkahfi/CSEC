@@ -9,7 +9,7 @@ export interface TimelineItem {
   tone?: StatusTone
   /** Judul peristiwa, mis. "Keputusan direkam: Perlu Perbaikan". */
   title: ReactNode
-  /** Aktor + peran + waktu, mis. "Sari Wulandari · QA/QC · 12 Okt 2026 14:05". */
+  /** Aktor + peran + waktu, mis. "Rina Maharani · Pengawas Kualitas · 12 Okt 2026 14:05". */
   meta: ReactNode
   /** Komentar/alasan tercatat. */
   note?: ReactNode

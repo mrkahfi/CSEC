@@ -16,10 +16,12 @@ import { INSPECTION_STATUS, FINDING_STATUS, POINT_TYPE, type InspectionStatusId 
 import { formatRelative } from '@/lib/format'
 import { useField } from '@/field/FieldContext'
 import {
-  ITP_POINTS, fActivity, fProject, type ChecklistSection, type FWir, type TimelineEvent,
+  CHECKLIST_POINTS, fActivity, fProject, type ChecklistSection, type FInspection, type TimelineEvent,
 } from '@/field/data'
+
+const fProjectCode = (id: string) => fProject(id).code
 import { EvidenceChip, MCard, KV, Screen, SectionTitle, Segmented, StepBar, StickyBar, TopBar, PhotoTile, useSheet } from '@/field/ui'
-import { WirCard } from '@/field/screens/shared'
+import { InspectionCard } from '@/field/screens/shared'
 import { useToast } from '@/components/ui/Toast'
 
 /* ============================================================
@@ -116,19 +118,19 @@ const GROUPS: Record<'engineer' | 'qc', { key: string; label: string; statuses: 
 }
 
 export function InspectionList() {
-  const { persona, projectId, wirs } = useField()
+  const { persona, projectId, inspections } = useField()
   const navigate = useNavigate()
   const project = fProject(projectId)
   const groups = GROUPS[persona]
   const [group, setGroup] = useState<string>(groups[0].key)
   const active = groups.find((g) => g.key === group) ?? groups[0]
-  const list = wirs
+  const list = inspections
     .filter((w) => w.projectId === projectId && active.statuses.includes(w.status))
     .sort((a, b) => (b.submittedAt ?? '').localeCompare(a.submittedAt ?? ''))
 
   return (
     <Screen
-      topBar={<TopBar large title="Inspeksi" subtitle={`${project.name} · ${wirs.filter((w) => w.projectId === projectId).length} permintaan`} />}
+      topBar={<TopBar large title="Pemeriksaan" subtitle={`${project.name} · ${inspections.filter((w) => w.projectId === projectId).length} permintaan`} />}
       className="px-4 pt-4 pb-6"
     >
       <div className="space-y-4">
@@ -151,7 +153,7 @@ export function InspectionList() {
         <div className="-mx-4 overflow-x-auto px-4">
           <div className="flex gap-1.5">
             {groups.map((g) => {
-              const n = wirs.filter((w) => w.projectId === projectId && g.statuses.includes(w.status)).length
+              const n = inspections.filter((w) => w.projectId === projectId && g.statuses.includes(w.status)).length
               return (
                 <button
                   key={g.key}
@@ -171,11 +173,11 @@ export function InspectionList() {
         </div>
 
         {list.length === 0
-          ? <EmptyState icon={ClipboardCheck} title="Belum ada permintaan" description="Grup ini belum berisi permintaan inspeksi." />
+          ? <EmptyState icon={ClipboardCheck} title="Belum ada permintaan" description="Grup ini belum berisi pengajuan pemeriksaan." />
           : (
             <div className="space-y-2">
               {list.map((w) => (
-                <WirCard
+                <InspectionCard
                   key={w.id}
                   wir={w}
                   meta={w.status === 'scheduled' && w.scheduledAt ? `Terjadwal ${formatRelative(w.scheduledAt)}` : undefined}
@@ -191,11 +193,11 @@ export function InspectionList() {
 /* ---------- FO-18..20: pengajuan inspeksi ---------- */
 
 export function InspectionCreate() {
-  const { projectId, activities, wirs, setWirs, setEvents } = useField()
+  const { projectId, activities, inspections, setInspections, setEvents } = useField()
   const navigate = useNavigate()
   const toast = useToast()
   const [step, setStep] = useState(0)
-  const points = ITP_POINTS.filter((p) => p.projectId === projectId)
+  const points = CHECKLIST_POINTS.filter((p) => p.projectId === projectId)
   const [pointId, setPointId] = useState<string | null>(null)
   const point = points.find((p) => p.id === pointId) ?? null
   const activity = point ? activities.find((a) => a.projectId === projectId) : null
@@ -206,17 +208,17 @@ export function InspectionCreate() {
 
   const ref = useMemo(() => {
     const code = activity ? DISC_CODE[activity.discipline] ?? 'GEN' : 'GEN'
-    const maxN = wirs
-      .filter((w) => w.ref.includes(`WIR-${code}-`))
-      .map((w) => Number(w.ref.split('-')[2]) || 0)
+    const maxN = inspections
+      .filter((w) => w.ref.startsWith(`INSP-`))
+      .map((w) => Number(w.ref.split('-')[3]) || 0)
       .reduce((a, b) => Math.max(a, b), 0)
-    return `WIR-${code}-${String(maxN + 1).padStart(3, '0')}`
-  }, [wirs, activity])
+    return `INSP-${code}-2026-${String(maxN + 1).padStart(4, '0')}`
+  }, [inspections, activity])
 
   if (points.length === 0) {
     return (
-      <Screen topBar={<TopBar title="Ajukan Inspeksi" onBack="/field/inspeksi" />} className="p-4">
-        <EmptyState icon={ClipboardCheck} title="Tidak ada titik ITP" description="Proyek ini belum memiliki titik inspeksi aktif." />
+      <Screen topBar={<TopBar title="Ajukan Pemeriksaan" onBack="/field/inspeksi" />} className="p-4">
+        <EmptyState icon={ClipboardCheck} title="Belum ada checklist pemeriksaan" description="Proyek ini belum memiliki checklist pemeriksaan aktif." />
       </Screen>
     )
   }
@@ -225,33 +227,33 @@ export function InspectionCreate() {
     if (!point) return
     const act = activities.find((a) => a.projectId === projectId) ?? activities[0]
     const now = new Date().toISOString()
-    const wir: FWir = {
-      id: `wir-new-${Date.now()}`,
+    const wir: FInspection = {
+      id: `insp-new-${Date.now()}`,
       ref,
       projectId,
       activityId: act.id,
-      itpPointId: point.id,
+      checklistId: point.id,
       title: point.name,
       location: act.location,
       portion: portion.trim() || 'Sesuai catatan lapangan',
       status: 'submitted',
       submittedAt: now,
       submitter: 'Andi Pratama',
-      noticeNote: `Pemberitahuan mengikuti konfigurasi ${point.itpRef}.`,
+      noticeNote: `Pemberitahuan mengikuti konfigurasi ${point.checklistRef}.`,
       evidence: photos > 0
         ? Array.from({ length: photos }, (_, i) => ({ id: `ne-${i}`, kind: 'photo' as const, title: `Foto lapangan ${i + 1}`, meta: 'Lampiran pengajuan', cat: 'inspeksi' as const }))
         : [],
       checklist: [],
       timeline: [
-        { id: 'nt1', at: now, actor: 'Andi Pratama', role: 'Site Engineer', title: 'Permintaan inspeksi diajukan', kind: 'submitted', note: note.trim() || undefined },
+        { id: 'nt1', at: now, actor: 'Andi Pratama', role: 'Site Engineer', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted', note: note.trim() || undefined },
       ],
     }
-    setWirs((list) => [wir, ...list])
+    setInspections((list) => [wir, ...list])
     setEvents((list) => [
-      { id: `ev-${Date.now()}`, projectId, at: now, kind: 'inspeksi', title: `${ref} diajukan, menunggu review QC` },
+      { id: `ev-${Date.now()}`, projectId, at: now, kind: 'inspeksi', title: `${ref} diajukan, menunggu tinjauan pengawas` },
       ...list,
     ])
-    toast({ tone: 'success', title: `${ref} diajukan`, description: 'QC akan meninjau kelengkapan pengajuan (simulasi).' })
+    toast({ tone: 'success', title: `${ref} diajukan`, description: 'Pengawas akan meninjau kelengkapan pengajuan (simulasi).' })
     navigate(`/field/inspeksi/${wir.id}`)
   }
 
@@ -314,7 +316,7 @@ export function InspectionCreate() {
                     <p className="min-w-0 truncate text-sm font-semibold text-ink">{p.name}</p>
                     <Badge size="sm" tone={pt.tone}>{pt.label}</Badge>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-ink-muted">{p.itpRef} · {p.item}</p>
+                  <p className="mt-0.5 truncate text-xs text-ink-muted">{p.checklistRef} · {p.item}</p>
                 </button>
               )
             })}
@@ -335,7 +337,7 @@ export function InspectionCreate() {
             </Field>
 
             <section className="space-y-2">
-              <SectionTitle>Checklist siap-inspeksi</SectionTitle>
+              <SectionTitle>Checklist kesiapan pemeriksaan</SectionTitle>
               <MCard className="divide-y divide-line-subtle">
                 {point.readiness.map((r, i) => (
                   <div key={i} className="flex items-start gap-2.5 p-2.5">
@@ -391,7 +393,7 @@ export function InspectionCreate() {
               </MCard>
             </section>
             <Callout tone="info" icon={Clock} title="Pemberitahuan">
-              {`Pengajuan mengikuti aturan pemberitahuan pada ${point.itpRef}. QC meninjau kelengkapan sebelum penjadwalan.`}
+              {`Pengajuan mengikuti aturan pemberitahuan pada ${point.checklistRef}. Pengawas meninjau kelengkapan sebelum penjadwalan.`}
             </Callout>
           </div>
         )}
@@ -411,11 +413,11 @@ const DECISIONS: { status: InspectionStatusId; outcome: string; desc: string }[]
 
 export function InspectionDetail() {
   const { id } = useParams()
-  const { persona, wirs, findings, setWirs, setFindings, setEvents, setInbox } = useField()
+  const { persona, inspections, findings, setInspections, setFindings, setEvents, setInbox } = useField()
   const toast = useToast()
   const sheet = useSheet()
   const navigate = useNavigate()
-  const wir = wirs.find((w) => w.id === id)
+  const wir = inspections.find((w) => w.id === id)
 
   if (!wir) {
     return (
@@ -426,12 +428,12 @@ export function InspectionDetail() {
   }
 
   const status = INSPECTION_STATUS[wir.status]
-  const point = ITP_POINTS.find((p) => p.id === wir.itpPointId)
+  const point = CHECKLIST_POINTS.find((p) => p.id === wir.checklistId)
   const linked = findings.filter((f) => wir.linkedFindingIds?.includes(f.id))
 
-  const pushEvent = (w: FWir, ev: Omit<TimelineEvent, 'id' | 'at'>) => {
+  const pushEvent = (w: FInspection, ev: Omit<TimelineEvent, 'id' | 'at'>) => {
     const now = new Date().toISOString()
-    setWirs((list) => list.map((x) => x.id === w.id
+    setInspections((list) => list.map((x) => x.id === w.id
       ? { ...x, timeline: [...x.timeline, { ...ev, id: `t-${Date.now()}`, at: now }] }
       : x))
     setEvents((list) => [
@@ -442,29 +444,29 @@ export function InspectionDetail() {
   }
 
   const submitDraft = () => {
-    setWirs((list) => list.map((x) => x.id === wir.id ? { ...x, status: 'submitted', submittedAt: new Date().toISOString() } : x))
-    pushEvent(wir, { actor: 'Andi Pratama', role: 'Site Engineer', title: 'Permintaan inspeksi diajukan', kind: 'submitted' })
-    toast({ tone: 'success', title: `${wir.ref} diajukan`, description: 'Menunggu tinjauan QC (simulasi).' })
+    setInspections((list) => list.map((x) => x.id === wir.id ? { ...x, status: 'submitted', submittedAt: new Date().toISOString() } : x))
+    pushEvent(wir, { actor: 'Andi Pratama', role: 'Site Engineer', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted' })
+    toast({ tone: 'success', title: `${wir.ref} diajukan`, description: 'Menunggu tinjauan pengawas (simulasi).' })
   }
 
   const requestReinspection = () => {
     const round = (wir.rounds?.length ?? 0) + 1
-    setWirs((list) => list.map((x) => x.id === wir.id
+    setInspections((list) => list.map((x) => x.id === wir.id
       ? {
           ...x,
           status: 'reinspection_requested',
-          rounds: [...(x.rounds ?? []), { n: round, at: new Date().toISOString(), outcome: 'Re-inspeksi diminta', note: 'Perbaikan telah dilakukan; bukti terlampir.' }],
+          rounds: [...(x.rounds ?? []), { n: round, at: new Date().toISOString(), outcome: 'Verifikasi Perbaikan', note: 'Perbaikan telah dilakukan; bukti terlampir.' }],
         }
       : x))
-    pushEvent(wir, { actor: 'Andi Pratama', role: 'Site Engineer', title: `Re-inspeksi diminta (Ronde ${round})`, kind: 'reinspection' })
-    toast({ tone: 'success', title: 'Re-inspeksi diminta', description: 'QC akan menjadwalkan Ronde berikutnya (simulasi).' })
+    pushEvent(wir, { actor: 'Andi Pratama', role: 'Site Engineer', title: `Verifikasi perbaikan diajukan (Ronde ${round})`, kind: 'reinspection' })
+    toast({ tone: 'success', title: 'Verifikasi perbaikan diajukan', description: 'Pengawas akan menjadwalkan Ronde berikutnya (simulasi).' })
   }
 
   const scheduleReinspection = () => {
     const at = new Date(Date.now() + 8 * 3_600_000).toISOString()
-    setWirs((list) => list.map((x) => x.id === wir.id ? { ...x, status: 'scheduled', scheduledAt: at } : x))
-    pushEvent(wir, { actor: 'Rina Maharani', role: 'QA/QC', title: 'Jadwal re-inspeksi dikonfirmasi', kind: 'schedule_change' })
-    toast({ tone: 'success', title: 'Re-inspeksi dijadwalkan', description: `Ronde berikutnya ${formatRelative(at)} (simulasi).` })
+    setInspections((list) => list.map((x) => x.id === wir.id ? { ...x, status: 'scheduled', scheduledAt: at } : x))
+    pushEvent(wir, { actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Jadwal verifikasi perbaikan dikonfirmasi', kind: 'schedule_change' })
+    toast({ tone: 'success', title: 'Verifikasi perbaikan dijadwalkan', description: `Ronde berikutnya ${formatRelative(at)} (simulasi).` })
   }
 
   const openDecision = () => {
@@ -473,7 +475,7 @@ export function InspectionDetail() {
       children: <DecisionSheet
         onDecide={(statusId, _outcome, comment, createFinding) => {
           const dec = DECISIONS.find((d) => d.status === statusId)!
-          setWirs((list) => list.map((x) => x.id === wir.id
+          setInspections((list) => list.map((x) => x.id === wir.id
             ? {
                 ...x,
                 status: statusId,
@@ -482,30 +484,29 @@ export function InspectionDetail() {
               }
             : x))
           const now = pushEvent(wir, {
-            actor: 'Rina Maharani', role: 'QA/QC',
+            actor: 'Rina Maharani', role: 'Pengawas Kualitas',
             title: `Keputusan: ${dec.outcome}`, kind: statusId === 'accepted' ? 'accepted' : statusId === 'unable_to_inspect' ? 'unable' : 'correction',
             note: comment || undefined,
           })
           if (statusId === 'correction_required') {
             const round = (wir.rounds?.length ?? 0) + 1
-            setWirs((list) => list.map((x) => x.id === wir.id
+            setInspections((list) => list.map((x) => x.id === wir.id
               ? { ...x, rounds: [...(x.rounds ?? []), { n: round, at: now, outcome: dec.outcome, note: comment || undefined }] }
               : x))
           }
           if (createFinding) {
             const act = fActivity(wir.activityId)
-            const code = DISC_CODE[act.discipline] ?? 'GEN'
-            const n = 8 + findings.length + 1
+            const n = 21 + findings.length + 1
             const fid = `fnd-new-${Date.now()}`
             setFindings((list) => [
               {
                 id: fid,
-                ref: `FIND-${code}-${String(n).padStart(3, '0')}`,
+                ref: `F-${fProjectCode(wir.projectId)}-${String(n).padStart(3, '0')}`,
                 projectId: wir.projectId,
                 activityId: wir.activityId,
-                sourceWirId: wir.id,
+                sourceInspectionId: wir.id,
                 title: `Perbaikan diperlukan: ${wir.title}`,
-                desc: comment || 'Ketidaksesuaian dicatat saat keputusan inspeksi.',
+                desc: comment || 'Ketidaksesuaian dicatat saat keputusan pemeriksaan.',
                 classification: 'potential_nc',
                 location: wir.location,
                 responsible: act.subkon,
@@ -513,12 +514,12 @@ export function InspectionDetail() {
                 status: 'assigned',
                 evidence: [],
                 timeline: [
-                  { id: `tf1`, at: now, actor: 'Rina Maharani', role: 'QA/QC', title: 'Temuan dicatat dari inspeksi', kind: 'finding' },
+                  { id: `tf1`, at: now, actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Temuan dicatat dari pemeriksaan', kind: 'finding' },
                 ],
               },
               ...list,
             ])
-            setWirs((list) => list.map((x) => x.id === wir.id
+            setInspections((list) => list.map((x) => x.id === wir.id
               ? { ...x, linkedFindingIds: [...(x.linkedFindingIds ?? []), fid] }
               : x))
           }
@@ -562,7 +563,7 @@ export function InspectionDetail() {
       ) : persona === 'engineer' && ['correction_required', 'clarification_required'].includes(wir.status) ? (
         <StickyBar>
           <button type="button" onClick={requestReinspection} className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-sm font-semibold text-white transition-colors active:bg-brand-800">
-            <SearchCheck {...iconProps(15)} /> Ajukan Re-inspeksi
+            <SearchCheck {...iconProps(15)} /> Ajukan Verifikasi Perbaikan
           </button>
         </StickyBar>
       ) : qcCanDecide ? (
@@ -574,13 +575,13 @@ export function InspectionDetail() {
       ) : persona === 'qc' && wir.status === 'scheduled' ? (
         <StickyBar>
           <button type="button" onClick={() => navigate(`/field/inspeksi/${wir.id}/kerja`)} className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-sm font-semibold text-white transition-colors active:bg-brand-800">
-            <ClipboardCheck {...iconProps(15)} /> Mulai Inspeksi
+            <ClipboardCheck {...iconProps(15)} /> Mulai Pemeriksaan
           </button>
         </StickyBar>
       ) : persona === 'qc' && wir.status === 'reinspection_requested' ? (
         <StickyBar>
           <button type="button" onClick={scheduleReinspection} className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-sm font-semibold text-white transition-colors active:bg-brand-800">
-            <Clock {...iconProps(15)} /> Jadwalkan Re-inspeksi
+            <Clock {...iconProps(15)} /> Jadwalkan Verifikasi
           </button>
         </StickyBar>
       ) : undefined}
@@ -590,7 +591,7 @@ export function InspectionDetail() {
         {/* Info utama */}
         <MCard className="space-y-2.5 p-3.5">
           <KV label="Acuan Checklist">{point ? `${point.name}` : 'Acuan Pemeriksaan'}</KV>
-          {point && <KV label="Jenis titik">{POINT_TYPE[point.type].label}</KV>}
+          {point && <KV label="Jenis pemeriksaan">{POINT_TYPE[point.type].label}</KV>}
           <KV label="Lokasi">{wir.location}</KV>
           <KV label="Lingkup">{wir.portion}</KV>
           <KV label="Pengirim">{wir.submitter}</KV>
@@ -699,7 +700,7 @@ export function InspectionDetail() {
         {/* Temuan terkait */}
         {linked.length > 0 && (
           <section className="space-y-2">
-            <SectionTitle>Temuan dari inspeksi ini</SectionTitle>
+            <SectionTitle>Temuan dari pemeriksaan ini</SectionTitle>
             <MCard className="divide-y divide-line-subtle">
               {linked.map((f) => (
                 <Link key={f.id} to={`/field/temuan/${f.id}`} className="flex items-center gap-3 p-3 transition-colors active:bg-hover">
@@ -760,7 +761,7 @@ function DecisionSheet({
             className="mt-0.5 h-4 w-4 accent-brand-600"
           />
           <span className="text-sm leading-5 text-ink-secondary">
-            Catat temuan formal terkait
+            Catat temuan untuk tindak lanjut
             <span className="block text-xs text-ink-muted">Temuan masuk daftar tindak lanjut dengan penanggung jawab subkon.</span>
           </span>
         </label>
@@ -785,10 +786,10 @@ type ItemResult = 'ok' | 'issue' | 'na'
 
 export function Conduct() {
   const { id } = useParams()
-  const { wirs, setWirs, setFindings, setEvents, setInbox } = useField()
+  const { inspections, setInspections, setFindings, setEvents, setInbox } = useField()
   const navigate = useNavigate()
   const toast = useToast()
-  const wir = wirs.find((w) => w.id === id)
+  const wir = inspections.find((w) => w.id === id)
   const [step, setStep] = useState(0)
   const [checklist, setChecklist] = useState<ChecklistSection[]>(() => structuredClone(wir?.checklist ?? []))
   const [resultNote, setResultNote] = useState<Record<string, string>>({})
@@ -799,7 +800,7 @@ export function Conduct() {
 
   // Pindah antar permintaan harus mengosongkan draf pemeriksaan.
   useEffect(() => {
-    setChecklist(structuredClone(wirs.find((w) => w.id === id)?.checklist ?? []))
+    setChecklist(structuredClone(inspections.find((w) => w.id === id)?.checklist ?? []))
     setStep(0)
     setResultNote({})
     setPhotos(0)
@@ -809,13 +810,13 @@ export function Conduct() {
 
   if (!wir) {
     return (
-      <Screen topBar={<TopBar title="Pelaksanaan inspeksi" onBack="/field/inspeksi" />} className="p-4">
+      <Screen topBar={<TopBar title="Pelaksanaan pemeriksaan" onBack="/field/inspeksi" />} className="p-4">
         <EmptyState icon={ClipboardCheck} title="Permintaan tidak ditemukan" />
       </Screen>
     )
   }
 
-  const point = ITP_POINTS.find((p) => p.id === wir.itpPointId)
+  const point = CHECKLIST_POINTS.find((p) => p.id === wir.checklistId)
   const issues = checklist.flatMap((s) => s.items.filter((it) => it.result === 'issue').map((it) => ({ ...it, section: s.title })))
   const anyIssue = issues.length > 0
 
@@ -831,7 +832,7 @@ export function Conduct() {
     const finalDec = DECISIONS.find((d) => d.status === finalStatus)!
     const round = (wir.rounds?.length ?? 0) + 1
 
-    setWirs((list) => list.map((x) => x.id === wir.id
+    setInspections((list) => list.map((x) => x.id === wir.id
       ? {
           ...x,
           status: finalStatus,
@@ -853,15 +854,14 @@ export function Conduct() {
     // Temuan dari item bermasalah (PRD FO-26)
     if (anyIssue && createFinding) {
       const act = fActivity(wir.activityId)
-      const code = DISC_CODE[act.discipline] ?? 'GEN'
       const fid = `fnd-new-${Date.now()}`
       setFindings((list) => [
         {
           id: fid,
-          ref: `FIND-${code}-${String(list.length + 9).padStart(3, '0')}`,
+          ref: `F-${fProjectCode(wir.projectId)}-${String(list.length + 21).padStart(3, '0')}`,
           projectId: wir.projectId,
           activityId: wir.activityId,
-          sourceWirId: wir.id,
+          sourceInspectionId: wir.id,
           title: `${issues[0].label}`,
           desc: `${issues.map((i) => `${i.label} (${i.section})`).join('; ')}. ${comment.trim()}`.trim(),
           classification: 'potential_nc',
@@ -872,22 +872,22 @@ export function Conduct() {
           evidence: Array.from({ length: photos }, (_, i) => ({
             id: `fe-${i}`, kind: 'photo' as const, title: `Foto temuan ${i + 1}`, meta: 'Bukti kondisi awal', cat: 'temuan' as const, phase: 'before' as const,
           })),
-          timeline: [{ id: 'tf1', at: now, actor: 'Rina Maharani', role: 'QA/QC', title: 'Temuan dicatat saat inspeksi', kind: 'finding' }],
+          timeline: [{ id: 'tf1', at: now, actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Temuan dicatat saat pemeriksaan', kind: 'finding' }],
         },
         ...list,
       ])
-      setWirs((list) => list.map((x) => x.id === wir.id
+      setInspections((list) => list.map((x) => x.id === wir.id
         ? { ...x, linkedFindingIds: [...(x.linkedFindingIds ?? []), fid] }
         : x))
     }
 
-    setWirs((list) => list.map((x) => x.id === wir.id
+    setInspections((list) => list.map((x) => x.id === wir.id
       ? {
           ...x,
           timeline: [
             ...x.timeline,
-            { id: `tc-${Date.now()}`, at: now, actor: 'Rina Maharani', role: 'QA/QC', title: `Keputusan: ${finalDec.outcome}`, kind: finalStatus === 'accepted' ? 'accepted' : 'correction', note: comment.trim() || undefined },
-            ...(photos > 0 ? [{ id: `tp-${Date.now()}`, at: now, actor: 'Rina Maharani', role: 'QA/QC', title: `${photos} foto bukti terlampir`, kind: 'evidence' as const }] : []),
+            { id: `tc-${Date.now()}`, at: now, actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: `Keputusan: ${finalDec.outcome}`, kind: finalStatus === 'accepted' ? 'accepted' : 'correction', note: comment.trim() || undefined },
+            ...(photos > 0 ? [{ id: `tp-${Date.now()}`, at: now, actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: `${photos} foto bukti terlampir`, kind: 'evidence' as const }] : []),
           ],
         }
       : x))
@@ -908,7 +908,7 @@ export function Conduct() {
 
     toast({
       tone: finalStatus === 'accepted' ? 'success' : 'warning',
-      title: `Inspeksi selesai: ${finalDec.outcome}`,
+      title: `Pemeriksaan selesai: ${finalDec.outcome}`,
       description: anyIssue && createFinding ? 'Temuan dicatat untuk tindak lanjut (simulasi).' : 'Simulasi demo.',
     })
     navigate(`/field/inspeksi/${wir.id}`)
@@ -920,7 +920,7 @@ export function Conduct() {
 
   return (
     <Screen
-      topBar={<TopBar title="Pelaksanaan Inspeksi" subtitle={`${wir.ref} · ${wir.activityType ?? wir.title}`} onBack={`/field/inspeksi/${wir.id}`} />}
+      topBar={<TopBar title="Pelaksanaan Pemeriksaan" subtitle={`${wir.ref} · ${wir.activityType ?? wir.title}`} onBack={`/field/inspeksi/${wir.id}`} />}
       sticky={(
         <StickyBar>
           {step < 2 ? (
@@ -938,7 +938,7 @@ export function Conduct() {
               onClick={finish}
               className="h-11 w-full cursor-pointer rounded-lg bg-brand-600 text-sm font-semibold text-white transition-colors active:bg-brand-800"
             >
-              Simpan Hasil Inspeksi
+              Simpan Hasil Pemeriksaan
             </button>
           )}
         </StickyBar>
@@ -952,7 +952,7 @@ export function Conduct() {
         {step === 0 && (
           <div className="space-y-3">
             <p className="text-xs leading-5 text-ink-muted">
-              {point ? `${point.itpRef} · ${point.item}` : 'Checklist acuan pemeriksaan'} · tandai tiap butir saat memeriksa.
+              {point ? `${point.checklistRef} · ${point.item}` : 'Checklist acuan pemeriksaan'} · tandai tiap butir saat memeriksa.
             </p>
             {checklist.map((sec) => (
               <MCard key={sec.id} className="divide-y divide-line-subtle">
@@ -1039,7 +1039,7 @@ export function Conduct() {
         {step === 2 && (
           <div className="space-y-4">
             <section className="space-y-2">
-              <SectionTitle>Keputusan inspeksi</SectionTitle>
+              <SectionTitle>Keputusan pemeriksaan</SectionTitle>
               <Segmented
                 value={decision ?? (anyIssue ? 'correction_required' : 'accepted')}
                 onChange={setDecision}
@@ -1059,7 +1059,7 @@ export function Conduct() {
                   className="mt-0.5 h-4 w-4 accent-brand-600"
                 />
                 <span className="text-sm leading-5 text-ink-secondary">
-                  Catat temuan formal untuk tindak lanjut subkon
+                  Catat temuan untuk tindak lanjut subkon
                   <span className="block text-xs text-ink-muted">Temuan muncul di daftar temuan dan inbox pengirim.</span>
                 </span>
               </label>
