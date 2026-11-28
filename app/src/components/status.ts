@@ -369,7 +369,7 @@ export type TahapStatusId = keyof typeof TAHAP_STATUS
 export const POINT_TYPE = {
   hold: {
     id: 'hold',
-    label: 'Perlu Persetujuan Lanjut',
+    label: 'Izin Lanjut',
     tone: 'warning',
     icon: OctagonAlert,
     description: 'Pekerjaan tahap berikutnya baru berjalan setelah pemeriksaan disetujui.',

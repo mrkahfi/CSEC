@@ -51,6 +51,9 @@ interface DemoState {
   resetDemo: () => void
   /** Versi skenario: naik tiap reset, dipakai kunci ulang animasi. */
   scenarioEpoch: number
+  /** Filter proyek aktif lintas halaman dashboard ('all' = semua proyek). */
+  activeProjectId: string
+  setActiveProjectId: (id: string) => void
   /** Status modul tour & otomasi demo §15.3 */
   isTourOpen: boolean
   setIsTourOpen: (open: boolean) => void
@@ -72,6 +75,8 @@ const DemoContext = createContext<DemoState>({
   setRole: () => {},
   resetDemo: () => {},
   scenarioEpoch: 0,
+  activeProjectId: 'all',
+  setActiveProjectId: () => {},
   isTourOpen: false,
   setIsTourOpen: () => {},
   currentStep: 1,
@@ -89,7 +94,8 @@ export function useDemo() {
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [role, setRoleState] = useState<RoleId>(initialRole)
   const [scenarioEpoch, setEpoch] = useState(0)
-  const [isTourOpen, setIsTourOpen] = useState(true)
+  const [activeProjectId, setActiveProjectId] = useState<string>('all')
+  const [isTourOpen, setIsTourOpen] = useState(false)
   const [currentStep, setCurrentStepState] = useState(1)
   const [autoPlay, setAutoPlay] = useState(false)
   const [scenario, setScenario] = useState<DemoScenarioState>(DEFAULT_SCENARIO)
@@ -125,6 +131,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(ROLE_KEY, DEFAULT_ROLE) } catch { /* abaikan */ }
     setCurrentStepState(1)
     setAutoPlay(false)
+    setActiveProjectId('all')
     setScenario(DEFAULT_SCENARIO)
     setEpoch((e) => e + 1)
   }, [])
@@ -135,6 +142,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setRole,
       resetDemo,
       scenarioEpoch,
+      activeProjectId,
+      setActiveProjectId,
       isTourOpen,
       setIsTourOpen,
       currentStep,
@@ -149,6 +158,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setRole,
       resetDemo,
       scenarioEpoch,
+      activeProjectId,
       isTourOpen,
       currentStep,
       setCurrentStep,

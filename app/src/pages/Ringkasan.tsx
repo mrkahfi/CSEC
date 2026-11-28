@@ -116,7 +116,7 @@ function ProjectCard({ p }: { p: Project }) {
             {p.code}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-ink group-hover:text-brand-700">{p.name}</p>
+            <p className="line-clamp-2 text-sm font-bold leading-snug text-ink group-hover:text-brand-700">{p.name}</p>
             <div className="mt-0.5 flex items-center gap-2 text-2xs text-ink-muted">
               <span className="flex items-center gap-0.5"><MapPin {...iconProps(10)} /> {p.location}</span>
             </div>
@@ -215,7 +215,7 @@ function AttentionCard({ p }: { p: Project }) {
             {p.code}
           </span>
           <div className="min-w-0 flex-1">
-            <Link to={`/dashboard/proyek/${p.id}`} className="block truncate text-sm font-bold text-ink hover:text-brand-700 transition-colors">
+            <Link to={`/dashboard/proyek/${p.id}`} className="block line-clamp-2 text-sm font-bold leading-snug text-ink hover:text-brand-700 transition-colors">
               {p.name}
             </Link>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-2xs text-ink-muted">
@@ -280,7 +280,7 @@ function AttentionCard({ p }: { p: Project }) {
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className={cn(
-                    "rounded px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider",
+                    "shrink-0 whitespace-nowrap rounded px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider",
                     health.blockerSummary.tone === 'danger' ? 'bg-red-100 text-red-800' :
                     health.blockerSummary.tone === 'warning' ? 'bg-amber-100 text-amber-900' :
                     health.blockerSummary.tone === 'success' ? 'bg-emerald-100 text-emerald-900' :
@@ -288,19 +288,27 @@ function AttentionCard({ p }: { p: Project }) {
                   )}>
                     {health.blockerSummary.badgeLabel}
                   </span>
-                  <span className="font-mono text-xs font-bold text-ink">{health.blockerSummary.targetUnit}</span>
-                  <span className="text-2xs text-ink-secondary truncate">{health.blockerSummary.component}</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-ink">{health.blockerSummary.targetUnit}</span>
+                  <span className="min-w-0 flex-1 truncate text-2xs text-ink-secondary">{health.blockerSummary.component}</span>
                 </div>
                 {health.blockerSummary.prerequisiteRef && (
-                  <div className="flex items-center gap-1.5 text-2xs pt-0.5">
-                    <span className="text-ink-muted">Syarat:</span>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-2xs pt-0.5">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="shrink-0 text-ink-muted">Syarat:</span>
+                      <Link
+                        to={health.reasons[0]?.to ?? `/dashboard/proyek/${p.id}`}
+                        className="shrink-0 whitespace-nowrap font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-surface border border-line-subtle text-brand-700 hover:underline"
+                      >
+                        {health.blockerSummary.prerequisiteRef}
+                      </Link>
+                      <span className="truncate text-ink-muted">{health.blockerSummary.prerequisiteAction}</span>
+                    </div>
                     <Link
                       to={health.reasons[0]?.to ?? `/dashboard/proyek/${p.id}`}
-                      className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-surface border border-line-subtle text-brand-700 hover:underline"
+                      className="shrink-0 whitespace-nowrap font-semibold text-brand-700 hover:underline"
                     >
-                      {health.blockerSummary.prerequisiteRef}
+                      Tinjau →
                     </Link>
-                    <span className="text-ink-muted truncate">{health.blockerSummary.prerequisiteAction}</span>
                   </div>
                 )}
               </div>
@@ -600,34 +608,47 @@ function UnitOverviewSection() {
 export function Ringkasan() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
-  const { scenario } = useDemo()
+  const { scenario, activeProjectId } = useDemo()
   const c = portfolioCounts()
   if (scenario.holdPointReleased) {
     c.stagesAwaitingApproval = 0
   }
 
-  const tiles: { label: string; value: number; icon: LucideIcon; emphasis?: 'neutral'|'warning'|'danger'|'success'; to: string }[] = [
+  const healthTiles: { label: string; value: number; icon: LucideIcon; emphasis?: 'neutral'|'warning'|'danger'|'success'; to: string }[] = [
     { label: 'Proyek Aktif', value: PROJECTS.filter(p => p.status === 'active').length, icon: Building2, to: '/dashboard/proyek' },
     { label: 'Unit / Area Dikerjakan', value: c.scheduled + c.awaitingReview + 14, icon: TrendingUp, to: '/dashboard/proyek' },
+    { label: 'Menunggu Persetujuan', value: c.stagesAwaitingApproval + 1, icon: CalendarClock, emphasis: (c.stagesAwaitingApproval + 1) > 0 ? 'warning' : 'neutral', to: '/dashboard/proyek?proyek=naw' },
+  ]
+
+  const queueTiles: { label: string; value: number; icon: LucideIcon; emphasis?: 'neutral'|'warning'|'danger'|'success'; to: string }[] = [
     { label: 'Menunggu Pemeriksaan', value: c.awaitingReview, icon: ClipboardCheck, to: '/dashboard/inspeksi?set=review' },
     { label: 'Perlu Perbaikan', value: c.corrections, icon: FileWarning, emphasis: c.corrections > 0 ? 'warning' : 'neutral', to: '/dashboard/inspeksi?set=perbaikan' },
     { label: 'Temuan Terbuka', value: c.openFindings, icon: TriangleAlert, emphasis: c.openFindings > 0 ? 'warning' : 'neutral', to: '/dashboard/temuan?set=terbuka' },
     { label: 'Menunggu Verifikasi', value: c.overdueActions, icon: FileWarning, emphasis: c.overdueActions > 0 ? 'danger' : 'neutral', to: '/dashboard/temuan?set=overdue' },
-    { label: 'Menunggu Persetujuan', value: c.stagesAwaitingApproval + 1, icon: CalendarClock, emphasis: (c.stagesAwaitingApproval + 1) > 0 ? 'warning' : 'neutral', to: '/dashboard/proyek?proyek=naw' },
   ]
 
-  const impacts = ACTIVITY.filter((e) => e.impact).slice(0, 6)
-  const attention = attentionProjects()
-  const issues = priorityIssues().slice(0, 5)
-  const riskyMs = milestonesAtRisk().slice(0, 5)
-  const reports = [...DAILY_REPORTS].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3)
-  const reportMissing = PROJECTS.filter((p) => p.status !== 'closed' && reportDueToday(p.id))
+  const byActiveProject = <T extends { projectId: string }>(arr: T[]) =>
+    activeProjectId === 'all' ? arr : arr.filter((x) => x.projectId === activeProjectId)
+
+  const impacts = byActiveProject(ACTIVITY.filter((e) => e.impact)).slice(0, 6)
+  const attention = attentionProjects().filter((p) => activeProjectId === 'all' || p.id === activeProjectId)
+  const issues = priorityIssues().filter((x) => activeProjectId === 'all' || x.finding.projectId === activeProjectId).slice(0, 5)
+  const riskyMs = byActiveProject(milestonesAtRisk()).slice(0, 5)
+  const reports = byActiveProject([...DAILY_REPORTS].sort((a, b) => b.at.localeCompare(a.at))).slice(0, 3)
+  const reportMissing = PROJECTS.filter((p) => p.status !== 'closed' && (activeProjectId === 'all' || p.id === activeProjectId) && reportDueToday(p.id))
 
   return (
     <>
       <PageHeader
         title="Ringkasan Portofolio"
-        meta={<Badge tone="brand" icon={Database}>Data demo</Badge>}
+        meta={
+          <>
+            <Badge tone="brand" icon={Database}>Data demo</Badge>
+            {activeProjectId !== 'all' && (
+              <Badge tone="neutral" size="sm">{projectName(activeProjectId)}</Badge>
+            )}
+          </>
+        }
         actions={
           <Select aria-label="Periode tren" defaultValue="4w" wrapperClassName="w-48">
             <option value="4w">4 minggu terakhir</option>
@@ -637,29 +658,52 @@ export function Ringkasan() {
       />
 
       <PageBody className="space-y-6">
-        {/* Metrik portofolio: klik ke register terfilter */}
+        {/* Metrik portofolio dua tingkat: Kesehatan Portofolio + Antrean Tindakan */}
         {loading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="rounded-xl border border-line-subtle bg-surface p-4 shadow-xs">
-                <Skeleton className="h-2.5 w-20" />
-                <Skeleton className="mt-3 h-7 w-10" />
-                <Skeleton className="mt-2 h-2.5 w-full" />
-              </div>
-            ))}
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="rounded-xl border border-line-subtle bg-surface p-4 shadow-xs">
+                  <Skeleton className="h-2.5 w-24" />
+                  <Skeleton className="mt-3 h-7 w-10" />
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="rounded-xl border border-line-subtle bg-surface p-4 shadow-xs">
+                  <Skeleton className="h-2.5 w-24" />
+                  <Skeleton className="mt-3 h-7 w-10" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
-            {tiles.map((t) => (
-              <StatTile
-                key={t.label}
-                label={t.label}
-                value={t.value}
-                icon={t.icon}
-                emphasis={t.emphasis}
-                onClick={() => navigate(t.to)}
-              />
-            ))}
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {healthTiles.map((t) => (
+                <StatTile
+                  key={t.label}
+                  label={t.label}
+                  value={t.value}
+                  icon={t.icon}
+                  emphasis={t.emphasis}
+                  onClick={() => navigate(t.to)}
+                />
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {queueTiles.map((t) => (
+                <StatTile
+                  key={t.label}
+                  label={t.label}
+                  value={t.value}
+                  icon={t.icon}
+                  emphasis={t.emphasis}
+                  onClick={() => navigate(t.to)}
+                />
+              ))}
+            </div>
           </div>
         )}
 

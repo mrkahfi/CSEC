@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Bell, ChevronsUpDown, Inbox, LogOut, OctagonAlert, AlarmClock, Info, Search } from 'lucide-react'
+import { Bell, Building2, ChevronsUpDown, Inbox, LogOut, OctagonAlert, AlarmClock, Info, Search } from 'lucide-react'
 import { ROLE, type RoleId, type StatusTone } from '@/components/status'
 import { PERSONA, LANDING, useDemo } from '@/demo/DemoContext'
 import { Avatar } from '@/components/ui/Avatar'
@@ -7,7 +7,7 @@ import { Menu } from '@/components/ui/Menu'
 import { useToast } from '@/components/ui/Toast'
 import { iconProps, type LucideIcon } from '@/components/Icon'
 import { formatRelative } from '@/lib/format'
-import { NOTIFICATIONS, ACTION_ITEMS } from '@/demo/data'
+import { NOTIFICATIONS, ACTION_ITEMS, PROJECTS } from '@/demo/data'
 
 const TONE_ICON: Record<StatusTone, LucideIcon> = {
   info: Info,
@@ -25,11 +25,12 @@ const TONE_CLS: Record<string, string> = {
 }
 
 export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
-  const { role, setRole } = useDemo()
+  const { role, setRole, activeProjectId, setActiveProjectId } = useDemo()
   const toast = useToast()
   const navigate = useNavigate()
   const persona = PERSONA[role]
   const inboxCount = ACTION_ITEMS.filter((a) => a.visibleTo.includes(role)).length
+  const activeProject = PROJECTS.find((p) => p.id === activeProjectId)
 
   /** Ganti peran + pindah ke halaman pendaratan peran (PRD §8.1). */
   const switchRole = (r: RoleId) => {
@@ -44,12 +45,45 @@ export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <header className="flex h-16 min-w-0 flex-1 shrink-0 items-center gap-4 border-b border-line-subtle bg-surface px-5">
-      {/* Pencarian global: buka palet (FR-SE-01) */}
-      <div className="hidden min-w-0 flex-1 justify-center sm:flex">
+      {/* Filter proyek global + pencarian global (⌘K) */}
+      <div className="hidden min-w-0 flex-1 items-center gap-2.5 sm:flex">
+        <Menu
+          align="start"
+          items={[
+            {
+              label: 'Cakupan Proyek',
+              items: [
+                {
+                  id: 'all',
+                  label: `Semua Proyek (${PROJECTS.filter((p) => p.status !== 'closed').length} aktif)`,
+                  icon: Building2,
+                  onSelect: () => setActiveProjectId('all'),
+                },
+                ...PROJECTS.filter((p) => p.status !== 'closed').map((p) => ({
+                  id: p.id,
+                  label: `${p.code} — ${p.name}`,
+                  onSelect: () => setActiveProjectId(p.id),
+                })),
+              ],
+            },
+          ]}
+          trigger={({ toggle }) => (
+            <button
+              type="button"
+              onClick={toggle}
+              className="flex h-10 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-line-subtle bg-sunken/70 px-3 text-sm font-medium text-ink transition-colors hover:border-line-strong hover:bg-hover"
+              aria-label="Filter proyek global"
+            >
+              <Building2 {...iconProps(15)} className="shrink-0 text-brand-600" />
+              <span className="truncate">{activeProject ? activeProject.name : 'Semua Proyek'}</span>
+              <ChevronsUpDown {...iconProps(14)} className="shrink-0 text-ink-disabled" />
+            </button>
+          )}
+        />
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-10 w-full max-w-xl cursor-pointer items-center gap-2.5 rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink-disabled shadow-xs transition-colors hover:border-gray-300 hover:bg-hover"
+          className="flex h-10 w-full max-w-md cursor-pointer items-center gap-2.5 rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink-disabled shadow-xs transition-colors hover:border-gray-300 hover:bg-hover"
           aria-label="Buka pencarian global"
         >
           <Search {...iconProps(18)} />
@@ -85,7 +119,7 @@ export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
             'divider',
             {
               id: 'inbox',
-              label: `Lihat semua di Kotak Tindakan (${inboxCount})`,
+              label: `Lihat semua di Tindakan Saya (${inboxCount})`,
               icon: Inbox,
               onSelect: () => navigate('/dashboard/tindakan'),
             },

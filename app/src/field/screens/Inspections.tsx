@@ -134,6 +134,18 @@ export function InspectionList() {
       className="px-4 pt-4 pb-6"
     >
       <div className="space-y-4">
+        <div className="grid grid-cols-2 rounded-lg bg-sunken p-1 border border-line-subtle">
+          <span className="flex h-8 items-center justify-center rounded-md bg-surface text-xs font-semibold text-ink shadow-2xs">
+            Pemeriksaan
+          </span>
+          <Link
+            to="/field/temuan"
+            className="flex h-8 items-center justify-center rounded-md text-xs font-medium text-ink-muted hover:text-ink"
+          >
+            Temuan &amp; Perbaikan
+          </Link>
+        </div>
+
         {persona === 'engineer' && (
           <button
             type="button"

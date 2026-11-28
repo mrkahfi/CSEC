@@ -66,16 +66,20 @@ const NAV = [
 ] as const
 
 function BottomNav() {
-  const { inspections, inbox, persona, projectId } = useField()
+  const { inspections, findings, inbox, persona, projectId } = useField()
+  const location = useLocation()
   const openCount = inspections.filter((w) =>
     w.projectId === projectId &&
     ['submitted', 'scheduled', 'correction_required', 'reinspection_requested'].includes(w.status),
+  ).length
+  const openFindings = findings.filter((f) =>
+    f.projectId === projectId && !['closed', 'verified'].includes(f.status),
   ).length
   const inboxCount = inbox.filter((i) => i.to === persona).length
 
   const badgeFor = (to: string) => {
     if (to === '/field/inbox' && inboxCount > 0) return inboxCount
-    if (to === '/field/inspeksi' && openCount > 0) return openCount
+    if (to === '/field/inspeksi' && openCount + openFindings > 0) return openCount + openFindings
     return null
   }
 
@@ -84,6 +88,7 @@ function BottomNav() {
       <div className="flex items-stretch">
         {NAV.map((n) => {
           const badge = badgeFor(n.to)
+          const isQualityActive = n.to === '/field/inspeksi' && location.pathname.startsWith('/field/temuan')
           return (
             <NavLink
               key={n.to}
@@ -91,22 +96,25 @@ function BottomNav() {
               end={n.to === '/field/home'}
               className={({ isActive }) => cn(
                 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 pt-1.5 text-ink-muted transition-colors',
-                isActive ? 'text-brand-700' : 'active:bg-hover',
+                (isActive || isQualityActive) ? 'text-brand-700' : 'active:bg-hover',
               )}
             >
-              {({ isActive }) => (
-                <>
-                  <span className="relative">
-                    <n.icon {...iconProps(21)} strokeWidth={isActive ? 2.2 : 1.9} />
-                    {badge !== null && (
-                      <span className="tnum absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white ring-2 ring-surface">
-                        {badge}
-                      </span>
-                    )}
-                  </span>
-                  <span className={cn('text-[11px] leading-none', isActive && 'font-semibold')}>{n.label}</span>
-                </>
-              )}
+              {({ isActive }) => {
+                const active = isActive || isQualityActive
+                return (
+                  <>
+                    <span className="relative">
+                      <n.icon {...iconProps(21)} strokeWidth={active ? 2.2 : 1.9} />
+                      {badge !== null && (
+                        <span className="tnum absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white ring-2 ring-surface">
+                          {badge}
+                        </span>
+                      )}
+                    </span>
+                    <span className={cn('text-[11px] leading-none', active && 'font-semibold')}>{n.label}</span>
+                  </>
+                )
+              }}
             </NavLink>
           )
         })}

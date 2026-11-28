@@ -127,27 +127,27 @@ export function DemoTour({ onOpenGlossary }: { onOpenGlossary?: () => void }) {
 
   if (!isTourOpen) {
     return (
-      <div className="border-b border-line-subtle bg-surface px-4 py-1.5">
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setIsTourOpen(true)}
-            className="flex items-center gap-2 text-xs font-semibold text-brand-700 hover:text-brand-800 transition-colors cursor-pointer"
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-50 text-brand-700 border border-brand-200">
-              <Workflow {...iconProps(12)} />
-            </span>
-            <span>Buka Modul Demo Terpandu (9 Langkah)</span>
-          </button>
-          {onOpenGlossary && (
-            <IconButton
-              label="Panduan Istilah"
-              icon={HelpCircle}
-              size="sm"
-              onClick={onOpenGlossary}
-            />
-          )}
-        </div>
+      <div className="fixed right-5 bottom-5 z-40 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setIsTourOpen(true)}
+          className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-brand-200 bg-surface/95 px-3.5 text-xs font-semibold text-brand-700 shadow-md backdrop-blur transition-all hover:border-brand-300 hover:bg-brand-50"
+        >
+          <Workflow {...iconProps(13)} className="text-brand-600" />
+          <span>Demo Terpandu</span>
+          <span className="tnum rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-800">
+            {currentStep}/{DEMO_STEPS.length}
+          </span>
+        </button>
+        {onOpenGlossary && (
+          <IconButton
+            label="Panduan Istilah"
+            icon={HelpCircle}
+            size="sm"
+            className="h-9 w-9 rounded-full border border-line-subtle bg-surface/95 shadow-md backdrop-blur"
+            onClick={onOpenGlossary}
+          />
+        )}
       </div>
     )
   }

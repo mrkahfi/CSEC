@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { TableContainer, Table, TableHead, TableBody, TableHeaderCell, TableRow, TableCell, MonoCell } from '@/components/ui/Table'
 import { formatRelative } from '@/lib/format'
+import { useDemo } from '@/demo/DemoContext'
 import { useSimulatedLoading } from '@/demo/hooks'
 import { FINDINGS, PROJECTS, projectCode } from '@/demo/data'
 
@@ -36,8 +37,9 @@ export function TemuanRegister() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { activeProjectId } = useDemo()
   const [q, setQ] = useState('')
-  const [proyek, setProyek] = useState(params.get('proyek') ?? '')
+  const [proyek, setProyek] = useState(params.get('proyek') ?? (activeProjectId !== 'all' ? activeProjectId : ''))
   const set = (params.get('set') as SetId) || 'terbuka'
 
   const applySet = (s: SetId) => {

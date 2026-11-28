@@ -23,6 +23,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { TableContainer, Table, TableHead, TableBody, TableHeaderCell, TableRow, TableCell, MonoCell } from '@/components/ui/Table'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { formatRelative, formatAge } from '@/lib/format'
+import { useDemo } from '@/demo/DemoContext'
 import { useSimulatedLoading } from '@/demo/hooks'
 import { INSPECTIONS, PROJECTS, controlPointById, projectCode, type Inspection } from '@/demo/data'
 
@@ -60,9 +61,10 @@ export function InspeksiRegister() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { activeProjectId } = useDemo()
 
   const [q, setQ] = useState('')
-  const [proyek, setProyek] = useState(params.get('proyek') ?? '')
+  const [proyek, setProyek] = useState(params.get('proyek') ?? (activeProjectId !== 'all' ? activeProjectId : ''))
   const [sort, setSort] = useState<SortId>('diajukan')
   const [overdueOnly, setOverdueOnly] = useState(false)
   const set = (params.get('set') as SetId) || 'semua'
@@ -233,10 +235,13 @@ export function InspeksiRegister() {
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5 text-2xs text-ink-muted">
-                            <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-[10px] text-ink-secondary border border-line-subtle">
-                              {i.targetScope}
-                            </span>
-                            <span className="flex items-center gap-1 truncate max-w-56"><MapPin {...iconProps(11)} /> {i.location}</span>
+                            {i.targetScope ? (
+                              <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-[10px] text-ink-secondary border border-line-subtle whitespace-nowrap">
+                                {i.targetScope}
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1 truncate max-w-64"><MapPin {...iconProps(11)} /> {i.location}</span>
+                            )}
                           </div>
                         </div>
                       </TableCell>

@@ -26,28 +26,28 @@ export interface NavSection {
   items: NavItem[]
 }
 
-/** Navigasi primer — Information Architecture PRD §8. */
+/** Navigasi primer — restrukturisasi IA berdasarkan alur kerja PM & Pengawas. */
 export const NAV: NavSection[] = [
   {
-    label: 'Portofolio',
+    label: 'Beranda & Antrean',
     items: [
       { to: '/dashboard', label: 'Ringkasan', icon: LayoutDashboard, exact: true },
-      { to: '/dashboard/proyek', label: 'Proyek', icon: Building2 },
+      { to: '/dashboard/tindakan', label: 'Tindakan Saya', icon: Inbox, countKey: 'tindakan' },
     ],
   },
   {
-    label: 'Pekerjaan',
+    label: 'Operasional Proyek',
     items: [
+      { to: '/dashboard/proyek', label: 'Proyek', icon: Building2 },
       { to: '/dashboard/inspeksi', label: 'Pemeriksaan', icon: ClipboardList, countKey: 'inspeksi' },
       { to: '/dashboard/temuan', label: 'Temuan & Perbaikan', icon: Flag, countKey: 'temuan' },
-      { to: '/dashboard/tindakan', label: 'Kotak Tindakan', icon: Inbox, countKey: 'tindakan' },
-      { to: '/dashboard/aktivitas', label: 'Aktivitas', icon: History },
     ],
   },
   {
-    label: 'Lainnya',
+    label: 'Catatan & Arsip',
     items: [
-      { to: '/dashboard/laporan', label: 'Laporan', icon: BarChart3 },
+      { to: '/dashboard/laporan', label: 'Laporan Harian', icon: BarChart3 },
+      { to: '/dashboard/aktivitas', label: 'Log Aktivitas', icon: History },
       { to: '/dashboard/pengaturan', label: 'Pengaturan Proyek', icon: Settings2, tag: 'otoritas' },
     ],
   },

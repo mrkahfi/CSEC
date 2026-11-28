@@ -345,13 +345,16 @@ export function InspeksiDetail() {
           { label: 'Inspeksi', to: `/dashboard/inspeksi?proyek=${project.id}` },
           { label: ins.ref },
         ]}
-        title={ins.activityType ? `[${ins.targetScope}] ${ins.activityType}` : ins.title}
+        title={ins.activityType ?? ins.title}
         description={ins.location}
         meta={
           <>
-            <Badge tone="neutral" size="sm" className="font-mono">{ins.ref}</Badge>
+            <Badge tone="neutral" size="sm" className="font-mono whitespace-nowrap">{ins.ref}</Badge>
+            {ins.targetScope && (
+              <Badge tone="neutral" size="sm" className="whitespace-nowrap">{ins.targetScope}</Badge>
+            )}
             {ins.discipline && (
-              <span className="rounded bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 border border-brand-200">
+              <span className="rounded bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 border border-brand-200 whitespace-nowrap">
                 {ins.discipline}
               </span>
             )}
@@ -359,27 +362,7 @@ export function InspeksiDetail() {
           </>
         }
         actions={
-          authorized ? (
-            <>
-              <Button variant="secondary" size="sm" onClick={() => setOutcome('clarification')}>
-                <MessageCircleQuestion {...iconProps(15)} /> Klarifikasi
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => setOutcome('correction')}>
-                <FileWarning {...iconProps(15)} /> Perlu Perbaikan
-              </Button>
-              <Button variant="primary" size="sm" onClick={() => setOutcome('accept')}>
-                <CircleCheck {...iconProps(15)} strokeWidth={2.1} /> Terima
-              </Button>
-            </>
-          ) : archived ? (
-            <Badge tone="neutral" icon={Lock}>Arsip (hanya-baca)</Badge>
-          ) : (
-            <Tooltip content={`Pemeriksa: ${decisionOwner}`}>
-              <Button variant="secondary" size="sm" disabled onClick={() => toast({ tone: 'info', title: 'Dirutekan ke pemberi keputusan', description: `Simulasi: tautan tinjauan dikirim ke ${decisionOwner}.` })}>
-                <Route {...iconProps(15)} /> Diteruskan ke pemeriksa
-              </Button>
-            </Tooltip>
-          )
+          archived ? <Badge tone="neutral" icon={Lock}>Arsip (hanya-baca)</Badge> : undefined
         }
       />
 
@@ -439,9 +422,9 @@ export function InspeksiDetail() {
                   </div>
                   <div>
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-0.5">Acuan Pemeriksaan</dt>
-                    <dd className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <StatusBadge status={POINT_TYPE[ins.pointType]} size="sm" />
-                      <span className="font-mono text-xs font-normal text-ink-muted">{ins.checklistRef}</span>
+                    <dd className="space-y-1 text-sm font-semibold text-ink">
+                      <span className="block">{POINT_TYPE[ins.pointType].label}</span>
+                      <span className="block font-mono text-xs font-normal text-ink-muted">{ins.checklistRef}</span>
                     </dd>
                   </div>
                   <div>
@@ -719,9 +702,9 @@ export function InspeksiDetail() {
             </Card>
           </div>
 
-          {/* ════ KOLOM SAMPING ════ */}
-          <div className="space-y-4">
-            {/* Status + keputusan terakhir */}
+          {/* ════ KOLOM SAMPING (Sticky untuk aksi keputusan) ════ */}
+          <div className="space-y-4 lg:sticky lg:top-4">
+            {/* Status + keputusan terakhir + CTA kontekstual peran */}
             <Card>
               <CardHeader title="Status & keputusan" />
               <CardBody className="space-y-3 pt-3">
@@ -743,6 +726,37 @@ export function InspeksiDetail() {
                 )}
                 {!ins.decision && (
                   <p className="text-xs text-ink-muted">Belum ada keputusan terekam. {archived ? 'Rekam historis arsip.' : `Pemeriksa: ${decisionOwner}.`}</p>
+                )}
+                {!archived && (
+                  <div className="space-y-2 border-t border-line-subtle pt-3">
+                    {authorized ? (
+                      <>
+                        <Button variant="primary" size="sm" className="w-full" onClick={() => setOutcome('accept')}>
+                          <CircleCheck {...iconProps(15)} strokeWidth={2.1} /> Terima Pemeriksaan
+                        </Button>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button variant="secondary" size="sm" onClick={() => setOutcome('correction')}>
+                            <FileWarning {...iconProps(14)} /> Perlu Perbaikan
+                          </Button>
+                          <Button variant="secondary" size="sm" onClick={() => setOutcome('clarification')}>
+                            <MessageCircleQuestion {...iconProps(14)} /> Klarifikasi
+                          </Button>
+                        </div>
+                      </>
+                    ) : (
+                      <Tooltip content={`Pemeriksa: ${decisionOwner}`}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="w-full"
+                          disabled
+                          onClick={() => toast({ tone: 'info', title: 'Dirutekan ke pemberi keputusan', description: `Simulasi: tautan tinjauan dikirim ke ${decisionOwner}.` })}
+                        >
+                          <Route {...iconProps(15)} /> Diteruskan ke pemeriksa
+                        </Button>
+                      </Tooltip>
+                    )}
+                  </div>
                 )}
               </CardBody>
             </Card>

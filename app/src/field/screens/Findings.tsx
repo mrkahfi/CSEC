@@ -55,6 +55,18 @@ export function FindingList() {
   return (
     <Screen topBar={<TopBar large title="Temuan" subtitle={`${project.name} · ${findings.filter((f) => f.projectId === projectId).length} catatan`} />} className="px-4 pt-4 pb-6">
       <div className="space-y-4">
+        <div className="grid grid-cols-2 rounded-lg bg-sunken p-1 border border-line-subtle">
+          <Link
+            to="/field/inspeksi"
+            className="flex h-8 items-center justify-center rounded-md text-xs font-medium text-ink-muted hover:text-ink"
+          >
+            Pemeriksaan
+          </Link>
+          <span className="flex h-8 items-center justify-center rounded-md bg-surface text-xs font-semibold text-ink shadow-2xs">
+            Temuan &amp; Perbaikan
+          </span>
+        </div>
+
         <div className="flex gap-1.5">
           {([['terbuka', 'Terbuka'], ['selesai', 'Selesai']] as const).map(([key, label]) => {
             const n = findings.filter((f) => f.projectId === projectId && (key === 'terbuka' ? OPEN_FINDING.includes(f.status) : !OPEN_FINDING.includes(f.status))).length
