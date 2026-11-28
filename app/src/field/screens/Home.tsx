@@ -137,8 +137,8 @@ function EngineerHome() {
                     <item.icon {...iconProps(15)} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink">{item.title}</span>
-                    <span className="block truncate text-xs text-ink-muted">{item.meta}</span>
+                    <span className="block text-sm font-semibold leading-snug text-ink">{item.title}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{item.meta}</span>
                   </span>
                   <ArrowRight {...iconProps(14)} className="shrink-0 text-ink-disabled" />
                 </Link>

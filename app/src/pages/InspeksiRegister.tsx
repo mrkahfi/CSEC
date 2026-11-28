@@ -196,16 +196,16 @@ export function InspeksiRegister() {
           />
         ) : (
           <TableContainer>
-            <Table className="min-w-[1000px]">
+            <Table className="min-w-[880px]">
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell minWidth="180px">Referensi</TableHeaderCell>
+                  <TableHeaderCell minWidth="168px">Referensi</TableHeaderCell>
                   <TableHeaderCell minWidth="72px" className="hidden 2xl:table-cell">Proyek</TableHeaderCell>
-                  <TableHeaderCell minWidth="240px">Lingkup & lokasi</TableHeaderCell>
-                  <TableHeaderCell minWidth="205px" className="hidden lg:table-cell">Jenis pemeriksaan</TableHeaderCell>
-                  <TableHeaderCell minWidth="195px">Status</TableHeaderCell>
+                  <TableHeaderCell minWidth="210px">Lingkup & lokasi</TableHeaderCell>
+                  <TableHeaderCell minWidth="175px" className="hidden lg:table-cell">Jenis pemeriksaan</TableHeaderCell>
+                  <TableHeaderCell minWidth="165px">Status</TableHeaderCell>
                   <TableHeaderCell minWidth="160px" className="hidden 2xl:table-cell">Pengirim & peninjau</TableHeaderCell>
-                  <TableHeaderCell minWidth="220px">Tindakan berikutnya</TableHeaderCell>
+                  <TableHeaderCell minWidth="190px">Tindakan berikutnya</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>

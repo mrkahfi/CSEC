@@ -106,8 +106,8 @@ export function More() {
           <div className="flex items-center gap-3">
             <Avatar name={p.name} size="lg" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-md font-semibold text-ink">{p.name}</p>
-              <p className="truncate text-sm text-ink-muted">{p.role} · {p.org}</p>
+              <p className="text-md font-semibold leading-snug text-ink">{p.name}</p>
+              <p className="mt-0.5 text-sm leading-snug text-ink-muted">{p.role} · {p.org}</p>
             </div>
           </div>
         </MCard>
