@@ -135,10 +135,6 @@ function DecisionDialog({
       }
     >
       <div className="space-y-3.5">
-        <Callout tone={o.tone} icon={o.icon} title={o.label}>
-          {o.note}
-        </Callout>
-
         {/* FR-RV-02: setiap keputusan membawa identitas, waktu, lingkup, komentar */}
         <dl className="grid gap-x-6 gap-y-2 rounded-lg border border-line-subtle bg-sunken px-3.5 py-3 text-sm sm:grid-cols-2">
           <div>
@@ -601,7 +597,7 @@ export function InspeksiDetail() {
                               COVER: 25.4mm [OK]
                             </div>
                             <div className="absolute bottom-1 right-1.5 font-mono text-[8px] text-white/80 bg-black/70 px-1.5 py-0.2 rounded">
-                              LT.8 GRID A/2
+                              LT.2 BALOK B2
                             </div>
                             <div className="absolute inset-0 bg-brand-900/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                               <span className="rounded-full bg-white text-brand-700 px-2 py-1 text-2xs font-semibold shadow-md flex items-center gap-1">
@@ -641,14 +637,14 @@ export function InspeksiDetail() {
                           <div className="relative aspect-video w-full overflow-hidden bg-white p-2.5 border-b border-line-subtle flex flex-col justify-between select-none">
                             <div className="flex items-start justify-between border-b border-slate-200 pb-1">
                               <span className="font-serif text-[9px] font-bold text-slate-800">SUPERVISI MK</span>
-                              <span className="font-mono text-[8px] font-bold text-brand-700 bg-brand-50 px-1 rounded border border-brand-200/60">LW-08-114</span>
+                              <span className="font-mono text-[8px] font-bold text-brand-700 bg-brand-50 px-1 rounded border border-brand-200/60">LHR-NAW-1030</span>
                             </div>
                             <div className="space-y-0.5 my-auto">
-                              <p className="text-[10px] font-semibold text-slate-800 line-clamp-1">Pengawasan Pembesian Pelat L8</p>
-                              <p className="text-[9px] text-slate-500">CV Mitra Teknik (38 Pekerja)</p>
+                              <p className="text-[10px] font-semibold text-slate-800 line-clamp-1">Pembesian Balok &amp; Pelat Unit A-05</p>
+                              <p className="text-[9px] text-slate-500">CV Mitra Bangun (Unit A-05 L2)</p>
                             </div>
                             <div className="flex items-center justify-between text-[8px] text-slate-400">
-                              <span>14 Nov 2026</span>
+                              <span>27 Nov 2026</span>
                               <span className="text-slate-600 font-medium">Hendra Kusuma, ST</span>
                             </div>
                             <div className="absolute inset-0 bg-brand-900/15 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -832,7 +828,7 @@ export function InspeksiDetail() {
                       </div>
                     </li>
                   ))}
-                  {ins.externalAuthority && (
+                  {ins.externalAuthority && ins.externalAuthority !== ins.reviewer && (
                     <li className="flex items-center gap-2.5">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tone-brand-bg text-tone-brand-text">
                         <Users {...iconProps(14)} />

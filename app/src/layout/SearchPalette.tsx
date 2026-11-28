@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Building2, ClipboardList, FileText, Flag, Search, ScanSearch, X } from 'lucide-react'
+import { ChevronRight, Building2, ClipboardList, FileText, Flag, Search, ScanSearch, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { iconProps, type LucideIcon } from '@/components/Icon'
 import { Kbd } from '@/components/ui/Kbd'
@@ -118,12 +118,12 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-ink">{r.title}</span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
+                        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                           <span className="font-medium text-ink-secondary">{r.location}</span>
-                          {sl && <span>· {sl}</span>}
+                          {sl && <span className="rounded bg-sunken px-1.5 py-0.2 text-[10px] font-medium text-ink-secondary border border-line-subtle">{sl}</span>}
                         </span>
                       </span>
-                      <ArrowRight {...iconProps(14)} className="shrink-0 text-gray-300 transition-colors group-hover:text-brand-600" />
+                      <ChevronRight {...iconProps(14)} className="shrink-0 text-gray-300 transition-colors group-hover:text-brand-600" />
                     </button>
                   )
                 })}
@@ -134,10 +134,11 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
 
         {/* Kaki: petunjuk + label demo */}
         <div className="flex items-center justify-between border-t border-line-subtle bg-sunken px-4 py-2 text-2xs text-ink-muted">
-          <span className="flex items-center gap-1.5">
-            <Kbd>↵</Kbd> buka hasil pertama · <Kbd>esc</Kbd> tutup
+          <span className="flex items-center gap-2">
+            <span><Kbd>↵</Kbd> buka hasil pertama</span>
+            <span><Kbd>esc</Kbd> tutup</span>
           </span>
-          <span>Pencarian demo · data simulasi</span>
+          <span>Pencarian demo (data simulasi)</span>
         </div>
       </div>
     </div>

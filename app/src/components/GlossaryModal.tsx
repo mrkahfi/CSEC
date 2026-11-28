@@ -78,7 +78,7 @@ export function GlossaryModal({ open, onClose }: { open: boolean; onClose: () =>
         <div className="rounded-lg border border-brand-200 bg-brand-50/60 p-3 text-xs text-brand-900">
           <p className="font-semibold">Alur Kerja Lapangan:</p>
           <p className="mt-1 leading-relaxed text-brand-800">
-            Sistem menghubungkan pelaporan progres harian, pengajuan pemeriksaan, pencatatan temuan/punch list, dan verifikasi perbaikan dalam satu alur terpadu — dengan istilah yang akrab bagi tim proyek sehari-hari.
+            Sistem menghubungkan pelaporan progres harian, pengajuan pemeriksaan, pencatatan temuan/punch list, dan verifikasi perbaikan dalam satu alur terpadu dengan istilah yang akrab bagi tim proyek sehari-hari.
           </p>
         </div>
 

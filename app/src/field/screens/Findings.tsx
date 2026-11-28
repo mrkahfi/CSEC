@@ -255,10 +255,9 @@ export function FindingDetail() {
               ) : (
                 <p className="text-sm leading-6 text-ink-secondary">{f.response.desc}</p>
               )}
-              <div className="flex items-center gap-2 border-t border-line-subtle pt-2 text-2xs text-ink-muted">
+              <div className="flex items-center justify-between gap-2 border-t border-line-subtle pt-2 text-2xs text-ink-muted">
                 <span className="font-semibold text-ink">{f.response.by}</span>
-                <span>·</span>
-                <span>{formatRelative(f.response.at)}</span>
+                <span className="tnum">{formatRelative(f.response.at)}</span>
               </div>
               {f.response.evidence.length > 0 && (
                 <div className="mt-2">

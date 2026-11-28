@@ -120,17 +120,17 @@ function ControlPointRow({ cp, highlight }: { cp: (typeof CONTROL_POINTS)[number
         )}
       </div>
       {cp.conditions && (
-        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-t border-line-subtle pt-2.5">
+        <ul className="mt-2.5 space-y-1.5 border-t border-line-subtle pt-2.5">
           {cp.conditions.map((c) => {
             const isMet = isReleased ? true : c.met
             return (
-              <span key={c.id} className={cn('inline-flex items-center gap-1.5 text-xs', isMet ? 'text-green-700' : 'font-medium text-red-700')}>
-                <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', isMet ? 'bg-green-500' : 'bg-red-500')} />
-                {c.label} {isReleased && '(Terpenuhi)'}
-              </span>
+              <li key={c.id} className={cn('flex items-start gap-2 text-xs', isMet ? 'text-green-700' : 'font-medium text-red-700')}>
+                <span aria-hidden className={cn('mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', isMet ? 'bg-green-500' : 'bg-red-500')} />
+                <span>{c.label} {isReleased && '(Terpenuhi)'}</span>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
     </div>
   )
@@ -208,7 +208,7 @@ function ProgresKesehatanCard({ project }: { project: Project }) {
               </div>
               <p className="text-2xs leading-4 text-ink-muted">
                 Per {formatDate(prog.asOf)} dari <span className="font-mono">{prog.sourceRef}</span>
-                <span className="ml-1 text-ink-disabled">— {prog.reporter}</span>
+                <span className="ml-1.5 rounded bg-sunken px-1.5 py-0.2 text-ink-secondary border border-line-subtle">{prog.reporter}</span>
               </p>
             </div>
             <PlanActualChart points={prog.weekly} />
@@ -479,8 +479,8 @@ function IsuTerbukaCard({ projectId }: { projectId: string }) {
               onClick={() => navigate(`/dashboard/temuan/${f.id}`)}
               className="block w-full cursor-pointer rounded-lg border border-line-subtle p-2.5 text-left transition-colors hover:bg-hover"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span className="font-mono text-2xs font-semibold text-ink-muted bg-sunken px-1.5 py-0.5 rounded border border-line-subtle whitespace-nowrap shrink-0">{f.ref}</span>
                   {f.trade && (
                     <span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 border border-brand-200 shrink-0">
@@ -516,7 +516,13 @@ export function ProyekDetail() {
   const loading = useSimulatedLoading()
   const project = projectById(id)
   const titikParam = params.get('titik')
-  const tabParam = params.get('tab') as TabId | null
+  const rawTabParam = params.get('tab')
+  const normalizeTab = (t: string | null): TabId | null => {
+    if (t === 'titik' || t === 'tahap') return 'tahap'
+    if (t === 'ringkasan' || t === 'inspeksi' || t === 'temuan' || t === 'aktivitas') return t
+    return null
+  }
+  const tabParam = normalizeTab(rawTabParam)
   const [tab, setTab] = useState<TabId>(tabParam ?? (titikParam ? 'tahap' : 'ringkasan'))
   const [selectedUnit, setSelectedUnit] = useState<ProjectUnit | null>(null)
   // Deep-link ?titik= atau ?tab= aktif saat dimuat atau diubah
@@ -729,8 +735,8 @@ export function ProyekDetail() {
                                 )}
                               >
                                 <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-mono text-xs font-bold text-ink group-hover:text-brand-700">{u.code}</span>
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-ink group-hover:text-brand-700">{u.code}</span>
                                     <span className="text-2xs text-ink-muted truncate">{u.stage}</span>
                                   </div>
                                 </div>
@@ -852,15 +858,14 @@ export function ProyekDetail() {
             <EmptyState icon={ClipboardList} title="Belum ada inspeksi pada proyek ini" />
           ) : (
             <TableContainer>
-              {/* Fixed layout — alasan sama dengan register inspeksi. */}
-              <Table className="table-fixed min-w-[1030px]">
+              <Table className="min-w-[980px]">
                 <TableHead>
                   <TableRow>
-                    <TableHeaderCell width="165px">Referensi</TableHeaderCell>
-                    <TableHeaderCell width="320px">Lingkup &amp; lokasi</TableHeaderCell>
-                    <TableHeaderCell width="130px" className="hidden lg:table-cell">Jenis</TableHeaderCell>
-                    <TableHeaderCell width="220px">Status</TableHeaderCell>
-                    <TableHeaderCell width="210px" className="hidden xl:table-cell">Tindakan berikutnya</TableHeaderCell>
+                    <TableHeaderCell minWidth="155px">Referensi</TableHeaderCell>
+                    <TableHeaderCell minWidth="260px">Lingkup &amp; lokasi</TableHeaderCell>
+                    <TableHeaderCell minWidth="205px" className="hidden lg:table-cell">Jenis</TableHeaderCell>
+                    <TableHeaderCell minWidth="230px">Status</TableHeaderCell>
+                    <TableHeaderCell minWidth="210px" className="hidden xl:table-cell">Tindakan berikutnya</TableHeaderCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -879,11 +884,10 @@ export function ProyekDetail() {
                               {i.activityType ?? i.title}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5 text-xs text-ink-muted">
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                             <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-[10px] text-ink-secondary border border-line-subtle">
                               {i.targetScope}
                             </span>
-                            <span className="text-ink-disabled">·</span>
                             <span className="flex items-center gap-1"><MapPin {...iconProps(11)} /> {i.location}</span>
                           </div>
                         </div>

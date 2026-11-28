@@ -17,7 +17,7 @@ export interface NavItem {
   /** Hitungan demo — dihitung dari data seed di Sidebar. */
   countKey?: 'inspeksi' | 'temuan' | 'tindakan'
   /** Penanda status item nav. */
-  tag?: 'p1' | 'otoritas'
+  tag?: 'otoritas'
   exact?: boolean
 }
 
@@ -47,7 +47,7 @@ export const NAV: NavSection[] = [
   {
     label: 'Lainnya',
     items: [
-      { to: '/dashboard/laporan', label: 'Laporan', icon: BarChart3, tag: 'p1' },
+      { to: '/dashboard/laporan', label: 'Laporan', icon: BarChart3 },
       { to: '/dashboard/pengaturan', label: 'Pengaturan Proyek', icon: Settings2, tag: 'otoritas' },
     ],
   },

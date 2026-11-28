@@ -84,11 +84,6 @@ export function Sidebar({
                             <Lock {...iconProps(12)} className="shrink-0 text-ink-disabled" />
                           </Tooltip>
                         )}
-                        {item.tag === 'p1' && (
-                          <span className="rounded-full bg-sunken px-1.5 text-2xs leading-4 font-medium text-ink-muted">
-                            P1
-                          </span>
-                        )}
                         {item.countKey && (
                           <span
                             className={cn(

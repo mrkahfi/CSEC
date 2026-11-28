@@ -167,10 +167,10 @@ export function ProyekList() {
                         {p.status === 'closed' && <span className="mt-1 block text-2xs text-ink-disabled">hanya-baca</span>}
                       </TableCell>
                       <TableCell align="right" className="hidden md:table-cell">
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex flex-wrap justify-end gap-1.5">
                           {c.ins > 0 && <Badge tone="info" size="sm">{c.ins} inspeksi</Badge>}
                           {c.fnd > 0 && <Badge tone="warning" size="sm">{c.fnd} temuan</Badge>}
-                          {c.holds > 0 && <Badge tone="warning" size="sm">{c.holds} menunggu persetujuan</Badge>}
+                          {c.holds > 0 && <Badge tone="warning" size="sm">{c.holds} tahap kunci</Badge>}
                           {c.ins + c.fnd + c.holds === 0 && <span className="text-xs text-ink-disabled">-</span>}
                         </div>
                       </TableCell>

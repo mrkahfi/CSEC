@@ -91,7 +91,7 @@ export function KotakTindakan() {
                       <Badge tone="neutral" size="sm" className="font-mono">{projectCode(a.projectId)}</Badge>
                       {overdue && <Badge tone="danger" size="sm" icon={OctagonAlert}>Terlambat</Badge>}
                       {dueSoon && <Badge tone="warning" size="sm">Segera jatuh tempo</Badge>}
-                      <span className="ml-auto hidden items-center gap-1.5 text-xs font-semibold text-brand-700 opacity-0 transition-opacity group-hover:opacity-100 md:inline-flex rounded-md bg-brand-50 px-2 py-1">
+                      <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-line-subtle bg-sunken px-2.5 py-1 text-xs font-semibold text-ink-secondary transition-colors group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-700">
                         Buka berkas <ExternalLink {...iconProps(12)} strokeWidth={2} />
                       </span>
                     </div>

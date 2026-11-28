@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Camera,
   FileText,
@@ -13,6 +13,7 @@ import {
 import { Dialog } from '@/components/ui/Dialog'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { useToast } from '@/components/ui/Toast'
 import { iconProps } from '@/components/Icon'
 import { cn } from '@/lib/cn'
 
@@ -26,6 +27,11 @@ export interface EvidenceViewerModalProps {
 
 export function EvidenceViewerModal({ open, onClose, initialType = 'photo-rebar' }: EvidenceViewerModalProps) {
   const [activeTab, setActiveTab] = useState<EvidenceType>(initialType)
+  const toast = useToast()
+
+  useEffect(() => {
+    if (open) setActiveTab(initialType)
+  }, [open, initialType])
 
   if (!open) return null
 
@@ -51,7 +57,7 @@ export function EvidenceViewerModal({ open, onClose, initialType = 'photo-rebar'
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => alert('Simulasi unduh: Berkas tersimpan di perangkat.')}
+              onClick={() => toast({ tone: 'info', title: 'Simulasi unduh berkas', description: 'Demo tidak mengunduh berkas nyata ke perangkat.' })}
             >
               <Download {...iconProps(14)} /> Unduh Berkas
             </Button>
@@ -115,7 +121,7 @@ export function EvidenceViewerModal({ open, onClose, initialType = 'photo-rebar'
             )}
           >
             <FileText {...iconProps(13)} />
-            <span>Laporan Pengawasan LW-08-114</span>
+            <span>Laporan Pengawasan LHR-NAW-1030</span>
           </button>
         </div>
 
@@ -175,7 +181,7 @@ function RebarPhotoView() {
 
           {/* Viewfinder Kamera & Geotag Watermark Lapangan */}
           <div className="absolute top-3 left-3 text-white font-mono text-[10px] bg-black/60 px-2 py-1 rounded backdrop-blur-xs border border-white/10">
-            [REC] 4032x3024 · ISO 50 · 1/250s
+            [REC] 4032x3024 | ISO 50 | 1/250s
           </div>
 
           <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 px-2 py-1 rounded text-[10px] font-mono font-semibold">
@@ -184,11 +190,11 @@ function RebarPhotoView() {
 
           <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-white/90 font-mono text-[9px] bg-black/75 px-3 py-1.5 rounded-md backdrop-blur-xs border border-white/15">
             <div>
-              <p className="font-bold text-amber-300">CLUSTER NAWASENA · UNIT A-05 LANTAI 2 BALOK B2</p>
-              <p className="text-white/70">INSP-NW-2026-0142 · TERVERIFIKASI PENGAWAS</p>
+              <p className="font-bold text-amber-300">CLUSTER NAWASENA | UNIT A-05 LANTAI 2 BALOK B2</p>
+              <p className="text-white/70">INSP-NW-2026-0142 | TERVERIFIKASI PENGAWAS</p>
             </div>
             <div className="text-right">
-              <p>15-NOV-2026 14:32:18 WIB</p>
+              <p>27-NOV-2026 09:40 WIB</p>
               <p className="text-white/70">GPS: -6.2088, 106.8456 (±2m)</p>
             </div>
           </div>
@@ -203,16 +209,16 @@ function RebarPhotoView() {
             Pemasangan Beton Decking Tebal 25 mm
           </h4>
           <p className="mt-0.5 text-xs text-ink-muted">
-            Lingkup: Pembesian balok B2 & pelat Lantai 2 Unit A-05
+            Lingkup: Pembesian balok B2 &amp; pelat Lantai 2 Unit A-05
           </p>
         </div>
 
         <div className="space-y-2.5 text-xs">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block">Hasil Pengukuran</span>
-            <div className="mt-1 flex items-center gap-2">
-              <span className="font-mono text-base font-bold text-emerald-700">25.4 mm</span>
-              <span className="text-2xs text-ink-muted">Toleransi: 25 mm ± 5 mm (SPEC-CON-01 §5.3)</span>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="whitespace-nowrap font-mono text-base font-bold text-emerald-700 tnum">25.4 mm</span>
+              <span className="text-2xs text-ink-muted">Toleransi: 25 mm ± 5 mm (SPEC-NW-01 §5.3)</span>
             </div>
           </div>
 
@@ -230,7 +236,7 @@ function RebarPhotoView() {
           </div>
 
           <div className="pt-1 border-t border-line-subtle text-2xs text-ink-secondary space-y-1">
-            <p className="flex items-center gap-1.5"><Calendar size={12} className="text-ink-muted" /> 15 November 2026, 14:32 WIB</p>
+            <p className="flex items-center gap-1.5"><Calendar size={12} className="text-ink-muted" /> 27 November 2026, 09:40 WIB</p>
             <p className="flex items-center gap-1.5"><MapPin size={12} className="text-ink-muted" /> Lat: -6.208761, Long: 106.845620</p>
             <p className="flex items-center gap-1.5"><Camera size={12} className="text-ink-muted" /> Samsung XCover Pro (SM-G715FN)</p>
           </div>
@@ -238,7 +244,7 @@ function RebarPhotoView() {
 
         <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-950">
           <span className="font-bold block text-emerald-900">Catatan Pemeriksa:</span>
-          Tebal selimut beton merata dan spacer terikat kuat pada tulangan bawah. Sesuai gambar pembesian S-301 Rev C.
+          Tebal selimut beton merata dan spacer terikat kuat pada tulangan bawah. Sesuai gambar pembesian STR-A05 Rev C.
         </div>
       </div>
     </div>
@@ -277,7 +283,7 @@ function BeforePhotoView() {
           </div>
 
           <div className="absolute top-3 left-3 text-red-300 font-mono text-[10px] bg-red-950/80 px-2 py-1 rounded border border-red-500/40">
-            TEMUAN AKTIF · F-NW-021
+            TEMUAN AKTIF | F-NW-021
           </div>
 
           <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-white/90 font-mono text-[9px] bg-black/80 px-3 py-1.5 rounded-md border border-red-500/30">
@@ -286,7 +292,7 @@ function BeforePhotoView() {
               <p className="text-white/70">Tulangan menempel pada bekisting tanpa beton decking</p>
             </div>
             <div className="text-right">
-              <p>11-NOV-2026 11:20 WIB</p>
+              <p>24-NOV-2026 09:40 WIB</p>
               <p className="text-white/70">PEMERIKSAAN AWAL PENGAWAS</p>
             </div>
           </div>
@@ -299,9 +305,11 @@ function BeforePhotoView() {
           <h4 className="mt-1.5 text-sm font-bold text-ink leading-snug">
             Cover Tulangan di Bawah Spesifikasi
           </h4>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            Unit A-05 · Lantai 2 · Balok B2
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-2xs text-ink-muted">
+            <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-ink-secondary border border-line-subtle">Unit A-05</span>
+            <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-ink-secondary border border-line-subtle">Lantai 2</span>
+            <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-ink-secondary border border-line-subtle">Balok B2</span>
+          </div>
         </div>
 
         <div className="rounded-lg bg-red-50 border border-red-200 p-2.5 text-xs text-red-950 space-y-1">
@@ -448,9 +456,9 @@ function DailySupervisorReportView() {
         </div>
         <div className="text-right">
           <span className="font-mono text-xs font-bold bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
-            LW-08-114
+            LHR-NAW-1030
           </span>
-          <p className="text-2xs text-slate-500 mt-1">14 November 2026</p>
+          <p className="text-2xs text-slate-500 mt-1">27 November 2026</p>
         </div>
       </div>
 

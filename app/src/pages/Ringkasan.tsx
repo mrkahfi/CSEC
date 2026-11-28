@@ -214,13 +214,13 @@ function AttentionCard({ p }: { p: Project }) {
           )}>
             {p.code}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <Link to={`/dashboard/proyek/${p.id}`} className="block truncate text-sm font-bold text-ink hover:text-brand-700 transition-colors">
               {p.name}
             </Link>
-            <div className="flex items-center gap-2 text-2xs text-ink-muted">
-              <span className="flex items-center gap-0.5"><MapPin {...iconProps(10)} /> {p.location}</span>
-              <span className="flex items-center gap-0.5"><User {...iconProps(10)} /> {p.pm}</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-2xs text-ink-muted">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap"><MapPin {...iconProps(10)} /> {p.location}</span>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap"><User {...iconProps(10)} /> {p.pm}</span>
             </div>
           </div>
         </div>
@@ -639,7 +639,7 @@ export function Ringkasan() {
       <PageBody className="space-y-6">
         {/* Metrik portofolio: klik ke register terfilter */}
         {loading ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
             {Array.from({ length: 7 }).map((_, i) => (
               <div key={i} className="rounded-xl border border-line-subtle bg-surface p-4 shadow-xs">
                 <Skeleton className="h-2.5 w-20" />
@@ -649,7 +649,7 @@ export function Ringkasan() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
             {tiles.map((t) => (
               <StatTile
                 key={t.label}

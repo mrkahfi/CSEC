@@ -125,7 +125,7 @@ export function Pengaturan() {
             aria-label="Pilih proyek"
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            wrapperClassName="w-72"
+            wrapperClassName="w-80"
           >
             {PROJECTS.map((p) => <option key={p.id} value={p.id}>[{p.code}] {p.name}</option>)}
           </Select>

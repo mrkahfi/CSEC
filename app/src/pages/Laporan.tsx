@@ -132,7 +132,7 @@ export function Laporan() {
     <>
       <PageHeader
         title="Laporan"
-        meta={<Badge tone="warning" size="sm">P1</Badge>}
+        meta={<Badge tone="neutral" size="sm" className="tnum">{PROJECTS.length} proyek</Badge>}
       />
 
       <PageBody className="space-y-5">
@@ -237,13 +237,11 @@ export function Laporan() {
                           )}
                           <span className="truncate text-sm font-semibold text-ink">{i.activityType ?? i.title}</span>
                         </div>
-                        <p className="text-2xs text-ink-muted">
-                          <span className="font-semibold text-ink-secondary">{projectCode(i.projectId)}</span>
-                          <span className="mx-1 text-ink-disabled">·</span>
-                          <span className="font-mono text-ink-secondary">[{i.targetScope}]</span>
-                          <span className="mx-1 text-ink-disabled">·</span>
-                          <span>{i.location}</span>
-                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-2xs text-ink-muted">
+                          <span className="rounded bg-sunken px-1.5 py-0.2 font-mono font-semibold text-ink-secondary border border-line-subtle">{projectCode(i.projectId)}</span>
+                          <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-ink-secondary border border-line-subtle">{i.targetScope}</span>
+                          <span className="truncate">{i.location}</span>
+                        </div>
                       </div>
                     </div>
                     <Button size="xs" variant="secondary" onClick={() => setPrintId(i.id)}>

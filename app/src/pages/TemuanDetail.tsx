@@ -208,10 +208,25 @@ export function TemuanDetail() {
       />
 
       <PageBody className="space-y-5">
-        <Callout tone={status.tone === 'neutral' ? 'info' : status.tone} icon={status.icon} title={`Status: ${status.label}`}>
-          {status.description}
-          {overdue && f.dueAt && <> <strong>Jatuh tempo {formatRelative(f.dueAt)}, terlambat.</strong></>}
-        </Callout>
+        <Callout
+          tone={overdue ? 'danger' : status.tone === 'neutral' ? 'info' : status.tone}
+          icon={status.icon}
+          title={`Status: ${status.label}`}
+          actions={
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-ink-muted font-medium">Penanggung jawab:</span>
+              <span className="rounded bg-sunken px-1.5 py-0.5 font-medium text-ink-secondary border border-line-subtle">{f.assignee}</span>
+              {f.dueAt && (
+                <span className={cn(
+                  'rounded px-1.5 py-0.5 font-mono text-2xs font-bold border',
+                  overdue ? 'bg-red-50 text-red-800 border-red-200' : 'bg-amber-50 text-amber-800 border-amber-200',
+                )}>
+                  target {formatRelative(f.dueAt)}{overdue ? ' (Terlambat)' : ''}
+                </span>
+              )}
+            </div>
+          }
+        />
 
         <div className="grid items-start gap-4 lg:grid-cols-3">
           {/* KOLOM UTAMA */}
@@ -298,8 +313,8 @@ export function TemuanDetail() {
                         {f.rootCause.category}
                       </span>
                       <span className="font-semibold text-ink">{f.rootCause.component}</span>
-                      <span className="text-ink-secondary">— {f.rootCause.trigger}</span>
                     </div>
+                    <p className="text-xs text-ink-secondary">{f.rootCause.trigger}</p>
                   </div>
                 ) : f.suspectedCause ? (
                   <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50/60 p-3">
@@ -459,7 +474,7 @@ export function TemuanDetail() {
                           <Link to={`/dashboard/proyek/${r.projectId}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
                             <FileText {...iconProps(11)} />
                             <span className="font-mono">{r.ref}</span>
-                            <span className="tnum text-ink-muted">· {formatRelative(r.at)}</span>
+                            <span className="rounded bg-sunken px-1.5 py-0.2 tnum text-2xs text-ink-muted border border-line-subtle">{formatRelative(r.at)}</span>
                           </Link>
                         </li>
                       ))}

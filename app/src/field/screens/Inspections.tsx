@@ -1067,10 +1067,14 @@ export function Conduct() {
 
             <div className="rounded-xl border border-line-subtle bg-sunken p-3.5">
               <p className="text-2xs font-semibold tracking-wider text-ink-muted uppercase">Ringkasan</p>
-              <p className="mt-1 text-sm leading-5 text-ink-secondary">
-                {checkedCount}/{totalCount} butir diperiksa · {issues.length} masalah · {photos} foto ·
-                keputusan {DECISIONS.find((d) => d.status === (decision ?? (anyIssue ? 'correction_required' : 'accepted')))!.outcome}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <Badge size="sm" tone="neutral" className="tnum">{checkedCount}/{totalCount} butir diperiksa</Badge>
+                <Badge size="sm" tone={issues.length > 0 ? 'warning' : 'neutral'} className="tnum">{issues.length} masalah</Badge>
+                <Badge size="sm" tone="neutral" className="tnum">{photos} foto</Badge>
+                <Badge size="sm" tone={anyIssue || decision === 'correction_required' ? 'warning' : 'success'}>
+                  {DECISIONS.find((d) => d.status === (decision ?? (anyIssue ? 'correction_required' : 'accepted')))!.outcome}
+                </Badge>
+              </div>
             </div>
           </div>
         )}

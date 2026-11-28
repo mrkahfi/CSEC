@@ -12,7 +12,7 @@ import { iconProps } from '@/components/Icon'
 import { Dialog } from '@/components/ui/Dialog'
 import { Badge } from '@/components/ui/Badge'
 import { formatDate } from '@/lib/format'
-import { projectName, type ProjectUnit } from '@/demo/data'
+import { FINDINGS, INSPECTIONS, projectName, type ProjectUnit } from '@/demo/data'
 
 export interface UnitDetailModalProps {
   unit: ProjectUnit | null
@@ -48,15 +48,13 @@ export function UnitDetailModal({ unit, open, onClose }: UnitDetailModalProps) {
         </div>
       }
       description={
-        <span className="flex items-center gap-2 text-xs text-ink-muted mt-0.5">
+        <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted mt-1">
           <span className="flex items-center gap-1 font-medium text-ink-secondary">
             <Building2 {...iconProps(12)} /> {projectName(unit.projectId)}
           </span>
-          <span aria-hidden>•</span>
           <span className="flex items-center gap-1">
             <MapPin {...iconProps(12)} /> {unit.blockOrZone}
           </span>
-          <span aria-hidden>•</span>
           <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-[10px] text-ink-muted border border-line-subtle">
             {unit.type}
           </span>
@@ -117,8 +115,9 @@ export function UnitDetailModal({ unit, open, onClose }: UnitDetailModalProps) {
                   <button
                     type="button"
                     onClick={() => {
+                      const target = INSPECTIONS.find((i) => i.ref === unit.activeInspectionRef)
                       onClose()
-                      navigate('/dashboard/inspeksi/insp-nw-0142')
+                      navigate(target ? `/dashboard/inspeksi/${target.id}` : `/dashboard/inspeksi?proyek=${unit.projectId}`)
                     }}
                     className="mt-2 flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline cursor-pointer"
                   >
@@ -149,8 +148,9 @@ export function UnitDetailModal({ unit, open, onClose }: UnitDetailModalProps) {
                   <button
                     type="button"
                     onClick={() => {
+                      const target = FINDINGS.find((f) => f.ref === unit.openFindingRef)
                       onClose()
-                      navigate('/dashboard/temuan/f-nw-021')
+                      navigate(target ? `/dashboard/temuan/${target.id}` : `/dashboard/temuan?proyek=${unit.projectId}`)
                     }}
                     className="mt-2 flex items-center gap-1 text-xs font-semibold text-orange-700 hover:text-orange-800 hover:underline cursor-pointer"
                   >

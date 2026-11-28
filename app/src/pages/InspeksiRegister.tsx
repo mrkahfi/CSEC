@@ -108,7 +108,7 @@ export function InspeksiRegister() {
         <div className="flex flex-wrap items-center gap-3">
           <SearchInput
             aria-label="Cari inspeksi"
-            placeholder="ID, aktivitas, lokasi, pengirim, dokumen…"
+            placeholder="Cari ID, aktivitas, lokasi…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="w-80"
@@ -194,17 +194,16 @@ export function InspeksiRegister() {
           />
         ) : (
           <TableContainer>
-            {/* Layout fixed + min-w: kolom nowrap (pill status) tak bisa menyusut di auto layout, sehingga register ini pakai lebar eksplisit. */}
-            <Table className="table-fixed min-w-[1000px]">
+            <Table className="min-w-[1000px]">
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell width="165px">Referensi</TableHeaderCell>
-                  <TableHeaderCell width="80px" className="hidden 2xl:table-cell">Proyek</TableHeaderCell>
-                  <TableHeaderCell width="260px">Lingkup & lokasi</TableHeaderCell>
-                  <TableHeaderCell width="165px" className="hidden lg:table-cell">Jenis pemeriksaan</TableHeaderCell>
-                  <TableHeaderCell width="235px">Status</TableHeaderCell>
-                  <TableHeaderCell width="160px" className="hidden 2xl:table-cell">Pengirim & peninjau</TableHeaderCell>
-                  <TableHeaderCell width="190px">Tindakan berikutnya</TableHeaderCell>
+                  <TableHeaderCell minWidth="155px">Referensi</TableHeaderCell>
+                  <TableHeaderCell minWidth="72px" className="hidden 2xl:table-cell">Proyek</TableHeaderCell>
+                  <TableHeaderCell minWidth="240px">Lingkup & lokasi</TableHeaderCell>
+                  <TableHeaderCell minWidth="205px" className="hidden lg:table-cell">Jenis pemeriksaan</TableHeaderCell>
+                  <TableHeaderCell minWidth="195px">Status</TableHeaderCell>
+                  <TableHeaderCell minWidth="160px" className="hidden 2xl:table-cell">Pengirim & peninjau</TableHeaderCell>
+                  <TableHeaderCell minWidth="195px">Tindakan berikutnya</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -233,11 +232,10 @@ export function InspeksiRegister() {
                               {i.activityType ?? i.title}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5 text-2xs text-ink-muted">
+                          <div className="flex flex-wrap items-center gap-1.5 text-2xs text-ink-muted">
                             <span className="rounded bg-sunken px-1.5 py-0.2 font-mono text-[10px] text-ink-secondary border border-line-subtle">
                               {i.targetScope}
                             </span>
-                            <span className="text-ink-disabled">·</span>
                             <span className="flex items-center gap-1 truncate max-w-56"><MapPin {...iconProps(11)} /> {i.location}</span>
                           </div>
                         </div>
