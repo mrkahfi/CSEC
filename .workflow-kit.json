@@ -1,0 +1,67 @@
+{
+  "version": "1.1.0",
+  "installedAt": "2026-11-28T12:04:16.301Z",
+  "config": {
+    "name": "csec",
+    "id": "csec",
+    "description": "",
+    "scopes": [
+      {
+        "name": "infra",
+        "path": "docker/, .github/, scripts/",
+        "notes": "Build, deploy, CI/CD"
+      },
+      {
+        "name": "docs",
+        "path": "docs/",
+        "notes": "Documentation"
+      },
+      {
+        "name": "workspace",
+        "path": "root config files",
+        "notes": "Tooling, workspace config"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/pickup-task/SKILL.md": "managed",
+    ".agents/skills/record-milestone/SKILL.md": "managed",
+    ".agents/skills/write-adr/SKILL.md": "managed",
+    ".agents/skills/write-task/SKILL.md": "managed",
+    ".aiassistant/rules/project-guidelines.md": "managed",
+    ".claude/helpers/graft-hooks.cjs": "managed",
+    ".claude/helpers/graft-statusline.cjs": "managed",
+    ".claude/settings.json": "managed",
+    ".claude/skills/graft/SKILL.md": "managed",
+    ".claude/skills/pickup-task.md": "managed",
+    ".claude/skills/reconcile.md": "managed",
+    ".claude/skills/record-milestone.md": "managed",
+    ".claude/skills/write-adr.md": "managed",
+    ".claude/skills/write-task.md": "managed",
+    ".commitlintrc.json": "managed",
+    ".cursor/rules/commit-messages.mdc": "managed",
+    ".gemini/settings.json": "managed",
+    ".gitmessage": "managed",
+    ".husky/commit-msg": "seed",
+    ".husky/pre-commit": "seed",
+    ".husky/pre-push": "seed",
+    ".mcp.json": "managed",
+    "AGENTS.md": "seed-kept",
+    "CLAUDE.md": "seed-kept",
+    "GEMINI.md": "managed",
+    "docs/COMMIT_CONVENTION.md": "managed",
+    "docs/GLOSSARY.md": "seed",
+    "docs/PROJECT-MAP.md": "seed",
+    "docs/WORKTREE_WORKFLOW.md": "seed",
+    "docs/decisions/ADR-TEMPLATE.md": "managed",
+    "docs/design/.gitkeep": "seed",
+    "docs/infra/.gitkeep": "seed",
+    "docs/milestones/CHANGELOG.md": "seed",
+    "docs/milestones/MILESTONE-TEMPLATE.md": "managed",
+    "docs/tasks/TASK-INDEX.md": "seed",
+    "docs/tasks/TASK-TEMPLATE.md": "managed",
+    "scripts/check-commit-footers.sh": "managed",
+    "scripts/check-test-files.sh": "managed",
+    "scripts/gh_create_issues.py": "seed"
+  }
+}
