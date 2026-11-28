@@ -2,6 +2,7 @@ import {
   createContext, useCallback, useContext, useMemo, useState, type ReactNode,
 } from 'react'
 import { normalizeProjectId } from '@/demo/data'
+import { publishFieldSync } from '@/demo/syncBridge'
 import {
   F_ACTIVITIES, F_EVENTS, F_FINDINGS, F_INBOX, F_REPORTS, F_INSPECTIONS,
   type FActivity, type FEvent, type FFinding, type FInboxItem, type FReport, type FInspection,
@@ -98,6 +99,7 @@ export function FieldProvider({ children }: { children: ReactNode }) {
   const resetDemo = useCallback(() => {
     setState(seed())
     setEpoch((e) => e + 1)
+    publishFieldSync({ type: 'demo_reset', at: new Date().toISOString() })
   }, [])
 
   const value = useMemo<FieldState>(
@@ -105,9 +107,30 @@ export function FieldProvider({ children }: { children: ReactNode }) {
       ...state,
       persona, setPersona,
       projectId, setProjectId,
-      setInspections: (updater) => setState((s) => ({ ...s, inspections: typeof updater === 'function' ? (updater as (w: FInspection[]) => FInspection[])(s.inspections) : updater })),
-      setFindings: (updater) => setState((s) => ({ ...s, findings: typeof updater === 'function' ? (updater as (f: FFinding[]) => FFinding[])(s.findings) : updater })),
-      setReports: (updater) => setState((s) => ({ ...s, reports: typeof updater === 'function' ? (updater as (r: FReport[]) => FReport[])(s.reports) : updater })),
+      setInspections: (updater) => setState((s) => {
+        const next = typeof updater === 'function' ? (updater as (w: FInspection[]) => FInspection[])(s.inspections) : updater
+        const changed = next.find((n, idx) => s.inspections[idx]?.status !== n.status)
+        if (changed) {
+          const inspStatus = changed.status === 'accepted' ? 'accepted' : changed.status === 'correction_required' ? 'correction' : 'review'
+          publishFieldSync({ type: 'inspection_updated', inspStatus, title: `${changed.ref} → ${changed.status}`, at: new Date().toISOString() })
+        }
+        return { ...s, inspections: next }
+      }),
+      setFindings: (updater) => setState((s) => {
+        const next = typeof updater === 'function' ? (updater as (f: FFinding[]) => FFinding[])(s.findings) : updater
+        const changed = next.find((n, idx) => s.findings[idx]?.status !== n.status)
+        if (changed) {
+          publishFieldSync({ type: 'finding_updated', title: `${changed.ref} → ${changed.status}`, at: new Date().toISOString() })
+        }
+        return { ...s, findings: next }
+      }),
+      setReports: (updater) => setState((s) => {
+        const next = typeof updater === 'function' ? (updater as (r: FReport[]) => FReport[])(s.reports) : updater
+        if (next.length > s.reports.length) {
+          publishFieldSync({ type: 'report_submitted', title: `${next[0].ref} dikirim dari lapangan`, at: new Date().toISOString() })
+        }
+        return { ...s, reports: next }
+      }),
       setActivities: (updater) => setState((s) => ({ ...s, activities: typeof updater === 'function' ? (updater as (a: FActivity[]) => FActivity[])(s.activities) : updater })),
       setEvents: (updater) => setState((s) => ({ ...s, events: typeof updater === 'function' ? (updater as (e: FEvent[]) => FEvent[])(s.events) : updater })),
       setInbox: (updater) => setState((s) => ({ ...s, inbox: typeof updater === 'function' ? (updater as (i: FInboxItem[]) => FInboxItem[])(s.inbox) : updater })),

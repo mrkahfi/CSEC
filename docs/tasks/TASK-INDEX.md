@@ -56,3 +56,16 @@
 | [TASK-FIELD-002](./field/TASK-FIELD-002-mobile-ergonomics-and-truncations.md) | Fix mobile card truncations and add tap-first inputs + photo capture | FO-11 / FO-18 / FO-33 | 🔴 | M | ✅ | — |
 | [TASK-WEB-001](./web/TASK-WEB-001-web-layout-and-tour-dock.md) | Fix Ringkasan truncations, InspeksiRegister ID wrapping, and DemoTour dock | FR-OV-02 / FR-IN-01 | 🔴 | S | ✅ | — |
 | [TASK-WEB-002](./web/TASK-WEB-002-role-cues-and-cross-module-sync.md) | Add role-aware row cues and cross-module Field-to-Dashboard sync | FR-NO-01 / FR-IN-05 | 🟠 | M | ✅ | — |
+
+---
+
+## M002 — UX Revamp, Visual Assets & Live Cross-Module Sync
+
+> Milestone doc: [M002-ux-revamp-and-live-sync.md](../milestones/M002-ux-revamp-and-live-sync.md)
+
+| Task | Title | PRD Ref | Priority | Complexity | Status | Issue |
+|:---|:---|:---|:---:|:---:|:---:|:---:|
+| [TASK-WEB-003](./web/TASK-WEB-003-kpi-hierarchy-actions-and-reports.md) | Differentiate KPI hierarchy, add KotakTindakan quick actions, expand Laporan previews | FR-OV-01 / FR-NO-01 / FR-RE-01 | 🟠 | M | ✅ | — |
+| [TASK-FIELD-003](./field/TASK-FIELD-003-steppers-and-qc-cross-project.md) | Add manpower steppers, QcHome cross-project toggle, and RKO verification seed | FO-06 / FO-12 | 🟠 | S | ✅ | — |
+| [TASK-FIELD-004](./field/TASK-FIELD-004-real-site-photo-assets.md) | Replace camera placeholders with realistic construction site photo assets | FO-32 / FR-ID-07 | 🟠 | M | ✅ | — |
+| [TASK-WEB-004](./web/TASK-WEB-004-broadcast-channel-live-sync.md) | Unify FieldContext and DemoContext via BroadcastChannel live sync | PRD §18 | 🟡 | M | ✅ | — |

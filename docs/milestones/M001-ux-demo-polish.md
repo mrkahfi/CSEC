@@ -1,7 +1,7 @@
 # M001: UX & Demo Polish
 
-**Status:** `In Progress`  
-**Period:** 2026-11-28 → Ongoing  
+**Status:** `Done`  
+**Period:** 2026-11-28 → 2026-11-28  
 **Apps / Packages Affected:** `app` (Web Dashboard + Field Operations App)  
 **Linked Design Docs:** [01-ux-product-audit.md](../design/01-ux-product-audit.md)  
 **Linked Tasks:** See [TASK-INDEX.md](../tasks/TASK-INDEX.md) under `M001`.

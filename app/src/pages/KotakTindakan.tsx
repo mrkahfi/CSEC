@@ -73,11 +73,22 @@ export function KotakTindakan() {
               const k = ACTION_KIND[a.kind]
               const overdue = !!a.dueAt && new Date(a.dueAt).getTime() < Date.now()
               const dueSoon = !!a.dueAt && !overdue && new Date(a.dueAt).getTime() - Date.now() < 36 * 3600e3
+              const targetUrl = a.record.type === 'inspection' ? `/dashboard/inspeksi/${a.record.id}` : a.record.type === 'finding' ? `/dashboard/temuan/${a.record.id}` : `/dashboard/proyek/${a.projectId}?titik=${a.record.id}`
+              const quickLabel =
+                a.kind === 'review' || a.kind === 'external'
+                  ? 'Catat Keputusan'
+                  : a.kind === 'verify'
+                    ? 'Verifikasi'
+                    : a.kind === 'clarify'
+                      ? 'Lengkapi'
+                      : 'Tindak Lanjut'
               return (
                 <li key={a.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(a.record.type === 'inspection' ? `/dashboard/inspeksi/${a.record.id}` : a.record.type === 'finding' ? `/dashboard/temuan/${a.record.id}` : `/dashboard/proyek/${a.projectId}?titik=${a.record.id}`)}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate(targetUrl)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(targetUrl) } }}
                     className={cn(
                       'group block w-full cursor-pointer rounded-xl border bg-surface p-5 text-left shadow-xs transition-all',
                       overdue ? 'border-red-200 hover:border-red-300 hover:shadow-sm' : 'border-line-subtle hover:border-line-strong hover:shadow-sm',
@@ -91,9 +102,18 @@ export function KotakTindakan() {
                       <Badge tone="neutral" size="sm" className="font-mono">{projectCode(a.projectId)}</Badge>
                       {overdue && <Badge tone="danger" size="sm" icon={OctagonAlert}>Terlambat</Badge>}
                       {dueSoon && <Badge tone="warning" size="sm">Segera jatuh tempo</Badge>}
-                      <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-line-subtle bg-sunken px-2.5 py-1 text-xs font-semibold text-ink-secondary transition-colors group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-700">
-                        Buka berkas <ExternalLink {...iconProps(12)} strokeWidth={2} />
-                      </span>
+                      <div className="ml-auto flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); navigate(targetUrl) }}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-brand-700"
+                        >
+                          {quickLabel}
+                        </button>
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-line-subtle bg-sunken px-2.5 py-1 text-xs font-semibold text-ink-secondary transition-colors group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-700">
+                          Buka berkas <ExternalLink {...iconProps(12)} strokeWidth={2} />
+                        </span>
+                      </div>
                     </div>
                     <p className="mt-2.5 text-md font-semibold text-ink">{a.title}</p>
                     <p className="mt-1 text-sm text-ink-secondary">{a.detail}</p>
@@ -105,7 +125,7 @@ export function KotakTindakan() {
                         </span>
                       )}
                     </div>
-                  </button>
+                  </div>
                 </li>
               )
             })}

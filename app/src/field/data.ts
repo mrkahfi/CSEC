@@ -1072,13 +1072,24 @@ export const F_FINDINGS: FFinding[] = [
     location: 'Ruko 03 — Lantai 2 · Shaft Pipa',
     responsible: 'PT Tri Daya Bangun · MEP',
     dueAt: aheadH(72),
-    status: 'assigned',
+    status: 'verification_pending',
+    response: {
+      at: agoH(3),
+      by: 'Andi Pratama',
+      desc: 'Jalur pipa PPR sudah digeser dengan bracket baru; jarak bersih ke tray kabel terukur 32 cm.',
+      evidence: [
+        { id: 'fe3b', kind: 'photo', title: 'Jarak pipa & tray kabel sudah 32 cm', meta: 'Sesudah perbaikan', cat: 'temuan', phase: 'after' },
+      ],
+      evidenceCount: 1,
+    },
     evidence: [
       { id: 'fe3', kind: 'photo', title: 'Jarak pipa vs kabel di shaft', meta: 'Sebelum perbaikan', cat: 'temuan', phase: 'before' },
+      { id: 'fe3b', kind: 'photo', title: 'Jarak pipa & tray kabel sudah 32 cm', meta: 'Sesudah perbaikan', cat: 'temuan', phase: 'after' },
     ],
     timeline: [
       { id: 'f2', at: agoD(2), actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Temuan dicatat dari inspeksi shaft', kind: 'finding' },
       { id: 'f3', at: agoD(1), actor: 'Andi Pratama', role: 'Site Engineer', title: 'Ditugaskan penataan ulang ke mandor MEP', kind: 'action' },
+      { id: 'f3b', at: agoH(3), actor: 'Andi Pratama', role: 'Site Engineer', title: 'Bukti perbaikan 32 cm dikirim untuk verifikasi QC', kind: 'action' },
     ],
   },
   {

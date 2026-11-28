@@ -84,8 +84,18 @@ export function StatTile({
     </>
   )
 
+  const topBorder =
+    emphasis === 'danger'
+      ? 'border-t-2 border-t-red-500'
+      : emphasis === 'warning'
+        ? 'border-t-2 border-t-amber-500'
+        : emphasis === 'success'
+          ? 'border-t-2 border-t-emerald-500'
+          : ''
+
   const cls = cn(
     'rounded-lg border border-line-subtle bg-surface p-4 text-left shadow-xs transition-[border-color,box-shadow] duration-100',
+    topBorder,
     onClick &&
       'cursor-pointer hover:border-line-strong hover:shadow-sm focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/15',
     className,

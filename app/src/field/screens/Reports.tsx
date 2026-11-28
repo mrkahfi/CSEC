@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   CalendarDays, CircleCheck, CircleAlert, ClipboardPen, CloudSun,
-  FilePenLine, FileText, HardHat, Package, Plus, Send, TriangleAlert, Users,
+  FilePenLine, FileText, HardHat, Minus, Package, Plus, Send, TriangleAlert, Users,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { iconProps } from '@/components/Icon'
@@ -361,14 +361,39 @@ export function ReportWizard() {
               >
                 <span className="inline-flex items-center gap-1"><Users {...iconProps(12)} /> Tenaga kerja</span>
               </SectionTitle>
-              {manpower.map((m, i) => (
-                <MCard key={i} className="grid grid-cols-2 gap-2 p-3">
-                  <Field label="Perusahaan"><Input value={m.company} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, company: e.target.value } : x))} placeholder="PT Tri Daya Bangun" /></Field>
-                  <Field label="Jumlah"><Input value={m.count} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, count: e.target.value } : x))} inputMode="numeric" placeholder="0" /></Field>
-                  <Field label="Keahlian" className="col-span-2"><Input value={m.trade} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, trade: e.target.value } : x))} placeholder="Pembesiang" /></Field>
-                  <Field label="Area" className="col-span-2"><Input value={m.area} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, area: e.target.value } : x))} placeholder="Lantai 2" /></Field>
-                </MCard>
-              ))}
+              {manpower.map((m, i) => {
+                const countNum = Math.max(0, Number(m.count) || 0)
+                const stepCount = (delta: number) =>
+                  setManpower((l) => l.map((x, j) => j === i ? { ...x, count: String(Math.max(0, countNum + delta)) } : x))
+                return (
+                  <MCard key={i} className="grid grid-cols-2 gap-2 p-3">
+                    <Field label="Perusahaan"><Input value={m.company} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, company: e.target.value } : x))} placeholder="PT Tri Daya Bangun" /></Field>
+                    <Field label="Jumlah">
+                      <div className="flex h-10 items-center justify-between rounded-lg border border-line bg-surface px-1">
+                        <button
+                          type="button"
+                          onClick={() => stepCount(-1)}
+                          aria-label={`Kurangi jumlah ${m.trade || i + 1}`}
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-sunken text-ink-secondary active:bg-hover"
+                        >
+                          <Minus {...iconProps(14)} />
+                        </button>
+                        <span className="tnum font-mono text-sm font-semibold text-ink">{countNum}</span>
+                        <button
+                          type="button"
+                          onClick={() => stepCount(1)}
+                          aria-label={`Tambah jumlah ${m.trade || i + 1}`}
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-brand-50 text-brand-700 active:bg-brand-100"
+                        >
+                          <Plus {...iconProps(14)} />
+                        </button>
+                      </div>
+                    </Field>
+                    <Field label="Keahlian" className="col-span-2"><Input value={m.trade} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, trade: e.target.value } : x))} placeholder="Pembesian" /></Field>
+                    <Field label="Area" className="col-span-2"><Input value={m.area} onChange={(e) => setManpower((l) => l.map((x, j) => j === i ? { ...x, area: e.target.value } : x))} placeholder="Lantai 2" /></Field>
+                  </MCard>
+                )
+              })}
             </section>
             <section className="space-y-2">
               <SectionTitle><span className="inline-flex items-center gap-1"><HardHat {...iconProps(12)} /> Peralatan utama</span></SectionTitle>

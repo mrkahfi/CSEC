@@ -609,7 +609,7 @@ function UnitOverviewSection() {
 export function Ringkasan() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
-  const { scenario, activeProjectId } = useDemo()
+  const { scenario, activeProjectId, syncedFieldEvents } = useDemo()
   const c = portfolioCounts()
   if (scenario.holdPointReleased) {
     c.stagesAwaitingApproval = 0
@@ -645,6 +645,11 @@ export function Ringkasan() {
         meta={
           <>
             <Badge tone="brand" icon={Database}>Data demo</Badge>
+            {syncedFieldEvents.length > 0 && syncedFieldEvents[0].type !== 'demo_reset' && (
+              <Badge tone="success" size="sm" dot>
+                Sinkronisasi lapangan ({syncedFieldEvents[0].title})
+              </Badge>
+            )}
             {activeProjectId !== 'all' && (
               <Badge tone="neutral" size="sm">{projectName(activeProjectId)}</Badge>
             )}
@@ -680,30 +685,37 @@ export function Ringkasan() {
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {healthTiles.map((t) => (
-                <StatTile
-                  key={t.label}
-                  label={t.label}
-                  value={t.value}
-                  icon={t.icon}
-                  emphasis={t.emphasis}
-                  onClick={() => navigate(t.to)}
-                />
-              ))}
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Volume &amp; Kesehatan Portofolio</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {healthTiles.map((t) => (
+                  <StatTile
+                    key={t.label}
+                    label={t.label}
+                    value={t.value}
+                    icon={t.icon}
+                    emphasis={t.emphasis}
+                    onClick={() => navigate(t.to)}
+                  />
+                ))}
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {queueTiles.map((t) => (
-                <StatTile
-                  key={t.label}
-                  label={t.label}
-                  value={t.value}
-                  icon={t.icon}
-                  emphasis={t.emphasis}
-                  onClick={() => navigate(t.to)}
-                />
-              ))}
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Antrean Tindakan &amp; Bottleneck</p>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {queueTiles.map((t) => (
+                  <StatTile
+                    key={t.label}
+                    label={t.label}
+                    value={t.value}
+                    icon={t.icon}
+                    emphasis={t.emphasis}
+                    onClick={() => navigate(t.to)}
+                    className="bg-sunken/30"
+                  />
+                ))}
+              </div>
             </div>
           </div>
         )}

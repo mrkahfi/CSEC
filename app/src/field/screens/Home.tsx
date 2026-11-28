@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   AlarmClock, ArrowRight, BadgeCheck, ClipboardCheck, ClipboardList,
@@ -10,7 +11,7 @@ import { INSPECTION_STATUS, POINT_TYPE } from '@/components/status'
 import { formatRelative } from '@/lib/format'
 import { useField } from '@/field/FieldContext'
 import { CHECKLIST_POINTS } from '@/field/data'
-import { MCard, Screen, SectionTitle, TopBar, useSheet } from '@/field/ui'
+import { MCard, Screen, SectionTitle, Segmented, TopBar, useSheet } from '@/field/ui'
 import {
   ActivityRow, FindingCard, greeting, ProjectChip,
   QuickTile, SeeAll, todayLabel, InspectionCard,
@@ -197,11 +198,13 @@ function EngineerHome() {
 function QcHome() {
   const { projectId, inspections, findings } = useField()
   const navigate = useNavigate()
+  const [scopeAll, setScopeAll] = useState(false)
 
-  const scheduledToday = inspections.filter((w) => w.projectId === projectId && w.status === 'scheduled')
-  const queue = inspections.filter((w) => w.projectId === projectId && ['submitted', 'clarification_required'].includes(w.status))
-  const reinspections = inspections.filter((w) => w.projectId === projectId && w.status === 'reinspection_requested')
-  const toVerify = findings.filter((f) => f.projectId === projectId && ['verification_pending', 'action_submitted'].includes(f.status))
+  const matchProject = (pid: string) => scopeAll || pid === projectId
+  const scheduledToday = inspections.filter((w) => matchProject(w.projectId) && w.status === 'scheduled')
+  const queue = inspections.filter((w) => matchProject(w.projectId) && ['submitted', 'clarification_required'].includes(w.status))
+  const reinspections = inspections.filter((w) => matchProject(w.projectId) && w.status === 'reinspection_requested')
+  const toVerify = findings.filter((f) => matchProject(f.projectId) && ['verification_pending', 'action_submitted'].includes(f.status))
 
   return (
     <Screen
@@ -209,7 +212,17 @@ function QcHome() {
       className="px-4 pt-4 pb-6"
     >
       <div className="space-y-5">
-        <ProjectChip projectId={projectId} />
+        <div className="space-y-2">
+          <ProjectChip projectId={projectId} />
+          <Segmented<'current' | 'all'>
+            value={scopeAll ? 'all' : 'current'}
+            onChange={(v) => setScopeAll(v === 'all')}
+            options={[
+              { value: 'current', label: 'Proyek ini' },
+              { value: 'all', label: 'Semua proyek' },
+            ]}
+          />
+        </div>
 
         {/* Terjadwal hari ini */}
         <section className="space-y-2">

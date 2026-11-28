@@ -7,6 +7,7 @@ import {
   TriangleAlert, X,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { resolveSitePhotoUrl } from '@/lib/sitePhotos'
 import { Icon, iconProps } from '@/components/Icon'
 import { IconButton } from '@/components/ui/IconButton'
 import type { FEvidence, FPhoto } from '@/field/data'
@@ -294,12 +295,13 @@ const STATE_LABEL = {
 export function PhotoTile({
   photo, onClick, className,
 }: {
-  photo: Pick<FPhoto, 'title' | 'state' | 'gradient' | 'cat' | 'phase'>
+  photo: Pick<FPhoto, 'title' | 'state' | 'gradient' | 'cat' | 'phase'> & { projectId?: string }
   onClick?: () => void
   className?: string
 }) {
   const state = photo.state ?? 'ok'
   const overlay = STATE_LABEL[state]
+  const imgUrl = state === 'ok' ? resolveSitePhotoUrl(photo.title, photo.projectId) : null
   return (
     <button
       type="button"
@@ -312,14 +314,20 @@ export function PhotoTile({
         className,
       )}
     >
+      {imgUrl && (
+        <>
+          <img src={imgUrl} alt={photo.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-105" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-950/20 to-transparent" />
+        </>
+      )}
       {state === 'ok' ? (
-        <span className="text-gray-400">
+        <span className={cn('relative', imgUrl ? 'text-white/90 drop-shadow' : 'text-gray-400')}>
           {photo.phase === 'before' || photo.phase === 'after'
-            ? <Camera {...iconProps(18)} />
-            : <ImageIcon {...iconProps(18)} />}
+            ? <Camera {...iconProps(16)} />
+            : <ImageIcon {...iconProps(16)} />}
         </span>
       ) : (
-        <span className={cn(state === 'failed' ? 'text-red-500' : 'text-gray-400')}>
+        <span className={cn('relative', state === 'failed' ? 'text-red-500' : 'text-gray-400')}>
           {state === 'failed' ? <TriangleAlert {...iconProps(18)} />
             : state === 'unavailable' ? <FileQuestion {...iconProps(18)} />
               : <Camera {...iconProps(18)} className="animate-pulse" />}
@@ -327,11 +335,11 @@ export function PhotoTile({
       )}
       <span className="relative">
         {photo.phase && (
-          <span className="mb-1 inline-flex rounded-full bg-gray-900/75 px-1.5 py-0.5 text-2xs font-semibold text-white uppercase">
+          <span className="mb-1 inline-flex rounded-full bg-gray-900/80 px-1.5 py-0.5 text-2xs font-semibold text-white uppercase">
             {photo.phase === 'before' ? 'Sebelum' : 'Sesudah'}
           </span>
         )}
-        <span className="block truncate-2 text-xs leading-4 font-medium text-gray-800">{photo.title}</span>
+        <span className={cn('block truncate-2 text-xs leading-4 font-medium', imgUrl ? 'text-white drop-shadow-xs' : 'text-gray-800')}>{photo.title}</span>
         {overlay && (
           <span className={cn('mt-0.5 block text-2xs leading-3.5', state === 'failed' ? 'font-medium text-red-700' : 'text-gray-500')}>
             {overlay}
@@ -345,6 +353,7 @@ export function PhotoTile({
 /** Lampiran dalam detail catatan (bukan tile persegi). */
 export function EvidenceChip({ ev, onClick }: { ev: FEvidence; onClick?: () => void }) {
   const state = ev.state ?? 'ok'
+  const imgUrl = state === 'ok' && ev.kind !== 'doc' ? resolveSitePhotoUrl(ev.title) : null
   return (
     <button
       type="button"
@@ -356,10 +365,12 @@ export function EvidenceChip({ ev, onClick }: { ev: FEvidence; onClick?: () => v
       )}
     >
       <span className={cn(
-        'flex h-14 items-center justify-center rounded-md bg-gradient-to-br from-sky-100 to-brand-50 text-gray-400',
+        'relative flex h-14 items-center justify-center overflow-hidden rounded-md bg-gradient-to-br from-sky-100 to-brand-50 text-gray-400',
         state === 'unavailable' && 'from-gray-100 to-gray-50',
       )}>
-        {state === 'unavailable' ? <CircleSlash {...iconProps(16)} />
+        {imgUrl ? (
+          <img src={imgUrl} alt={ev.title} className="h-full w-full object-cover" />
+        ) : state === 'unavailable' ? <CircleSlash {...iconProps(16)} />
           : ev.kind === 'doc' ? <FileQuestion {...iconProps(16)} />
             : <Camera {...iconProps(16)} />}
       </span>

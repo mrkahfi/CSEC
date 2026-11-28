@@ -1,8 +1,9 @@
 import {
-  createContext, useCallback, useContext, useMemo, useState, type ReactNode,
+  createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,
 } from 'react'
 import { ROLE, type RoleId } from '@/components/status'
 import { DEMO_STEPS } from '@/demo/demoSteps'
+import { subscribeFieldSync, type FieldSyncEvent } from '@/demo/syncBridge'
 
 /** Persona demo per peran: pengganti login (PRD §15.1). */
 export const PERSONA: Record<RoleId, { name: string; org: string }> = {
@@ -63,6 +64,8 @@ interface DemoState {
   setAutoPlay: (p: boolean) => void
   scenario: DemoScenarioState
   setScenario: (fn: (prev: DemoScenarioState) => DemoScenarioState) => void
+  /** Peristiwa sinkronisasi live dari Field App (BroadcastChannel). */
+  syncedFieldEvents: FieldSyncEvent[]
 }
 
 const DEFAULT_SCENARIO: DemoScenarioState = {
@@ -85,6 +88,7 @@ const DemoContext = createContext<DemoState>({
   setAutoPlay: () => {},
   scenario: DEFAULT_SCENARIO,
   setScenario: () => {},
+  syncedFieldEvents: [],
 })
 
 export function useDemo() {
@@ -99,6 +103,23 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [currentStep, setCurrentStepState] = useState(1)
   const [autoPlay, setAutoPlay] = useState(false)
   const [scenario, setScenario] = useState<DemoScenarioState>(DEFAULT_SCENARIO)
+  const [syncedFieldEvents, setSyncedFieldEvents] = useState<FieldSyncEvent[]>([])
+
+  useEffect(() => {
+    return subscribeFieldSync((ev) => {
+      if (ev.type === 'demo_reset') {
+        setScenario(DEFAULT_SCENARIO)
+        setSyncedFieldEvents([])
+        setEpoch((e) => e + 1)
+        return
+      }
+      if (ev.type === 'inspection_updated') {
+        setScenario((prev) => ({ ...prev, inspStatus: ev.inspStatus }))
+      }
+      setSyncedFieldEvents((prev) => [ev, ...prev].slice(0, 10))
+      setEpoch((e) => e + 1)
+    })
+  }, [])
 
   const setRole = useCallback((r: RoleId) => {
     setRoleState(r)
@@ -133,6 +154,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setAutoPlay(false)
     setActiveProjectId('all')
     setScenario(DEFAULT_SCENARIO)
+    setSyncedFieldEvents([])
     setEpoch((e) => e + 1)
   }, [])
 
@@ -152,6 +174,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setAutoPlay,
       scenario,
       setScenario,
+      syncedFieldEvents,
     }),
     [
       role,
@@ -164,6 +187,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setCurrentStep,
       autoPlay,
       scenario,
+      syncedFieldEvents,
     ],
   )
 
