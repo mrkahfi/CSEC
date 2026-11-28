@@ -32,7 +32,7 @@ import { useDemo } from '@/demo/DemoContext'
 import { useSimulatedLoading } from '@/demo/hooks'
 import { EventTimeline } from '@/demo/EventTimeline'
 import { EvidenceViewerModal, type EvidenceType } from '@/components/EvidenceViewerModal'
-import { controlPointsOfProject, findingById, inspectionByRef, projectById, projectName, reportsMentioningFinding } from '@/demo/data'
+import { projectById, projectName, reportsMentioningFinding } from '@/demo/data'
 import type { CorrectiveAction } from '@/demo/data'
 
 const ACTION_STATUS: Record<CorrectiveAction['status'], { label: string; tone: 'warning' | 'info' | 'active' | 'success' | 'danger'; icon: typeof CircleCheck; description: string }> = {
@@ -131,7 +131,8 @@ export function TemuanDetail() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const loading = useSimulatedLoading()
-  const f = findingById(id)
+  const { findings, inspections, controlPoints } = useDemo()
+  const f = findings.find((x) => x.id === id)
   const [viewerOpen, setViewerOpen] = useState(false)
   const [viewerType, setViewerType] = useState<EvidenceType>('photo-before')
 
@@ -166,9 +167,9 @@ export function TemuanDetail() {
   const project = projectById(f.projectId)
   const cls = FINDING_CLASSIFICATION[f.classification]
   const status = FINDING_STATUS[f.status]
-  const sourceIns = f.inspectionRef ? inspectionByRef(f.inspectionRef) : undefined
-  const blockingHolds = controlPointsOfProject(f.projectId).filter(
-    (c) => c.conditions?.some((x) => !x.met && x.label.includes(f.ref)),
+  const sourceIns = f.inspectionRef ? inspections.find((i) => i.ref === f.inspectionRef) : undefined
+  const blockingHolds = controlPoints.filter(
+    (c) => c.projectId === f.projectId && c.conditions?.some((x) => !x.met && x.label.includes(f.ref)),
   )
   const mentioningReports = reportsMentioningFinding(f.id)
   const overdue = f.dueAt && new Date(f.dueAt).getTime() < Date.now() && !['closed', 'superseded', 'cancelled'].includes(f.status)

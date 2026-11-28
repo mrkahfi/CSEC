@@ -9,8 +9,8 @@ import { cn } from '@/lib/cn'
 
 const STORY_STEPS = [
   { id: 1, label: '1. Pengajuan Lapangan', fieldHash: '#/field/inspeksi', dashHash: '#/dashboard/inspeksi' },
-  { id: 2, label: '2. Pemeriksaan QC', fieldHash: '#/field/temuan/fnd-001', dashHash: '#/dashboard/temuan/fnd-001' },
-  { id: 3, label: '3. Verifikasi & Perbaikan', fieldHash: '#/field/temuan/fnd-001/verifikasi', dashHash: '#/dashboard/inspeksi/ins-142' },
+  { id: 2, label: '2. Pemeriksaan QC', fieldHash: '#/field/temuan/fnd-004', dashHash: '#/dashboard/temuan/f-rko-012' },
+  { id: 3, label: '3. Verifikasi & Perbaikan', fieldHash: '#/field/temuan/fnd-004/verifikasi', dashHash: '#/dashboard/inspeksi/insp-nw-0142' },
   { id: 4, label: '4. Rilis Izin Cor', fieldHash: '#/field', dashHash: '#/dashboard' },
 ] as const
 

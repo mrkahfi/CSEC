@@ -51,9 +51,6 @@ import { useSimulatedLoading } from '@/demo/hooks'
 import { EventTimeline } from '@/demo/EventTimeline'
 import {
   activityById,
-  controlPointById,
-  findingById,
-  inspectionById,
   projectById,
   type Inspection,
 } from '@/demo/data'
@@ -181,9 +178,9 @@ function DecisionDialog({
 
 function ReleaseDialog({ cpId, onClose }: { cpId: string; onClose: () => void }) {
   const toast = useToast()
-  const { scenario, setScenario } = useDemo()
+  const { scenario, setScenario, controlPoints } = useDemo()
   const [comment, setComment] = useState('')
-  const cp = controlPointById(cpId)!
+  const cp = controlPoints.find((c) => c.id === cpId)!
   
   // Demo: jika pemeriksaan sesuai, syarat terpenuhi untuk simulasi persetujuan lanjutan
   const conditionsMet = cp.id === 'tahap-ar-02' && scenario.inspStatus === 'accepted'
@@ -272,10 +269,10 @@ export function InspeksiDetail() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const loading = useSimulatedLoading()
-  const { role, scenario } = useDemo()
+  const { role, scenario, inspections, findings: allFindings, controlPoints } = useDemo()
   const toast = useToast()
 
-  const ins = inspectionById(id)
+  const ins = inspections.find((i) => i.id === id)
   const [outcome, setOutcome] = useState<OutcomeId | null>(null)
   const [releaseOpen, setReleaseOpen] = useState(false)
   const [viewerOpen, setViewerOpen] = useState(false)
@@ -312,7 +309,7 @@ export function InspeksiDetail() {
 
   const project = projectById(ins.projectId)
   const wp = activityById(ins.activityId)
-  const rawCp = ins.tahapId ? controlPointById(ins.tahapId) : undefined
+  const rawCp = ins.tahapId ? controlPoints.find((c) => c.id === ins.tahapId) : undefined
   const cp = (rawCp?.id === 'tahap-ar-02' && scenario.holdPointReleased)
     ? { ...rawCp, status: 'released' as const }
     : rawCp
@@ -323,8 +320,8 @@ export function InspeksiDetail() {
       ? 'correction_required'
       : ins.status
   const statusDef = INSPECTION_STATUS[rawStatus]
-  const findings = ins.linkedFindingIds.map((f) => findingById(f)!).filter(Boolean)
-  const priors = ins.priorInspectionIds.map((p) => inspectionById(p)!).filter(Boolean)
+  const findings = ins.linkedFindingIds.map((f) => allFindings.find((x) => x.id === f)!).filter(Boolean)
+  const priors = ins.priorInspectionIds.map((p) => inspections.find((x) => x.id === p)!).filter(Boolean)
   const archived = project.status === 'closed'
 
   /* Keputusan simulatif — presentasi peran, bukan pembatasan akses. */

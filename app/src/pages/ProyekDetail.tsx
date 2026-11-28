@@ -36,17 +36,12 @@ import { PlanActualChart, PlanActualDelta } from '@/components/ui/PlanActual'
 import { formatDate, formatRelative, formatDateTime } from '@/lib/format'
 import { useSimulatedLoading } from '@/demo/hooks'
 import {
-  ACTIVITY,
   CONTROL_POINTS,
   EVENT_ICON,
   MILESTONE_STATUS,
   PROJECT_HEALTH,
   PROJECT_STATUS,
-  controlPointById,
-  controlPointsOfProject,
-  findingsOfProject,
   healthOf,
-  inspectionsOfProject,
   milestonesOfProject,
   progressOf,
   projectById,
@@ -459,7 +454,8 @@ function MilestoneCard({ projectId }: { projectId: string }) {
 /** Isu terbuka proyek: pintasan ke tindak lanjut (temuan). */
 function IsuTerbukaCard({ projectId }: { projectId: string }) {
   const navigate = useNavigate()
-  const fnd = findingsOfProject(projectId).filter((f) => !['closed', 'superseded', 'cancelled'].includes(f.status))
+  const { findings } = useDemo()
+  const fnd = findings.filter((f) => f.projectId === projectId && !['closed', 'superseded', 'cancelled'].includes(f.status))
   return (
     <Card>
       <CardHeader
@@ -531,10 +527,11 @@ export function ProyekDetail() {
     else if (titikParam) setTab('tahap')
   }, [titikParam, tabParam])
 
-  const ins = useMemo(() => inspectionsOfProject(id), [id])
-  const fnd = useMemo(() => findingsOfProject(id), [id])
-  const pts = useMemo(() => controlPointsOfProject(id), [id])
-  const acts = useMemo(() => ACTIVITY.filter((a) => a.projectId === id), [id])
+  const { inspections, findings, controlPoints, activities } = useDemo()
+  const ins = useMemo(() => inspections.filter((i) => i.projectId === id), [inspections, id])
+  const fnd = useMemo(() => findings.filter((f) => f.projectId === id), [findings, id])
+  const pts = useMemo(() => controlPoints.filter((c) => c.projectId === id), [controlPoints, id])
+  const acts = useMemo(() => activities.filter((a) => a.projectId === id), [activities, id])
   const units = useMemo(() => unitsOfProject(id), [id])
   const openIns = ins.filter((i) => !['accepted', 'withdrawn', 'cancelled'].includes(i.status))
   const openFnd = fnd.filter((f) => !['closed', 'superseded', 'cancelled'].includes(f.status))
@@ -897,11 +894,14 @@ export function ProyekDetail() {
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={INSPECTION_STATUS[i.status]} size="sm" />
-                        {i.tahapId && (
-                          <span className="mt-1 block">
-                            <StatusBadge status={{ ...TAHAP_STATUS[controlPointById(i.tahapId)!.status], label: 'Tertahan: ' + TAHAP_STATUS[controlPointById(i.tahapId)!.status].label }} size="sm" emphasis="strong" />
-                          </span>
-                        )}
+                        {i.tahapId && (() => {
+                          const cp = controlPoints.find((c) => c.id === i.tahapId)
+                          return cp ? (
+                            <span className="mt-1 block">
+                              <StatusBadge status={{ ...TAHAP_STATUS[cp.status], label: 'Tertahan: ' + TAHAP_STATUS[cp.status].label }} size="sm" emphasis="strong" />
+                            </span>
+                          ) : null
+                        })()}
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">
                         {i.nextAction ? (
