@@ -13,7 +13,8 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { formatDateTime } from '@/lib/format'
 import { useSimulatedLoading } from '@/demo/hooks'
-import { FINDINGS, INSPECTIONS, PROJECTS, PROJECT_UNITS, findingsOfProject, inspectionsOfProject, projectCode, projectName, projectPulse } from '@/demo/data'
+import { useDemo } from '@/demo/DemoContext'
+import { INSPECTIONS, PROJECTS, PROJECT_UNITS, findingsOfProject, inspectionsOfProject, projectCode, projectName, projectPulse, type Finding } from '@/demo/data'
 
 /* ------------------------------------------------------------
  * Pratinjau cetak rekor inspeksi (FR-RE-03): dokumen simulasi.
@@ -110,7 +111,7 @@ function PrintPreview({ insId, onClose }: { insId: string; onClose: () => void }
 
 type ExtraExportKind = 'weekly' | 'punchlist'
 
-function ExtraExportPreview({ kind, onClose }: { kind: ExtraExportKind; onClose: () => void }) {
+function ExtraExportPreview({ kind, onClose, findings }: { kind: ExtraExportKind; onClose: () => void; findings: Finding[] }) {
   const toast = useToast()
   const isWeekly = kind === 'weekly'
   return (
@@ -166,7 +167,7 @@ function ExtraExportPreview({ kind, onClose }: { kind: ExtraExportKind; onClose:
           <div className="space-y-2 text-xs">
             <p className="font-semibold text-gray-700">Unit mendekati serah terima &amp; temuan aktif ({PROJECT_UNITS.filter((u) => u.status !== 'normal').length} unit perhatian):</p>
             <ul className="divide-y divide-gray-200">
-              {FINDINGS.filter((f) => !['closed', 'cancelled'].includes(f.status)).map((f) => (
+              {findings.filter((f) => !['closed', 'cancelled'].includes(f.status)).map((f) => (
                 <li key={f.id} className="flex items-center justify-between gap-4 py-2">
                   <div>
                     <span className="font-mono font-bold text-gray-800">{f.ref}</span> · <span>{f.defectType ?? f.title}</span>
@@ -185,6 +186,7 @@ function ExtraExportPreview({ kind, onClose }: { kind: ExtraExportKind; onClose:
 
 export function Laporan() {
   const loading = useSimulatedLoading()
+  const { findings } = useDemo()
   const [printId, setPrintId] = useState<string | null>(null)
   const [extraExport, setExtraExport] = useState<ExtraExportKind | null>(null)
 
@@ -356,7 +358,7 @@ export function Laporan() {
       </PageBody>
 
       {printId && <PrintPreview insId={printId} onClose={() => setPrintId(null)} />}
-      {extraExport && <ExtraExportPreview kind={extraExport} onClose={() => setExtraExport(null)} />}
+      {extraExport && <ExtraExportPreview kind={extraExport} onClose={() => setExtraExport(null)} findings={findings} />}
     </>
   )
 }
