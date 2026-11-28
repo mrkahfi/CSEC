@@ -61,7 +61,7 @@ export function InspeksiRegister() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const { activeProjectId } = useDemo()
+  const { activeProjectId, role } = useDemo()
 
   const [q, setQ] = useState('')
   const [proyek, setProyek] = useState(params.get('proyek') ?? (activeProjectId !== 'all' ? activeProjectId : ''))
@@ -199,13 +199,13 @@ export function InspeksiRegister() {
             <Table className="min-w-[1000px]">
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell minWidth="155px">Referensi</TableHeaderCell>
+                  <TableHeaderCell minWidth="180px">Referensi</TableHeaderCell>
                   <TableHeaderCell minWidth="72px" className="hidden 2xl:table-cell">Proyek</TableHeaderCell>
                   <TableHeaderCell minWidth="240px">Lingkup & lokasi</TableHeaderCell>
                   <TableHeaderCell minWidth="205px" className="hidden lg:table-cell">Jenis pemeriksaan</TableHeaderCell>
                   <TableHeaderCell minWidth="195px">Status</TableHeaderCell>
                   <TableHeaderCell minWidth="160px" className="hidden 2xl:table-cell">Pengirim & peninjau</TableHeaderCell>
-                  <TableHeaderCell minWidth="195px">Tindakan berikutnya</TableHeaderCell>
+                  <TableHeaderCell minWidth="220px">Tindakan berikutnya</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -213,10 +213,15 @@ export function InspeksiRegister() {
                   const overdue = isOverdue(i)
                   const cp = i.tahapId ? controlPointById(i.tahapId) : undefined
                   const hpBlocked = cp && !['released', 'not_due'].includes(cp.status)
+                  /** Baris relevan untuk peran aktif: ditandai dengan aksen kiri biru. */
+                  const isRoleRelevant =
+                    (role === 'project_manager' && ['submitted', 'internal_review'].includes(i.status)) ||
+                    (role === 'qc_inspector' && ['correction_required', 'reinspection_requested', 'in_progress', 'scheduled'].includes(i.status)) ||
+                    (role === 'external' && ['external_review'].includes(i.status))
                   return (
-                    <TableRow key={i.id} clickable onClick={() => navigate(`/dashboard/inspeksi/${i.id}`)}>
+                    <TableRow key={i.id} clickable onClick={() => navigate(`/dashboard/inspeksi/${i.id}`)} className={isRoleRelevant ? 'border-l-2 border-l-brand-500' : ''}>
                       <MonoCell>
-                        <span className="group-hover:text-brand-700">{i.ref}</span>
+                        <span className="whitespace-nowrap group-hover:text-brand-700">{i.ref}</span>
                         <span className="mt-0.5 block whitespace-nowrap text-2xs text-ink-muted tnum">umur {i.submittedAt ? formatAge(i.submittedAt) : '-'}</span>
                       </MonoCell>
                       <TableCell className="hidden 2xl:table-cell">

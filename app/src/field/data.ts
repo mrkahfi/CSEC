@@ -593,29 +593,29 @@ const prePourSections = (): ChecklistSection[] => [
   },
 ]
 
-const bekistingSections = (): ChecklistSection[] => [
+const rangkaAtapSections = (): ChecklistSection[] => [
   {
-    id: 'sec-tegak',
-    title: 'Dimensi & perataan',
+    id: 'sec-kuda',
+    title: 'Kuda-kuda & dimensi',
     items: [
-      { id: 'b1', label: 'Tegak-lurus & perataan kolom', source: 'S-301 Rev C' },
-      { id: 'b2', label: 'Dimensi penampang sesuai gambar' },
+      { id: 'ra1', label: 'Jarak & posisi kuda-kuda baja ringan C75 sesuai gambar', source: 'STR-A05 Rev C' },
+      { id: 'ra2', label: 'Elevasi & kelurusan tumpuan di atas ring balok' },
     ],
   },
   {
-    id: 'sec-support',
-    title: 'Support & kekakuan',
+    id: 'sec-sambung',
+    title: 'Pengikat & bracing',
     items: [
-      { id: 'b3', label: 'Penyangga & jepitan memadai' },
-      { id: 'b4', label: 'Sambungan rapat, tidak bocor' },
+      { id: 'ra3', label: 'Jumlah baut self-drilling & dynabolt per titik kencang' },
+      { id: 'ra4', label: 'Ikatan angin (bracing) & jarak reng terpasang rata' },
     ],
   },
   {
-    id: 'sec-akses',
-    title: 'Kebersihan & akses',
+    id: 'sec-siap-atap',
+    title: 'Kesiapan penutup atap',
     items: [
-      { id: 'b5', label: 'Dalam bekisting bersih' },
-      { id: 'b6', label: 'Akses cor & vibrator siap' },
+      { id: 'ra5', label: 'Permukaan ring balok bersih & bebas retak tumpuan' },
+      { id: 'ra6', label: 'Area kerja aman & akses pasang genteng siap' },
     ],
   },
 ]
@@ -739,7 +739,7 @@ export const F_INSPECTIONS: FInspection[] = [
       { id: 'e4', kind: 'photo', title: 'Kuda-kuda baja ringan terpasang', meta: 'Terpasang rapi, menunggu cek', cat: 'inspeksi' },
       { id: 'e5', kind: 'doc', title: 'STR-A05 Rev C', meta: 'Gambar detail struktur atap' },
     ],
-    checklist: bekistingSections(),
+    checklist: rangkaAtapSections(),
     timeline: [
       { id: 't4', at: agoH(8), actor: 'Andi Pratama', role: 'Site Engineer', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted' },
       { id: 't5', at: agoH(3), actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Jadwal dikonfirmasi: hari ini 13:00', kind: 'scheduled' },
@@ -799,6 +799,32 @@ export const F_INSPECTIONS: FInspection[] = [
     checklist: pipaSections(),
     timeline: [
       { id: 't7', at: agoH(2), actor: 'Andi Pratama', role: 'Site Supervisor', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted', detail: 'Perlu konfirmasi pemisahan tray kabel vs pipa air di shaft.' },
+    ],
+  },
+  {
+    id: 'insp-015',
+    ref: 'INSP-RKO-2026-0091',
+    projectId: 'rko',
+    activityId: 'act-ks-2',
+    checklistId: 'cl-mep-01',
+    discipline: 'Finishing Fasad',
+    activityType: 'Rolling Door & Lantai 60×60',
+    targetScope: 'Ruko 02 · Lantai 1',
+    title: '[Ruko 02] Rolling Door & Keramik Lantai 1',
+    location: 'Ruko 02 — Lantai 1 · Area Depan',
+    portion: '1 unit rolling door + 48 m² lantai 60×60',
+    status: 'scheduled',
+    submittedAt: agoD(2),
+    scheduledAt: aheadH(3),
+    submitter: 'Andi Pratama',
+    inspector: 'Rina Maharani',
+    evidence: [
+      { id: 'e9', kind: 'photo', title: 'Uji buka-tutup rolling door Ruko 02', meta: 'Siap diperiksa QC', cat: 'inspeksi' },
+    ],
+    checklist: pipaSections(),
+    timeline: [
+      { id: 't7b', at: agoD(2), actor: 'Andi Pratama', role: 'Site Supervisor', title: 'Pengajuan pemeriksaan diajukan', kind: 'submitted' },
+      { id: 't7c', at: agoH(4), actor: 'Rina Maharani', role: 'Pengawas Kualitas', title: 'Jadwal pemeriksaan dikonfirmasi hari ini', kind: 'scheduled' },
     ],
   },
   {

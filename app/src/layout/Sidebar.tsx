@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { CircleHelp, RotateCcw, Lock } from 'lucide-react'
+import { CircleHelp, RotateCcw, Lock, Workflow } from 'lucide-react'
+import { DEMO_STEPS } from '@/demo/demoSteps'
 import { cn } from '@/lib/cn'
 import { Logo } from '@/layout/Logo'
 import { NAV } from '@/layout/nav'
@@ -30,7 +31,7 @@ export function Sidebar({
   onNavigate?: () => void
   onOpenGlossary?: () => void
 }) {
-  const { resetDemo } = useDemo()
+  const { resetDemo, isTourOpen, setIsTourOpen, currentStep } = useDemo()
   const toast = useToast()
   const counts = useNavCounts()
 
@@ -105,7 +106,23 @@ export function Sidebar({
       </nav>
 
       {/* Utilitas bawah */}
-      <div className="border-t border-line-subtle p-3">
+      <div className="border-t border-line-subtle p-3 space-y-0.5">
+        <button
+          type="button"
+          onClick={() => setIsTourOpen(!isTourOpen)}
+          className={cn(
+            'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-[7px] text-sm font-medium transition-colors',
+            isTourOpen ? 'bg-brand-50 text-brand-700' : 'text-ink-secondary hover:bg-hover hover:text-ink',
+          )}
+        >
+          <span className="flex items-center gap-2.5">
+            <Workflow {...iconProps(16)} className={isTourOpen ? 'text-brand-600' : 'text-ink-muted'} />
+            Demo Terpandu
+          </span>
+          <span className="tnum rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-800">
+            {currentStep}/{DEMO_STEPS.length}
+          </span>
+        </button>
         <button
           type="button"
           onClick={() => {

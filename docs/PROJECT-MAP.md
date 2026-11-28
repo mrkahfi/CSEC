@@ -12,8 +12,9 @@
 
 | Code | Path | Task subfolder | REQ prefix |
 |:---|:---|:---|:---|
-| `API` | `apps/api` | `api/` | `REQ-API-` |
-| `INFRA` | `docker/`, `.github/`, `scripts/` | `infra/` | `REQ-INFRA-` |
+| `WEB` | `app/src/pages`, `app/src/demo`, `app/src/layout` | `web/` | `FR-` |
+| `FIELD` | `app/src/field` | `field/` | `FO-` |
+| `INFRA` | `app/scripts/`, `firebase.json` | `infra/` | `REQ-INFRA-` |
 
 <!-- PROJECT: add one row per app/package. Code = short uppercase token used in
      TASK-<CODE>-NNN ids; subfolder = lowercase docs/tasks/ subdirectory;
@@ -39,7 +40,7 @@
 
 | Area | Test command | Lint/format command |
 |:---|:---|:---|
-| `apps/api` | `go test ./apps/api/...` | `go vet ./apps/api/...` |
+| `app` (Web + Field) | `cd app && npm run build` | `cd app && npx tsc -b --noEmit` |
 
 <!-- PROJECT: one row per area. Skills (write-task DoD, reconcile test check)
      and the pre-push hook read from this table. -->

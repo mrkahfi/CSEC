@@ -324,11 +324,11 @@ export function InspectionCreate() {
                     p.id === pointId ? 'border-brand-500 bg-tone-brand-bg ring-4 ring-brand-500/10' : 'border-line-subtle bg-surface',
                   )}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="min-w-0 truncate text-sm font-semibold text-ink">{p.name}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-2xs text-ink-muted">{p.checklistRef} · {p.item}</span>
                     <Badge size="sm" tone={pt.tone}>{pt.label}</Badge>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-ink-muted">{p.checklistRef} · {p.item}</p>
+                  <p className="mt-1 text-sm font-semibold leading-snug text-ink">{p.name}</p>
                 </button>
               )
             })}

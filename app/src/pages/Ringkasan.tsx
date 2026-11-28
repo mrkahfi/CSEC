@@ -289,11 +289,11 @@ function AttentionCard({ p }: { p: Project }) {
                     {health.blockerSummary.badgeLabel}
                   </span>
                   <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-ink">{health.blockerSummary.targetUnit}</span>
-                  <span className="min-w-0 flex-1 truncate text-2xs text-ink-secondary">{health.blockerSummary.component}</span>
                 </div>
+                <p className="text-xs font-medium leading-snug text-ink-secondary">{health.blockerSummary.component}</p>
                 {health.blockerSummary.prerequisiteRef && (
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-2xs pt-0.5">
-                    <div className="flex min-w-0 items-center gap-1.5">
+                  <div className="flex items-start justify-between gap-2 text-2xs pt-0.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       <span className="shrink-0 text-ink-muted">Syarat:</span>
                       <Link
                         to={health.reasons[0]?.to ?? `/dashboard/proyek/${p.id}`}
@@ -301,7 +301,7 @@ function AttentionCard({ p }: { p: Project }) {
                       >
                         {health.blockerSummary.prerequisiteRef}
                       </Link>
-                      <span className="truncate text-ink-muted">{health.blockerSummary.prerequisiteAction}</span>
+                      <span className="text-ink-muted leading-snug">{health.blockerSummary.prerequisiteAction}</span>
                     </div>
                     <Link
                       to={health.reasons[0]?.to ?? `/dashboard/proyek/${p.id}`}
@@ -337,11 +337,12 @@ function AttentionCard({ p }: { p: Project }) {
       {/* Footer Milestone */}
       {riskyMilestone && (
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-line-subtle pt-2.5 text-2xs">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <CalendarClock {...iconProps(12)} className="shrink-0 text-ink-muted" />
-            <span className="text-ink-muted font-medium shrink-0">Target:</span>
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 text-ink-muted font-medium shrink-0">
+              <CalendarClock {...iconProps(12)} className="shrink-0 text-ink-muted" /> Target:
+            </span>
             <span className="font-mono text-ink-muted shrink-0">[{riskyMilestone.targetScope}]</span>
-            <span className="font-semibold text-ink truncate">{riskyMilestone.activityName}</span>
+            <span className="font-semibold text-ink leading-snug">{riskyMilestone.activityName}</span>
           </div>
           <span className="shrink-0 tnum font-mono text-ink-muted bg-sunken px-1.5 py-0.5 rounded border border-line-subtle">
             {formatRelative(riskyMilestone.date)}

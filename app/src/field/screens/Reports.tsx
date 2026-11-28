@@ -256,43 +256,90 @@ export function ReportWizard() {
         {step === 0 && (
           <div className="space-y-4">
             <Field label="Shift kerja">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {['Pagi · 07:00 s.d. 17:00', 'Lembur · 07:00 s.d. 21:00', 'Malam · 19:00 s.d. 05:00'].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setShift(preset)}
+                    className={cn(
+                      'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+                      shift === preset ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-ink-secondary',
+                    )}
+                  >
+                    {preset.split(' · ')[0]}
+                  </button>
+                ))}
+              </div>
               <Input value={shift} onChange={(e) => setShift(e.target.value)} />
             </Field>
             <section className="space-y-2">
               <SectionTitle>Cuaca</SectionTitle>
               {weather.map((w, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <Input
-                    value={w.time}
-                    onChange={(e) => setWeather((list) => list.map((x, j) => j === i ? { ...x, time: e.target.value } : x))}
-                    className="w-20"
-                    inputMode="numeric"
-                    aria-label={`Jam pengamatan ${i + 1}`}
-                  />
-                  <Input
-                    value={w.condition}
-                    onChange={(e) => setWeather((list) => list.map((x, j) => j === i ? { ...x, condition: e.target.value } : x))}
-                    placeholder="Cerah / hujan"
-                    aria-label={`Kondisi cuaca ${i + 1}`}
-                  />
-                  {weather.length > 1 && (
-                    <button type="button" onClick={() => setWeather((list) => list.filter((_, j) => j !== i))} className="cursor-pointer text-xs font-medium text-red-700">
-                      Hapus
-                    </button>
-                  )}
+                <div key={i} className="space-y-2 rounded-xl border border-line-subtle bg-surface p-3">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={w.time}
+                      onChange={(e) => setWeather((list) => list.map((x, j) => j === i ? { ...x, time: e.target.value } : x))}
+                      className="w-20"
+                      inputMode="numeric"
+                      aria-label={`Jam pengamatan ${i + 1}`}
+                    />
+                    <Input
+                      value={w.condition}
+                      onChange={(e) => setWeather((list) => list.map((x, j) => j === i ? { ...x, condition: e.target.value } : x))}
+                      placeholder="Cerah / hujan"
+                      aria-label={`Kondisi cuaca ${i + 1}`}
+                    />
+                    {weather.length > 1 && (
+                      <button type="button" onClick={() => setWeather((list) => list.filter((_, j) => j !== i))} className="cursor-pointer text-xs font-medium text-red-700">
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['Cerah', 'Berawan', 'Hujan Ringan', 'Hujan Lebat'].map((cond) => (
+                      <button
+                        key={cond}
+                        type="button"
+                        onClick={() => setWeather((list) => list.map((x, j) => j === i ? { ...x, condition: cond } : x))}
+                        className={cn(
+                          'cursor-pointer rounded-full border px-2.5 py-0.5 text-2xs font-medium transition-colors',
+                          w.condition === cond ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-sunken text-ink-secondary',
+                        )}
+                      >
+                        {cond}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ))}
               {weather.length < 3 && (
                 <button
                   type="button"
-                  onClick={() => setWeather((list) => [...list, { time: '16:00', condition: '' }])}
+                  onClick={() => setWeather((list) => [...list, { time: '16:00', condition: 'Berawan' }])}
                   className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand-700"
                 >
                   <Plus {...iconProps(13)} /> Tambah pengamatan
                 </button>
               )}
             </section>
-            <Field label="Kondisi area kerja" hint="Kering, becek, genangan, dsb.">
+            <Field label="Kondisi area kerja" hint="Pilih cepat atau ketik kondisi lain.">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {['Kering', 'Becek', 'Tergenang', 'Akses Terbatas'].map((cond) => (
+                  <button
+                    key={cond}
+                    type="button"
+                    onClick={() => setSiteCondition(cond)}
+                    className={cn(
+                      'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+                      siteCondition === cond ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-ink-secondary',
+                    )}
+                  >
+                    {cond}
+                  </button>
+                ))}
+              </div>
               <Input value={siteCondition} onChange={(e) => setSiteCondition(e.target.value)} />
             </Field>
           </div>

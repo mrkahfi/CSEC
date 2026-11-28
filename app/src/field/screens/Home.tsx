@@ -199,7 +199,7 @@ function QcHome() {
   const navigate = useNavigate()
 
   const scheduledToday = inspections.filter((w) => w.projectId === projectId && w.status === 'scheduled')
-  const queue = inspections.filter((w) => w.projectId === projectId && w.status === 'submitted')
+  const queue = inspections.filter((w) => w.projectId === projectId && ['submitted', 'clarification_required'].includes(w.status))
   const reinspections = inspections.filter((w) => w.projectId === projectId && w.status === 'reinspection_requested')
   const toVerify = findings.filter((f) => f.projectId === projectId && ['verification_pending', 'action_submitted'].includes(f.status))
 

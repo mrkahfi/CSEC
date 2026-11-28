@@ -99,14 +99,16 @@ export function Docs() {
                       {d.status === 'superseded' ? <FileWarning {...iconProps(16)} /> : <FileText {...iconProps(16)} />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-ink">
-                        {d.number} <span className="font-mono text-xs font-normal text-ink-muted">Rev {d.rev}</span>
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-semibold text-ink">
+                          {d.number} <span className="font-mono text-xs font-normal text-ink-muted">Rev {d.rev}</span>
+                        </span>
+                        {d.status === 'superseded'
+                          ? <Badge size="sm" tone="warning">Lama</Badge>
+                          : <Badge size="sm" tone="success">Berlaku</Badge>}
                       </span>
-                      <span className="block truncate text-xs text-ink-muted">{d.title}</span>
+                      <span className="mt-0.5 block line-clamp-2 text-xs text-ink-muted">{d.title}</span>
                     </span>
-                    {d.status === 'superseded'
-                      ? <Badge size="sm" tone="warning">Lama</Badge>
-                      : <Badge size="sm" tone="success">Berlaku</Badge>}
                   </button>
                 ))}
               </MCard>

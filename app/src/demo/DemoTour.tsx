@@ -126,30 +126,7 @@ export function DemoTour({ onOpenGlossary }: { onOpenGlossary?: () => void }) {
   }, [mapOpen])
 
   if (!isTourOpen) {
-    return (
-      <div className="fixed right-5 bottom-5 z-40 flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setIsTourOpen(true)}
-          className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-brand-200 bg-surface/95 px-3.5 text-xs font-semibold text-brand-700 shadow-md backdrop-blur transition-all hover:border-brand-300 hover:bg-brand-50"
-        >
-          <Workflow {...iconProps(13)} className="text-brand-600" />
-          <span>Demo Terpandu</span>
-          <span className="tnum rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-800">
-            {currentStep}/{DEMO_STEPS.length}
-          </span>
-        </button>
-        {onOpenGlossary && (
-          <IconButton
-            label="Panduan Istilah"
-            icon={HelpCircle}
-            size="sm"
-            className="h-9 w-9 rounded-full border border-line-subtle bg-surface/95 shadow-md backdrop-blur"
-            onClick={onOpenGlossary}
-          />
-        )}
-      </div>
-    )
+    return null
   }
 
   return (

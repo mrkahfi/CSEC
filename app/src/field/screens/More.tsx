@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  ChevronRight, ClipboardList, FlaskConical, HardHat,
+  Camera, ChevronRight, CircleCheck, ClipboardList, FlaskConical, HardHat,
   Images, LayoutGrid, ScrollText, SearchCheck, Send,
   TriangleAlert, Truck,
 } from 'lucide-react'
@@ -145,6 +145,24 @@ export function More() {
 
 /* ---------- FO-36: catat kendala cepat ---------- */
 
+function SimulatedPhotoAttach({ label, attached, onToggle }: { label: string; attached: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-dashed border-line-strong bg-sunken/60 px-3.5 py-3 text-left transition-colors active:bg-hover"
+    >
+      <span className="flex items-center gap-2.5 text-sm font-medium text-ink">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-brand-600 shadow-2xs">
+          {attached ? <CircleCheck {...iconProps(16)} className="text-green-600" /> : <Camera {...iconProps(16)} />}
+        </span>
+        <span>{attached ? `${label} terlampir (simulasi)` : label}</span>
+      </span>
+      <span className="text-xs font-semibold text-brand-700">{attached ? 'Hapus' : 'Ambil Foto'}</span>
+    </button>
+  )
+}
+
 export function KendalaForm() {
   const { projectId, setEvents } = useField()
   const navigate = useNavigate()
@@ -153,6 +171,7 @@ export function KendalaForm() {
   const [kategori, setKategori] = useState('cuaca')
   const [uraian, setUraian] = useState('')
   const [dampak, setDampak] = useState('')
+  const [hasPhoto, setHasPhoto] = useState(false)
 
   const submit = () => {
     const now = new Date().toISOString()
@@ -160,7 +179,7 @@ export function KendalaForm() {
       {
         id: `ev-${Date.now()}`, projectId, at: now, kind: 'kendala',
         title: `Kendala ${kategori} dicatat`,
-        note: uraian.trim() || dampak.trim() || 'Tanpa uraian',
+        note: [uraian.trim() || dampak.trim() || 'Tanpa uraian', hasPhoto ? '1 foto terlampir' : ''].filter(Boolean).join(' · '),
       },
       ...list,
     ])
@@ -199,6 +218,7 @@ export function KendalaForm() {
         <Field label="Dampak ke pekerjaan" hint="Opsional; aktivitas yang tertunda dan perkiraan durasi.">
           <Input value={dampak} onChange={(e) => setDampak(e.target.value)} placeholder="Contoh: Pengecoran L2 tertunda sekitar 2 jam" />
         </Field>
+        <SimulatedPhotoAttach label="Foto kondisi kendala" attached={hasPhoto} onToggle={() => setHasPhoto((v) => !v)} />
         <p className="text-2xs leading-4 text-ink-disabled">Kendala tercatat sebagai peristiwa proyek dan dapat disebut dalam laporan harian.</p>
       </div>
     </Screen>
@@ -216,6 +236,7 @@ export function MaterialForm() {
   const [material, setMaterial] = useState('')
   const [kondisi, setKondisi] = useState<'diterima' | 'kurang' | 'rusak'>('diterima')
   const [catatan, setCatatan] = useState('')
+  const [hasPhoto, setHasPhoto] = useState(false)
 
   const submit = () => {
     const now = new Date().toISOString()
@@ -223,7 +244,7 @@ export function MaterialForm() {
       {
         id: `ev-${Date.now()}`, projectId, at: now, kind: 'material',
         title: `Material datang: ${material.trim() || 'kiriman baru'}`,
-        note: [supplier.trim(), kondisi === 'diterima' ? 'lengkap' : kondisi, catatan.trim()].filter(Boolean).join(' · '),
+        note: [supplier.trim(), kondisi === 'diterima' ? 'lengkap' : kondisi, catatan.trim(), hasPhoto ? 'foto SJ terlampir' : ''].filter(Boolean).join(' · '),
       },
       ...list,
     ])
@@ -260,6 +281,7 @@ export function MaterialForm() {
         <Field label="Catatan" hint="Nomor surat jalan, klaim, atau lokasi penempatan.">
           <Textarea value={catatan} onChange={(e) => setCatatan(e.target.value)} rows={2} placeholder="SJ-8841 · yard timur" />
         </Field>
+        <SimulatedPhotoAttach label="Foto surat jalan / material" attached={hasPhoto} onToggle={() => setHasPhoto((v) => !v)} />
         <p className="text-2xs leading-4 text-ink-disabled">Catatan cepat; verifikasi kuantitas tetap mengikuti prosedur proyek.</p>
       </div>
     </Screen>

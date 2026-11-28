@@ -14,8 +14,9 @@
 
 | Code | Scope |
 |:---|:---|
-| `API` | `apps/api` |
-| `INFRA` | Docker, CI/CD, deployment |
+| `WEB` | `app/src/pages`, `app/src/demo`, `app/src/layout` |
+| `FIELD` | `app/src/field` |
+| `INFRA` | `app/scripts/`, `firebase.json` |
 
 ## Status Legend
 
@@ -45,4 +46,13 @@
      | [TASK-<CODE>-NNN](./<subdir>/file.md) | Title | REQ-XX-NNN | 🔴/🟠/🟡 | S/M/L/XL | 📋 | — |
      Last column = linked GitHub issue (filled by scripts/gh_create_issues.py). -->
 
-_No milestones yet — create one with the `record-milestone` skill or copy `docs/milestones/MILESTONE-TEMPLATE.md`._
+## M001 — UX & Demo Polish
+
+> Milestone doc: [M001-ux-demo-polish.md](../milestones/M001-ux-demo-polish.md)
+
+| Task | Title | PRD Ref | Priority | Complexity | Status | Issue |
+|:---|:---|:---|:---:|:---:|:---:|:---:|
+| [TASK-FIELD-001](./field/TASK-FIELD-001-qc-checklist-and-queue.md) | Fix QC checklist mismatch and seed QC queue across projects | FO-06 / FO-24 | 🔴 | S | ✅ | — |
+| [TASK-FIELD-002](./field/TASK-FIELD-002-mobile-ergonomics-and-truncations.md) | Fix mobile card truncations and add tap-first inputs + photo capture | FO-11 / FO-18 / FO-33 | 🔴 | M | ✅ | — |
+| [TASK-WEB-001](./web/TASK-WEB-001-web-layout-and-tour-dock.md) | Fix Ringkasan truncations, InspeksiRegister ID wrapping, and DemoTour dock | FR-OV-02 / FR-IN-01 | 🔴 | S | ✅ | — |
+| [TASK-WEB-002](./web/TASK-WEB-002-role-cues-and-cross-module-sync.md) | Add role-aware row cues and cross-module Field-to-Dashboard sync | FR-NO-01 / FR-IN-05 | 🟠 | M | ✅ | — |
