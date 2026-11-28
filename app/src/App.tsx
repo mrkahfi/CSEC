@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/layout/AppShell'
 import { Portal } from '@/portal/Portal'
+import { SplitPresentation } from '@/portal/SplitPresentation'
 import { FieldApp } from '@/field/FieldApp'
 import { Ringkasan } from '@/pages/Ringkasan'
 import { ProyekList } from '@/pages/ProyekList'
@@ -56,6 +57,7 @@ export default function App() {
         <HashRouter>
           <Routes>
             <Route path="/" element={<Portal />} />
+            <Route path="/split" element={<SplitPresentation />} />
             <Route path="/dashboard/*" element={<DashboardModule />} />
             <Route path="/field/*" element={<FieldApp />} />
             <Route path="*" element={<Portal />} />

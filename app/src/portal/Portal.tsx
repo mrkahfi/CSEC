@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Building2,
   ClipboardCheck,
+  Columns2,
   FileText,
   HardHat,
   Inbox,
@@ -181,6 +182,30 @@ export function Portal() {
             </Link>
           ))}
         </div>
+
+        {/* Mode Presentasi Split-Screen */}
+        <Link
+          to="/split"
+          className="group mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-200 bg-brand-50/50 p-5 transition-all hover:border-brand-300 hover:bg-brand-50"
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
+              <Columns2 {...iconProps(18)} />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-ink group-hover:text-brand-700">
+                Mode Presentasi Split-Screen (Mobile + Web Live Sync)
+              </p>
+              <p className="text-xs text-ink-secondary">
+                Tampilkan Aplikasi Lapangan dan Dashboard Web berdampingan untuk melihat sinkronisasi status secara langsung.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+            Buka Split-Screen
+            <ArrowRight {...iconProps(15)} strokeWidth={2.2} className="transition-transform duration-150 group-hover:translate-x-0.5" />
+          </span>
+        </Link>
       </main>
 
       <footer className="border-t border-line-subtle bg-surface">

@@ -284,7 +284,7 @@ export function InspeksiRegister() {
                                   {i.nextAction.actionType}
                                 </span>
                               )}
-                              <span className="text-xs font-semibold text-ink-secondary max-w-44 truncate">
+                              <span className="text-xs font-semibold leading-snug text-ink-secondary">
                                 {i.nextAction.component ?? i.nextAction.label}
                               </span>
                             </div>
