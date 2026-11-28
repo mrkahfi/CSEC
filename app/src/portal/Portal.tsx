@@ -140,20 +140,37 @@ export function Portal() {
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 lg:px-8 lg:py-14">
         {/* Hero */}
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center rounded-md bg-tone-brand-bg px-2.5 py-1 text-xs font-medium text-brand-700">
-            Site Operations &amp; Project Quality Control
-          </span>
-          <h1 className="mt-3 text-display font-bold tracking-tight text-ink">
-            Kendali Operasional Lapangan &amp; Kualitas Proyek
-          </h1>
-          <p className="mt-3 max-w-xl text-md leading-relaxed text-ink-secondary">
-            Pantau progres proyek, dokumentasikan pekerjaan lapangan, lakukan pemeriksaan kualitas, dan tindak lanjuti pekerjaan yang perlu diperbaiki dalam satu alur.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-7 text-white shadow-sm">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500/20 px-3 py-1 text-xs font-semibold text-brand-200 border border-brand-400/30">
+              <Columns2 {...iconProps(13)} /> Site Operations &amp; Project Quality Control
+            </span>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Kendali Operasional Lapangan &amp; Kualitas Proyek
+            </h1>
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-300">
+              Pantau progres proyek, dokumentasikan pekerjaan lapangan, lakukan pemeriksaan kualitas, dan tindak lanjuti pekerjaan yang perlu diperbaiki dalam satu alur terhubung.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+              <span className="rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white border border-slate-700">1. Andi · Ajukan / Laporan</span>
+              <ArrowRight {...iconProps(12)} className="text-slate-500" />
+              <span className="rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white border border-slate-700">2. Rina · Periksa &amp; Temuan</span>
+              <ArrowRight {...iconProps(12)} className="text-slate-500" />
+              <span className="rounded-md bg-slate-800 px-2.5 py-1 font-medium text-white border border-slate-700">3. Rizky · Rilis Izin Cor</span>
+            </div>
+          </div>
+          <Link
+            to="/split"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-500"
+          >
+            <Columns2 {...iconProps(16)} />
+            Mulai Split-Screen Live
+            <ArrowRight {...iconProps(15)} />
+          </Link>
         </div>
 
         {/* Kartu modul */}
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
           {MODULES.map((m) => (
             <Link
               key={m.to}

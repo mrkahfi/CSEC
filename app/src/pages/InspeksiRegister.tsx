@@ -25,7 +25,7 @@ import { Tooltip } from '@/components/ui/Tooltip'
 import { formatRelative, formatAge } from '@/lib/format'
 import { useDemo } from '@/demo/DemoContext'
 import { useSimulatedLoading } from '@/demo/hooks'
-import { INSPECTIONS, PROJECTS, controlPointById, projectCode, type Inspection } from '@/demo/data'
+import { PROJECTS, controlPointById, projectCode, type Inspection } from '@/demo/data'
 
 /** Set tampilan: kosakata status sama dengan katalog (FR-IN-05). */
 type SetId = 'semua' | 'review' | 'eksternal' | 'jadwal' | 'perbaikan' | 'selesai' | 'arsip'
@@ -61,7 +61,7 @@ export function InspeksiRegister() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const { activeProjectId, role } = useDemo()
+  const { activeProjectId, role, inspections } = useDemo()
 
   const [q, setQ] = useState('')
   const [proyek, setProyek] = useState(params.get('proyek') ?? (activeProjectId !== 'all' ? activeProjectId : ''))
@@ -79,7 +79,7 @@ export function InspeksiRegister() {
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase()
     const ids = SETS[set].ids
-    let list = INSPECTIONS.filter((i) => {
+    let list = inspections.filter((i) => {
       if (proyek && i.projectId !== proyek) return false
       if (ids && !ids.includes(i.status)) return false
       if (overdueOnly && !isOverdue(i)) return false
@@ -94,9 +94,9 @@ export function InspeksiRegister() {
       return (b.submittedAt ?? '').localeCompare(a.submittedAt ?? '')
     })
     return list
-  }, [q, proyek, set, overdueOnly, sort])
+  }, [q, proyek, set, overdueOnly, sort, inspections])
 
-  const total = INSPECTIONS.length
+  const total = inspections.length
 
   return (
     <>
@@ -155,7 +155,7 @@ export function InspeksiRegister() {
             options={(Object.keys(SETS) as SetId[]).map((k) => ({
               value: k,
               label: SETS[k].label,
-              count: SETS[k].ids ? INSPECTIONS.filter((i) => SETS[k].ids!.includes(i.status)).length : undefined,
+              count: SETS[k].ids ? inspections.filter((i) => SETS[k].ids!.includes(i.status)).length : undefined,
             }))}
           />
           {/* Tampilan tersimpan: simulasi (FR-IN-06) */}

@@ -37,7 +37,7 @@ export function TemuanRegister() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const { activeProjectId } = useDemo()
+  const { activeProjectId, findings } = useDemo()
   const [q, setQ] = useState('')
   const [proyek, setProyek] = useState(params.get('proyek') ?? (activeProjectId !== 'all' ? activeProjectId : ''))
   const set = (params.get('set') as SetId) || 'terbuka'
@@ -51,20 +51,20 @@ export function TemuanRegister() {
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase()
     const ids = SETS[set].ids
-    return FINDINGS.filter((f) => {
+    return findings.filter((f) => {
       if (proyek && f.projectId !== proyek) return false
       if (ids === 'OVERDUE') { if (!isOverdue(f)) return false }
       else if (ids && !ids.includes(f.status)) return false
       if (!needle) return true
       return [f.ref, f.title, f.facts, f.location, f.assignee].some((s) => s.toLowerCase().includes(needle))
     })
-  }, [q, proyek, set])
+  }, [q, proyek, set, findings])
 
   return (
     <>
       <PageHeader
         title="Temuan & Perbaikan"
-        meta={<Badge tone="neutral" size="sm" className="tnum">{FINDINGS.length} temuan</Badge>}
+        meta={<Badge tone="neutral" size="sm" className="tnum">{findings.length} temuan</Badge>}
       />
 
       <PageBody className="space-y-4">
@@ -94,9 +94,9 @@ export function TemuanRegister() {
               value: k,
               label: SETS[k].label,
               count: SETS[k].ids === 'OVERDUE'
-                ? FINDINGS.filter(isOverdue).length
+                ? findings.filter(isOverdue).length
                 : SETS[k].ids
-                  ? FINDINGS.filter((f) => SETS[k].ids!.includes(f.status)).length
+                  ? findings.filter((f) => SETS[k].ids!.includes(f.status)).length
                   : undefined,
             }))}
           />

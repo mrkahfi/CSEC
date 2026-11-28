@@ -3,6 +3,7 @@ import {
   CalendarClock, ChevronDown, ChevronRight, MapPin,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { resolveSitePhotoUrl } from '@/lib/sitePhotos'
 import { iconProps } from '@/components/Icon'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Badge } from '@/components/ui/Badge'
@@ -184,16 +185,21 @@ export function BeforeAfter({
   before: { title: string; gradient?: string }
   after: { title: string; gradient?: string }
 }) {
-  const tile = (p: { title: string }, label: string, tone: string) => (
-    <div className={cn('flex aspect-video flex-1 flex-col justify-end rounded-lg border border-line-subtle bg-gradient-to-br from-sky-100 to-brand-50 p-2', tone)}>
-      <span className="rounded-full bg-gray-900/75 px-1.5 py-0.5 text-2xs font-semibold text-white">{label}</span>
-      <span className="mt-1 truncate-2 text-xs leading-4 font-medium text-gray-800">{p.title}</span>
-    </div>
-  )
+  const tile = (p: { title: string }, label: string, badgeTone: string) => {
+    const imgUrl = resolveSitePhotoUrl(p.title)
+    return (
+      <div className="relative flex aspect-video flex-1 flex-col justify-end overflow-hidden rounded-lg border border-line-subtle p-2">
+        <img src={imgUrl} alt={p.title} className="absolute inset-0 h-full w-full object-cover" />
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/30 to-transparent" />
+        <span className={cn('relative self-start rounded-full px-1.5 py-0.5 text-2xs font-semibold text-white', badgeTone)}>{label}</span>
+        <span className="relative mt-1 truncate-2 text-xs leading-4 font-medium text-white drop-shadow-xs">{p.title}</span>
+      </div>
+    )
+  }
   return (
     <div className="flex gap-2">
-      {tile(before, 'Sebelum', 'to-amber-50')}
-      {tile(after, 'Sesudah', '')}
+      {tile(before, 'Sebelum', 'bg-amber-600/90')}
+      {tile(after, 'Sesudah', 'bg-emerald-600/90')}
     </div>
   )
 }

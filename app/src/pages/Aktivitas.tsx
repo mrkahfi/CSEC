@@ -13,7 +13,8 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { formatDateTime } from '@/lib/format'
 import { useSimulatedLoading } from '@/demo/hooks'
-import { ACTIVITY, EVENT_ICON, EVENT_TONE, PROJECTS, projectName } from '@/demo/data'
+import { useDemo } from '@/demo/DemoContext'
+import { EVENT_ICON, EVENT_TONE, PROJECTS, projectName } from '@/demo/data'
 
 type KindId = 'semua' | 'keputusan' | 'pengajuan' | 'jadwal' | 'temuan'
 
@@ -27,20 +28,21 @@ const KIND_IDS: Record<KindId, string[]> = {
 
 export function Aktivitas() {
   const loading = useSimulatedLoading()
+  const { activities } = useDemo()
   const [kind, setKind] = useState<KindId>('semua')
   const [proyek, setProyek] = useState('')
   const [aktor, setAktor] = useState('')
 
-  const actors = useMemo(() => [...new Set(ACTIVITY.map((a) => a.actor))], [])
+  const actors = useMemo(() => [...new Set(activities.map((a) => a.actor))], [activities])
   const rows = useMemo(() => {
     const ids = KIND_IDS[kind]
-    return ACTIVITY.filter((a) => {
+    return activities.filter((a) => {
       if (ids.length > 0 && !ids.includes(a.kind)) return false
       if (proyek && a.projectId !== proyek) return false
       if (aktor && a.actor !== aktor) return false
       return true
     })
-  }, [kind, proyek, aktor])
+  }, [kind, proyek, aktor, activities])
 
   return (
     <>

@@ -37,8 +37,6 @@ import { formatDate, formatRelative } from '@/lib/format'
 import { useSimulatedLoading } from '@/demo/hooks'
 import { useDemo } from '@/demo/DemoContext'
 import {
-  ACTIVITY,
-  DAILY_REPORTS,
   EVENT_ICON,
   MILESTONE_STATUS,
   PROJECT_STATUS,
@@ -49,7 +47,6 @@ import {
   attentionProjects,
   healthOf,
   milestonesAtRisk,
-  portfolioCounts,
   priorityIssues,
   progressOf,
   projectPulse,
@@ -609,33 +606,37 @@ function UnitOverviewSection() {
 export function Ringkasan() {
   const loading = useSimulatedLoading()
   const navigate = useNavigate()
-  const { scenario, activeProjectId, syncedFieldEvents } = useDemo()
-  const c = portfolioCounts()
-  if (scenario.holdPointReleased) {
-    c.stagesAwaitingApproval = 0
-  }
+  const {
+    scenario, activeProjectId, syncedFieldEvents,
+    inspections, findings, controlPoints, dailyReports, activities,
+  } = useDemo()
 
-  const healthTiles: { label: string; value: number; icon: LucideIcon; emphasis?: 'neutral'|'warning'|'danger'|'success'; to: string }[] = [
-    { label: 'Proyek Aktif', value: PROJECTS.filter(p => p.status === 'active').length, icon: Building2, to: '/dashboard/proyek' },
-    { label: 'Unit / Area Dikerjakan', value: c.scheduled + c.awaitingReview + 14, icon: TrendingUp, to: '/dashboard/proyek' },
-    { label: 'Menunggu Persetujuan', value: c.stagesAwaitingApproval + 1, icon: CalendarClock, emphasis: (c.stagesAwaitingApproval + 1) > 0 ? 'warning' : 'neutral', to: '/dashboard/proyek?proyek=naw' },
-  ]
+  const awaitingReview = inspections.filter((i) => ['submitted', 'internal_review', 'external_review', 'reinspection_requested'].includes(i.status)).length
+  const corrections = inspections.filter((i) => ['correction_required', 'clarification_required'].includes(i.status)).length
+  const scheduled = inspections.filter((i) => ['scheduled', 'in_progress'].includes(i.status)).length
+  const openFindings = findings.filter((f) => !['closed', 'superseded', 'cancelled'].includes(f.status)).length
+  const overdueActions = findings.filter((f) => f.dueAt && new Date(f.dueAt).getTime() < Date.now() && !['closed', 'cancelled'].includes(f.status)).length
+  const stagesAwaitingApproval = scenario.holdPointReleased
+    ? 0
+    : controlPoints.filter((cp) => !['released', 'not_due'].includes(cp.status)).length
+  const activeProjectsCount = PROJECTS.filter((p) => p.status === 'active').length
+  const activeUnitsCount = scheduled + awaitingReview + 14
 
   const queueTiles: { label: string; value: number; icon: LucideIcon; emphasis?: 'neutral'|'warning'|'danger'|'success'; to: string }[] = [
-    { label: 'Menunggu Pemeriksaan', value: c.awaitingReview, icon: ClipboardCheck, to: '/dashboard/inspeksi?set=review' },
-    { label: 'Perlu Perbaikan', value: c.corrections, icon: FileWarning, emphasis: c.corrections > 0 ? 'warning' : 'neutral', to: '/dashboard/inspeksi?set=perbaikan' },
-    { label: 'Temuan Terbuka', value: c.openFindings, icon: TriangleAlert, emphasis: c.openFindings > 0 ? 'warning' : 'neutral', to: '/dashboard/temuan?set=terbuka' },
-    { label: 'Menunggu Verifikasi', value: c.overdueActions, icon: FileWarning, emphasis: c.overdueActions > 0 ? 'danger' : 'neutral', to: '/dashboard/temuan?set=overdue' },
+    { label: 'Menunggu Pemeriksaan', value: awaitingReview, icon: ClipboardCheck, to: '/dashboard/inspeksi?set=review' },
+    { label: 'Perlu Perbaikan', value: corrections, icon: FileWarning, emphasis: corrections > 0 ? 'warning' : 'neutral', to: '/dashboard/inspeksi?set=perbaikan' },
+    { label: 'Temuan Terbuka', value: openFindings, icon: TriangleAlert, emphasis: openFindings > 0 ? 'warning' : 'neutral', to: '/dashboard/temuan?set=terbuka' },
+    { label: 'Menunggu Verifikasi', value: overdueActions, icon: FileWarning, emphasis: overdueActions > 0 ? 'danger' : 'neutral', to: '/dashboard/temuan?set=overdue' },
   ]
 
   const byActiveProject = <T extends { projectId: string }>(arr: T[]) =>
     activeProjectId === 'all' ? arr : arr.filter((x) => x.projectId === activeProjectId)
 
-  const impacts = byActiveProject(ACTIVITY.filter((e) => e.impact)).slice(0, 6)
+  const impacts = byActiveProject(activities.filter((e) => e.impact)).slice(0, 6)
   const attention = attentionProjects().filter((p) => activeProjectId === 'all' || p.id === activeProjectId)
   const issues = priorityIssues().filter((x) => activeProjectId === 'all' || x.finding.projectId === activeProjectId).slice(0, 5)
   const riskyMs = byActiveProject(milestonesAtRisk()).slice(0, 5)
-  const reports = byActiveProject([...DAILY_REPORTS].sort((a, b) => b.at.localeCompare(a.at))).slice(0, 3)
+  const reports = byActiveProject([...dailyReports].sort((a, b) => b.at.localeCompare(a.at))).slice(0, 3)
   const reportMissing = PROJECTS.filter((p) => p.status !== 'closed' && (activeProjectId === 'all' || p.id === activeProjectId) && reportDueToday(p.id))
 
   return (
@@ -685,37 +686,60 @@ export function Ringkasan() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Volume &amp; Kesehatan Portofolio</p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {healthTiles.map((t) => (
-                  <StatTile
-                    key={t.label}
-                    label={t.label}
-                    value={t.value}
-                    icon={t.icon}
-                    emphasis={t.emphasis}
-                    onClick={() => navigate(t.to)}
-                  />
-                ))}
+          <div className="grid gap-4 lg:grid-cols-12">
+            {/* Komando Portofolio (High-Contrast Executive Card) */}
+            <div className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900 p-5 text-white shadow-sm lg:col-span-5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Komando Portofolio
+                  </span>
+                  <span className={cn(
+                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold border',
+                    stagesAwaitingApproval > 0
+                      ? 'border-amber-400/40 bg-amber-500/20 text-amber-200'
+                      : 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200',
+                  )}>
+                    <Lock {...iconProps(10)} />
+                    {stagesAwaitingApproval > 0 ? `${stagesAwaitingApproval} Izin Tahap Menunggu` : 'Semua Izin Dirilis'}
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="tnum font-mono text-3xl font-bold tracking-tight text-white">{activeProjectsCount}</p>
+                    <p className="mt-0.5 text-xs text-slate-300">Proyek Aktif</p>
+                  </div>
+                  <div>
+                    <p className="tnum font-mono text-3xl font-bold tracking-tight text-white">{activeUnitsCount}</p>
+                    <p className="mt-0.5 text-xs text-slate-300">Unit / Area Dikerjakan</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs">
+                <span className="text-slate-300">
+                  {stagesAwaitingApproval > 0 ? 'Cor L2 Unit A-05 tertahan syarat mutu' : 'Tidak ada tahap kritis tertahan'}
+                </span>
+                <Link
+                  to="/dashboard/proyek/naw?tab=titik"
+                  className="inline-flex items-center gap-1 font-semibold text-brand-300 hover:text-brand-200"
+                >
+                  Tinjau Izin <ChevronRight {...iconProps(13)} />
+                </Link>
               </div>
             </div>
-            <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Antrean Tindakan &amp; Bottleneck</p>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {queueTiles.map((t) => (
-                  <StatTile
-                    key={t.label}
-                    label={t.label}
-                    value={t.value}
-                    icon={t.icon}
-                    emphasis={t.emphasis}
-                    onClick={() => navigate(t.to)}
-                    className="bg-sunken/30"
-                  />
-                ))}
-              </div>
+
+            {/* Antrean Tindakan & Bottleneck (Live Counts) */}
+            <div className="grid grid-cols-2 gap-3 lg:col-span-7">
+              {queueTiles.map((t) => (
+                <StatTile
+                  key={t.label}
+                  label={t.label}
+                  value={t.value}
+                  icon={t.icon}
+                  emphasis={t.emphasis}
+                  onClick={() => navigate(t.to)}
+                />
+              ))}
             </div>
           </div>
         )}

@@ -1,9 +1,17 @@
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,
 } from 'react'
-import { ROLE, type RoleId } from '@/components/status'
+import { ROLE, type FindingStatusId, type InspectionStatusId, type RoleId } from '@/components/status'
 import { DEMO_STEPS } from '@/demo/demoSteps'
 import { subscribeFieldSync, type FieldSyncEvent } from '@/demo/syncBridge'
+import {
+  ACTIVITY, CONTROL_POINTS, DAILY_REPORTS, FINDINGS, INSPECTIONS,
+  type ActivityEntry, type ControlPoint, type DailyReport, type Finding, type Inspection,
+} from '@/demo/data'
+import {
+  EMPTY_OVERLAY, loadUnifiedOverlay, mutateUnifiedOverlay, resetUnifiedOverlay, subscribeUnifiedOverlay,
+  type UnifiedLiveOverlay,
+} from '@/demo/unifiedStore'
 
 /** Persona demo per peran: pengganti login (PRD §15.1). */
 export const PERSONA: Record<RoleId, { name: string; org: string }> = {
@@ -66,6 +74,15 @@ interface DemoState {
   setScenario: (fn: (prev: DemoScenarioState) => DemoScenarioState) => void
   /** Peristiwa sinkronisasi live dari Field App (BroadcastChannel). */
   syncedFieldEvents: FieldSyncEvent[]
+  /** Data reaktif gabungan seed + mutasi live (Field App & Web). */
+  inspections: Inspection[]
+  findings: Finding[]
+  controlPoints: ControlPoint[]
+  dailyReports: DailyReport[]
+  activities: ActivityEntry[]
+  mutateInspectionStatus: (ref: string, status: InspectionStatusId) => void
+  mutateFindingStatus: (ref: string, status: FindingStatusId) => void
+  releaseControlPoint: (id: string) => void
 }
 
 const DEFAULT_SCENARIO: DemoScenarioState = {
@@ -89,6 +106,14 @@ const DemoContext = createContext<DemoState>({
   scenario: DEFAULT_SCENARIO,
   setScenario: () => {},
   syncedFieldEvents: [],
+  inspections: INSPECTIONS,
+  findings: FINDINGS,
+  controlPoints: CONTROL_POINTS,
+  dailyReports: DAILY_REPORTS,
+  activities: ACTIVITY,
+  mutateInspectionStatus: () => {},
+  mutateFindingStatus: () => {},
+  releaseControlPoint: () => {},
 })
 
 export function useDemo() {
@@ -104,12 +129,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [autoPlay, setAutoPlay] = useState(false)
   const [scenario, setScenario] = useState<DemoScenarioState>(DEFAULT_SCENARIO)
   const [syncedFieldEvents, setSyncedFieldEvents] = useState<FieldSyncEvent[]>([])
+  const [overlay, setOverlay] = useState<UnifiedLiveOverlay>(loadUnifiedOverlay)
 
   useEffect(() => {
-    return subscribeFieldSync((ev) => {
+    const unsub1 = subscribeFieldSync((ev) => {
       if (ev.type === 'demo_reset') {
         setScenario(DEFAULT_SCENARIO)
         setSyncedFieldEvents([])
+        setOverlay(EMPTY_OVERLAY)
         setEpoch((e) => e + 1)
         return
       }
@@ -119,6 +146,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setSyncedFieldEvents((prev) => [ev, ...prev].slice(0, 10))
       setEpoch((e) => e + 1)
     })
+    const unsub2 = subscribeUnifiedOverlay((next) => {
+      setOverlay(next)
+      setEpoch((e) => e + 1)
+    })
+    return () => { unsub1(); unsub2() }
   }, [])
 
   const setRole = useCallback((r: RoleId) => {
@@ -155,8 +187,64 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setActiveProjectId('all')
     setScenario(DEFAULT_SCENARIO)
     setSyncedFieldEvents([])
+    setOverlay(resetUnifiedOverlay())
     setEpoch((e) => e + 1)
   }, [])
+
+  const mutateInspectionStatus = useCallback((ref: string, status: InspectionStatusId) => {
+    const next = mutateUnifiedOverlay((prev) => ({
+      ...prev,
+      inspectionStatusByRef: { ...prev.inspectionStatusByRef, [ref]: status },
+      notices: [{ id: `n-${Date.now()}`, title: `${ref} → ${status}`, at: new Date().toISOString(), source: 'web' as const }, ...prev.notices].slice(0, 8),
+    }))
+    setOverlay(next)
+  }, [])
+
+  const mutateFindingStatus = useCallback((ref: string, status: FindingStatusId) => {
+    const next = mutateUnifiedOverlay((prev) => ({
+      ...prev,
+      findingStatusByRef: { ...prev.findingStatusByRef, [ref]: status },
+      notices: [{ id: `n-${Date.now()}`, title: `${ref} → ${status}`, at: new Date().toISOString(), source: 'web' as const }, ...prev.notices].slice(0, 8),
+    }))
+    setOverlay(next)
+  }, [])
+
+  const releaseControlPoint = useCallback((id: string) => {
+    const next = mutateUnifiedOverlay((prev) => ({
+      ...prev,
+      releasedHoldPointIds: prev.releasedHoldPointIds.includes(id) ? prev.releasedHoldPointIds : [...prev.releasedHoldPointIds, id],
+      notices: [{ id: `n-${Date.now()}`, title: `${id} dirilis`, at: new Date().toISOString(), source: 'web' as const }, ...prev.notices].slice(0, 8),
+    }))
+    setOverlay(next)
+    setScenario((prev) => ({ ...prev, holdPointReleased: true }))
+  }, [])
+
+  const inspections = useMemo<Inspection[]>(() => {
+    const merged = [...overlay.addedInspections, ...INSPECTIONS]
+    return merged.map((i) => {
+      const override = overlay.inspectionStatusByRef[i.ref]
+      return override ? { ...i, status: override } : i
+    })
+  }, [overlay])
+
+  const findings = useMemo<Finding[]>(() => {
+    return FINDINGS.map((f) => {
+      const override = overlay.findingStatusByRef[f.ref]
+      return override ? { ...f, status: override } : f
+    })
+  }, [overlay])
+
+  const controlPoints = useMemo<ControlPoint[]>(() => {
+    return CONTROL_POINTS.map((c) => {
+      if (overlay.releasedHoldPointIds.includes(c.id)) {
+        return { ...c, status: 'released' }
+      }
+      return c
+    })
+  }, [overlay])
+
+  const dailyReports = useMemo<DailyReport[]>(() => [...overlay.addedReports, ...DAILY_REPORTS], [overlay])
+  const activities = useMemo<ActivityEntry[]>(() => [...overlay.addedActivities, ...ACTIVITY], [overlay])
 
   const value = useMemo(
     () => ({
@@ -175,6 +263,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       scenario,
       setScenario,
       syncedFieldEvents,
+      inspections,
+      findings,
+      controlPoints,
+      dailyReports,
+      activities,
+      mutateInspectionStatus,
+      mutateFindingStatus,
+      releaseControlPoint,
     }),
     [
       role,
@@ -188,6 +284,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       autoPlay,
       scenario,
       syncedFieldEvents,
+      inspections,
+      findings,
+      controlPoints,
+      dailyReports,
+      activities,
+      mutateInspectionStatus,
+      mutateFindingStatus,
+      releaseControlPoint,
     ],
   )
 

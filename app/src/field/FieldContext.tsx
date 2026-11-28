@@ -3,6 +3,8 @@ import {
 } from 'react'
 import { normalizeProjectId } from '@/demo/data'
 import { publishFieldSync } from '@/demo/syncBridge'
+import { mutateUnifiedOverlay, resetUnifiedOverlay } from '@/demo/unifiedStore'
+import type { FindingStatusId, InspectionStatusId } from '@/components/status'
 import {
   F_ACTIVITIES, F_EVENTS, F_FINDINGS, F_INBOX, F_REPORTS, F_INSPECTIONS,
   type FActivity, type FEvent, type FFinding, type FInboxItem, type FReport, type FInspection,
@@ -99,6 +101,7 @@ export function FieldProvider({ children }: { children: ReactNode }) {
   const resetDemo = useCallback(() => {
     setState(seed())
     setEpoch((e) => e + 1)
+    resetUnifiedOverlay()
     publishFieldSync({ type: 'demo_reset', at: new Date().toISOString() })
   }, [])
 
@@ -112,7 +115,75 @@ export function FieldProvider({ children }: { children: ReactNode }) {
         const changed = next.find((n, idx) => s.inspections[idx]?.status !== n.status)
         if (changed) {
           const inspStatus = changed.status === 'accepted' ? 'accepted' : changed.status === 'correction_required' ? 'correction' : 'review'
-          publishFieldSync({ type: 'inspection_updated', inspStatus, title: `${changed.ref} → ${changed.status}`, at: new Date().toISOString() })
+          const mappedStatus: InspectionStatusId =
+            changed.status === 'accepted' ? 'accepted'
+              : changed.status === 'correction_required' ? 'correction_required'
+                : changed.status === 'clarification_required' ? 'clarification_required'
+                  : 'submitted'
+          const now = new Date().toISOString()
+          mutateUnifiedOverlay((prev) => ({
+            ...prev,
+            inspectionStatusByRef: { ...prev.inspectionStatusByRef, [changed.ref]: mappedStatus },
+            addedActivities: [
+              {
+                id: `sync-act-${Date.now()}`,
+                at: now,
+                actor: changed.inspector ?? changed.submitter,
+                role: 'Tim Lapangan',
+                projectId: changed.projectId,
+                ref: changed.ref,
+                kind: mappedStatus === 'accepted' ? 'accepted' : mappedStatus === 'correction_required' ? 'correction' : 'review',
+                title: `${changed.ref}: ${changed.title} diperbarui (${mappedStatus})`,
+                impact: true,
+                link: `/dashboard/inspeksi`,
+              },
+              ...prev.addedActivities,
+            ],
+            notices: [{ id: `n-${Date.now()}`, title: `${changed.ref} → ${changed.status}`, at: now, source: 'field' as const }, ...prev.notices].slice(0, 8),
+          }))
+          publishFieldSync({ type: 'inspection_updated', inspStatus, title: `${changed.ref} → ${changed.status}`, at: now })
+        } else if (next.length > s.inspections.length) {
+          const created = next[0]
+          const now = new Date().toISOString()
+          mutateUnifiedOverlay((prev) => ({
+            ...prev,
+            addedInspections: [
+              {
+                id: created.id,
+                ref: created.ref,
+                projectId: created.projectId,
+                activityId: created.activityId,
+                title: created.title,
+                discipline: created.discipline,
+                activityType: created.activityType,
+                targetScope: created.targetScope ?? created.location,
+                scope: created.portion,
+                location: created.location,
+                pointType: 'witness',
+                checklistRef: created.checklistId,
+                status: 'submitted',
+                submittedAt: now,
+                submitter: { name: created.submitter, org: 'PT Tri Daya Bangun', role: 'site_engineer' },
+                reviewer: created.inspector ?? 'Rina Maharani',
+                noticeHours: 24,
+                nextAction: {
+                  actionType: 'Review Checklist',
+                  component: created.title,
+                  label: 'Perlu review QC',
+                  owner: created.inspector ?? 'Rina Maharani',
+                },
+                documents: [],
+                checklist: [],
+                evidence: [],
+                linkedFindingIds: [],
+                priorInspectionIds: [],
+                timeline: [],
+              },
+              ...prev.addedInspections,
+            ],
+            notices: [{ id: `n-${Date.now()}`, title: `Pengajuan baru ${created.ref}`, at: now, source: 'field' as const }, ...prev.notices].slice(0, 8),
+          }))
+          publishFieldSync({ type: 'inspection_updated', inspStatus: 'review', title: `Pengajuan baru ${created.ref}`, at: now })
         }
         return { ...s, inspections: next }
       }),
@@ -120,14 +191,46 @@ export function FieldProvider({ children }: { children: ReactNode }) {
         const next = typeof updater === 'function' ? (updater as (f: FFinding[]) => FFinding[])(s.findings) : updater
         const changed = next.find((n, idx) => s.findings[idx]?.status !== n.status)
         if (changed) {
-          publishFieldSync({ type: 'finding_updated', title: `${changed.ref} → ${changed.status}`, at: new Date().toISOString() })
+          const now = new Date().toISOString()
+          const mappedStatus: FindingStatusId =
+            changed.status === 'verified' ? 'closed'
+              : changed.status === 'verification_pending' ? 'verification_pending'
+                : 'action_in_progress'
+          mutateUnifiedOverlay((prev) => ({
+            ...prev,
+            findingStatusByRef: { ...prev.findingStatusByRef, [changed.ref]: mappedStatus },
+            notices: [{ id: `n-${Date.now()}`, title: `${changed.ref} → ${changed.status}`, at: now, source: 'field' as const }, ...prev.notices].slice(0, 8),
+          }))
+          publishFieldSync({ type: 'finding_updated', title: `${changed.ref} → ${changed.status}`, at: now })
         }
         return { ...s, findings: next }
       }),
       setReports: (updater) => setState((s) => {
         const next = typeof updater === 'function' ? (updater as (r: FReport[]) => FReport[])(s.reports) : updater
         if (next.length > s.reports.length) {
-          publishFieldSync({ type: 'report_submitted', title: `${next[0].ref} dikirim dari lapangan`, at: new Date().toISOString() })
+          const rep = next[0]
+          const now = new Date().toISOString()
+          mutateUnifiedOverlay((prev) => ({
+            ...prev,
+            addedReports: [
+              {
+                id: rep.id,
+                ref: rep.ref,
+                projectId: rep.projectId,
+                at: rep.submittedAt ?? now,
+                author: rep.author,
+                authorOrg: 'PT Tri Daya Bangun',
+                progressNote: `Laporan harian ${rep.dateLabel} dikirim dari lapangan.`,
+                workSummary: rep.sections.work.map((w) => `${w.name} (${w.location})`),
+                delays: [],
+                flags: [],
+                photoCount: rep.sections.work.length,
+              },
+              ...prev.addedReports,
+            ],
+            notices: [{ id: `n-${Date.now()}`, title: `${rep.ref} dikirim`, at: now, source: 'field' as const }, ...prev.notices].slice(0, 8),
+          }))
+          publishFieldSync({ type: 'report_submitted', title: `${rep.ref} dikirim dari lapangan`, at: now })
         }
         return { ...s, reports: next }
       }),

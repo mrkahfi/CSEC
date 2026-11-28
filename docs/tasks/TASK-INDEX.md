@@ -69,3 +69,15 @@
 | [TASK-FIELD-003](./field/TASK-FIELD-003-steppers-and-qc-cross-project.md) | Add manpower steppers, QcHome cross-project toggle, and RKO verification seed | FO-06 / FO-12 | 🟠 | S | ✅ | — |
 | [TASK-FIELD-004](./field/TASK-FIELD-004-real-site-photo-assets.md) | Replace camera placeholders with realistic construction site photo assets | FO-32 / FR-ID-07 | 🟠 | M | ✅ | — |
 | [TASK-WEB-004](./web/TASK-WEB-004-broadcast-channel-live-sync.md) | Unify FieldContext and DemoContext via BroadcastChannel live sync | PRD §18 | 🟡 | M | ✅ | — |
+
+---
+
+## M003 — Total Demo Redesign & Unified Reactive Architecture
+
+> Milestone doc: [M003-total-demo-redesign.md](../milestones/M003-total-demo-redesign.md)
+
+| Task | Title | PRD Ref | Priority | Complexity | Status | Issue |
+|:---|:---|:---|:---:|:---:|:---:|:---:|
+| [TASK-WEB-005](./web/TASK-WEB-005-unified-reactive-store.md) | Build unifiedStore bridging FieldContext and DemoContext records live | PRD §18 / FR-AU-01 | 🔴 | L | ✅ | — |
+| [TASK-WEB-006](./web/TASK-WEB-006-redesign-portal-and-web-command-center.md) | Redesign Portal, Split-Screen Studio, Ringkasan Command Strip & Unit Matrix | FR-OV-01 / FR-OV-02 | 🔴 | L | ✅ | — |
+| [TASK-FIELD-005](./field/TASK-FIELD-005-redesign-mobile-home-and-before-after.md) | Redesign Mobile Field Home, Quick Progress & Before/After QC Verification | FO-05 / FO-06 / FO-30 | 🔴 | M | ✅ | — |

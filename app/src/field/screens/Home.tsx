@@ -11,7 +11,7 @@ import { INSPECTION_STATUS, POINT_TYPE } from '@/components/status'
 import { formatRelative } from '@/lib/format'
 import { useField } from '@/field/FieldContext'
 import { CHECKLIST_POINTS } from '@/field/data'
-import { MCard, Screen, SectionTitle, Segmented, TopBar, useSheet } from '@/field/ui'
+import { Screen, SectionTitle, Segmented, TopBar, useSheet } from '@/field/ui'
 import {
   ActivityRow, FindingCard, greeting, ProjectChip,
   QuickTile, SeeAll, todayLabel, InspectionCard,
@@ -87,16 +87,16 @@ function EngineerHome() {
         <ProjectChip projectId={projectId} />
 
         {/* Laporan harian — status hari ini (PRD §7.5) */}
-        <MCard className="p-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-white shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-2xs font-semibold tracking-wider text-ink-muted uppercase">Laporan harian</p>
+              <p className="text-2xs font-semibold tracking-wider text-slate-400 uppercase">Laporan harian</p>
               {todayReport ? (
                 <>
-                  <p className="mt-1 text-md font-semibold text-ink">
+                  <p className="mt-1 text-md font-semibold text-white">
                     {todayReport.status === 'submitted' ? 'Sudah dikirim' : 'Draft'}
                   </p>
-                  <p className="mt-0.5 text-sm text-ink-muted">
+                  <p className="mt-0.5 text-sm text-slate-300">
                     {todayReport.status === 'submitted'
                       ? `Terkirim ${formatRelative(todayReport.submittedAt!)}`
                       : 'Belum lengkap, lanjutkan pengisian'}
@@ -104,23 +104,23 @@ function EngineerHome() {
                 </>
               ) : (
                 <>
-                  <p className="mt-1 text-md font-semibold text-ink">Belum dibuat</p>
-                  <p className="mt-0.5 text-sm text-ink-muted">Catat kondisi & pekerjaan hari ini</p>
+                  <p className="mt-1 text-md font-semibold text-white">Belum dibuat</p>
+                  <p className="mt-0.5 text-sm text-slate-300">Catat kondisi & pekerjaan hari ini</p>
                 </>
               )}
             </div>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-tone-brand-bg text-brand-600">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-500/20 text-brand-300 border border-brand-400/30">
               <FileText {...iconProps(19)} />
             </span>
           </div>
           <Link
             to={todayReport ? `/field/laporan/${todayReport.id}` : '/field/laporan/baru'}
-            className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-sm font-semibold text-white transition-colors active:bg-brand-800"
+            className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 text-sm font-semibold text-white transition-colors active:bg-brand-500"
           >
             <FilePenLine {...iconProps(15)} strokeWidth={2.2} />
             <span>{todayReport ? 'Lihat Laporan' : 'Buat Laporan Harian'}</span>
           </Link>
-        </MCard>
+        </div>
 
         {/* Perlu perhatian */}
         {attention.length > 0 && (
@@ -222,6 +222,22 @@ function QcHome() {
               { value: 'all', label: 'Semua proyek' },
             ]}
           />
+        </div>
+
+        {/* Ringkasan Antrean QC */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-white">
+            <p className="tnum font-mono text-lg font-bold">{scheduledToday.length}</p>
+            <p className="text-[10px] font-medium text-slate-300">Terjadwal</p>
+          </div>
+          <div className="rounded-xl border border-line-subtle bg-surface p-2.5">
+            <p className="tnum font-mono text-lg font-bold text-amber-700">{queue.length}</p>
+            <p className="text-[10px] font-medium text-ink-muted">Review</p>
+          </div>
+          <div className="rounded-xl border border-line-subtle bg-surface p-2.5">
+            <p className="tnum font-mono text-lg font-bold text-brand-700">{toVerify.length}</p>
+            <p className="text-[10px] font-medium text-ink-muted">Verifikasi</p>
+          </div>
         </div>
 
         {/* Terjadwal hari ini */}
