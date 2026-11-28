@@ -81,3 +81,5 @@
 | [TASK-WEB-005](./web/TASK-WEB-005-unified-reactive-store.md) | Build unifiedStore bridging FieldContext and DemoContext records live | PRD §18 / FR-AU-01 | 🔴 | L | ✅ | — |
 | [TASK-WEB-006](./web/TASK-WEB-006-redesign-portal-and-web-command-center.md) | Redesign Portal, Split-Screen Studio, Ringkasan Command Strip & Unit Matrix | FR-OV-01 / FR-OV-02 | 🔴 | L | ✅ | — |
 | [TASK-FIELD-005](./field/TASK-FIELD-005-redesign-mobile-home-and-before-after.md) | Redesign Mobile Field Home, Quick Progress & Before/After QC Verification | FO-05 / FO-06 / FO-30 | 🔴 | M | ✅ | — |
+| [TASK-WEB-007](./web/TASK-WEB-007-wire-detail-pages-to-live-store.md) | Wire InspeksiDetail, TemuanDetail, and ProyekDetail to live useDemo store | PRD §18 / FR-ID-01 | 🔴 | M | ✅ | — |
+| [TASK-WEB-008](./web/TASK-WEB-008-fix-split-presentation-story-routes.md) | Fix SplitPresentation Story Stepper routes to valid record IDs | PRD §18 | 🔴 | S | ✅ | — |
